@@ -18,7 +18,7 @@ Contribuições de alunos, monitores e professores são bem-vindas: correções 
 - Toda simulação usa semente fixa: `rng = np.random.default_rng(semente)`. Nunca use `np.random.seed` nem o gerador global.
 - Nenhum caminho absoluto. Leia dados com `econometria.dados.carregar("nome")` ou por caminho relativo a `dados/`.
 - Prefira `statsmodels.api.OLS` e `statsmodels.formula.api.ols`. Use `linearmodels` para painel e variáveis instrumentais.
-- Cada exemplo de capítulo tem `README.md`, `exemplo.py` e `exemplo.ipynb` equivalentes (modelo em `templates/notebook/`).
+- Cada exemplo de capítulo tem `exemplo.py` como fonte única; `exemplo.ipynb` e `README.md` são gerados por `scripts/gerar_exemplos.py` (modelo em `templates/notebook/`).
 
 ## 3. Notação econométrica
 
@@ -37,8 +37,9 @@ Esta é a regra mais importante do repositório:
 
 > **Nenhum resultado numérico entra em slide, nota ou gabarito sem ter sido produzido pelo código do repositório.**
 
-- Os números exibidos nos slides são registrados em `tests/reprodutibilidade/` com tolerância explícita.
-- Ao alterar dados, sementes ou versões de bibliotecas, regenere os números, atualize os slides e rode `pytest -m reprodutibilidade`.
+- Cada `python/capitulos/capNN/exemplo.py` tem a função `resultados()`, que devolve os números usados nos slides.
+- `tests/reprodutibilidade/valores_slides.json` registra o texto exato de cada número no `.tex`; o teste exige que o valor calculado, arredondado às casas exibidas, seja esse número (tolerância de meia unidade na última casa) e que ele continue no slide.
+- Ao alterar dados, sementes ou versões de bibliotecas, regenere com `python scripts/gerar_exemplos.py`, corrija os slides, rode `python scripts/sugerir_valores.py --gravar` e `pytest -m reprodutibilidade`.
 - O *pull request* deve confirmar que os números foram regenerados.
 
 ## 5. Documentação de dados
@@ -50,16 +51,14 @@ Toda base nova em `dados/` precisa de uma entrada em [dados/README.md](dados/REA
 - dicionário: variável, descrição, unidade, tipo;
 - número de observações e período ou unidade de corte.
 
-**Não envie tabelas do livro** nem PDFs protegidos (ver [LICENSE-CONTEUDO.md](LICENSE-CONTEUDO.md)).
+**Não acrescente tabelas do livro** além das quatro já incluídas com citação, nem PDFs protegidos (ver [LICENSE-CONTEUDO.md](LICENSE-CONTEUDO.md) e [dados/livro/README.md](dados/livro/README.md)). Bases novas entram por `scripts/gerar_bases.py`, que também gera o dicionário.
 
 ## 6. Verificações antes do pull request
 
 ```bash
-ruff check .
-ruff format --check .
-pytest
-python scripts/gerar_readmes.py --check
-python scripts/validar_estrutura.py
+./scripts/validar-projeto.sh     # estilo, geradores em modo --check, estrutura e pytest
+pytest -m lento                  # se você alterou notebooks ou exemplos
+python scripts/compilar_beamer.py capNN   # se você alterou slides
 ```
 
 Se você alterou slides, compile o capítulo e confira que não há `Overfull \vbox` (conteúdo que excede o slide).

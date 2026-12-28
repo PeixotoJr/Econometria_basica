@@ -1,0 +1,701 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 13 (aula de 2h)
+%% Modelagem econométrica: especificação de modelo e testes de diagnóstico
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 13]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 13 -- Modelagem econométrica: especificação de modelo e testes de diagnóstico}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 13:} Modelagem econométrica: especificação de modelo e testes de diagnóstico.
+                    \item \textbf{Seções:} 13.1 a 13.13.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Como saber se o modelo está ``certo''? O que acontece quando omitimos uma variável, incluímos uma inútil ou medimos $X$ com erro?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Atributos de um bom modelo
+                    \item Tipos e consequências dos erros de especificação
+                    \item Testes: variáveis supérfluas, omitidas, RESET, ML
+                    \item Erros de medida
+                    \item Modelos não aninhados e teste $J$
+                    \item Critérios de seleção
+                    \item \textit{Outliers}, influência e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Listar} os atributos de um bom modelo (Hendry e Richard).
+            \item \textbf{Explicar} as consequências de omitir variáveis relevantes e incluir irrelevantes.
+            \item \textbf{Aplicar} os testes RESET de Ramsey e do multiplicador de Lagrange.
+            \item \textbf{Analisar} o viés de atenuação causado por erros de medida em $X$.
+            \item \textbf{Comparar} modelos não aninhados (teste $J$) e usar critérios de informação.
+            \item \textbf{Identificar} observações atípicas e influentes.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 7 e 8 (viés de omissão, testes $F$, RV/Wald/ML) e Caps. 11 e 12 (diagnóstico de resíduos).}
+\end{frame}
+
+%% ===========================================================================
+\section[Bom modelo]{Critérios e tipos de erro (13.1--13.2)}
+%% ===========================================================================
+
+\begin{frame}{Atributos de um bom modelo (13.1)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Hendry e Richard: o modelo deve ser}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Admissível pelos dados}: previsões logicamente possíveis.
+                    \item \textbf{Coerente com a teoria}: faz sentido econômico.
+                    \item Com regressores \textbf{fracamente exógenos}: não correlacionados com o erro.
+                    \item Com \textbf{parâmetros constantes}: estáveis, senão a previsão falha.
+                    \item \textbf{Coerente com os dados}: resíduos puramente aleatórios (ruído branco).
+                    \item \textbf{Abrangente}: inclui os modelos rivais, explicando seus resultados.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Atenção}
+                \footnotesize
+                ``Todos os modelos estão errados, alguns são úteis.'' A pergunta prática não é se o modelo é verdadeiro, mas se seus erros comprometem as conclusões de interesse.
+            \end{alertblock}
+            \simplebox{\footnotesize O capítulo trata de como detectar e evitar os erros mais comuns.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Tipos de erros de especificação (13.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Seis erros}
+                \footnotesize
+                Modelo verdadeiro: $Y_i=\beta_1+\beta_2X_i+\beta_3X_i^2+\beta_4X_i^3+u_{1i}$ (custo cúbico).
+                \begin{enumerate}
+                    \item \textbf{Omissão} de variável relevante: ajustar só o quadrático.
+                    \item \textbf{Inclusão} de variável irrelevante: acrescentar $X^4$.
+                    \item \textbf{Forma funcional} errada: usar $\ln Y$.
+                    \item \textbf{Erros de medida}: $Y^{*}$ ou $X^{*}$ com erro.
+                    \item Especificação incorreta do \textbf{erro} (aditivo $\times$ multiplicativo).
+                    \item Erro de \textbf{especificação} $\times$ de \textbf{escolha} do modelo (não aninhados).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Duas filosofias}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Do específico ao geral}: começa simples e acrescenta.
+                    \item \textbf{Do geral ao específico} (Hendry, LSE): começa amplo e testa restrições.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize \textit{Data mining}: testar muitas especificações e reportar só a ``melhor'' distorce os níveis de significância reais.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Consequências]{Consequências (13.3)}
+%% ===========================================================================
+
+\begin{frame}{Omissão de variável relevante (subajuste)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Resultados}
+                \footnotesize
+                Verdadeiro: $Y=\beta_1+\beta_2X_2+\beta_3X_3+u$; estimado: $Y=\alpha_1+\alpha_2X_2+v$.
+                \[ E(\hat{\alpha}_2)=\beta_2+\beta_3b_{32} \tag{13.3.3} \]
+                \begin{enumerate}
+                    \item Se $r_{23}\neq0$: $\hat{\alpha}_1$ e $\hat{\alpha}_2$ \textbf{viesados e inconsistentes}.
+                    \item Mesmo com $r_{23}=0$, $\hat{\alpha}_1$ é viesado (se $\bar{X}_3\neq0$).
+                    \item $\hat{\sigma}^2$ é viesado (para cima).
+                    \item ICs e testes \textbf{enganosos}.
+                    \item Previsões não confiáveis.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1 (Cap. 7)}
+                \footnotesize
+                Salário: com Exper, $\hat{\beta}_{\text{educ}}=1{,}979$; sem Exper, $\hat{\alpha}_2=1{,}693$.\\
+                $b_{32}=-0{,}373$, $\hat{\beta}_3=0{,}767$:\\
+                $1{,}979+0{,}767(-0{,}373)=1{,}693$. \checkmark\\
+                Viés: $-0{,}286$ ($-14\%$).
+            \end{exampleblock}
+            \alertbox{\footnotesize Variância menor no modelo curto não compensa o viés: o estimador está centrado no lugar errado.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Inclusão de variável irrelevante (sobreajuste)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Resultados}
+                \footnotesize
+                Verdadeiro: $Y=\beta_1+\beta_2X_2+u$; estimado: $Y=\alpha_1+\alpha_2X_2+\alpha_3X_3+v$.
+                \begin{enumerate}
+                    \item Estimadores \textbf{não viesados} e consistentes ($E(\hat{\alpha}_3)=0$).
+                    \item $\hat{\sigma}^2$ correto; testes válidos.
+                    \item Mas \textbf{ineficientes}: variâncias maiores,
+                \end{enumerate}
+                \[ \frac{\operatorname{var}(\hat{\alpha}_2)}{\operatorname{var}(\hat{\beta}_2)}=\frac{1}{1-r_{23}^2} \tag{13.3.10} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Comparação}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}lcc@{}}
+                    \toprule
+                    & Omitir & Incluir\\
+                    \midrule
+                    Viés & sim & não\\
+                    Consistência & não & sim\\
+                    Eficiência & -- & perde\\
+                    Testes válidos & não & sim\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+            \alertbox{\footnotesize Incluir o irrelevante é o ``mal menor'', mas não justifica a filosofia de ``jogar tudo na regressão''.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Testes]{Testes de especificação (13.4)}
+%% ===========================================================================
+
+\begin{frame}{Detectando variáveis supérfluas e omitidas}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Supérfluas}
+                \footnotesize
+                \begin{itemize}
+                    \item Uma variável: teste $t$.
+                    \item Várias: teste $F$ (Cap. 8), modelo restrito $\times$ irrestrito.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Omitidas: exame dos resíduos}
+                \footnotesize
+                Padrões nos resíduos (sequências, curvaturas) e $d$ baixo sugerem variável omitida ou forma funcional errada.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2: custo cúbico ajustado como reta}
+                \footnotesize
+                Dados do Cap. 7. Modelo linear:
+                \[ \hat{C}=218{,}46+20{,}04Q,\quad R^2=0{,}843 \]
+                Resíduos: 7,5; 18,5; 14,5; $-0{,}6$; $-13{,}2$; $-24{,}0$; $-34{,}9$; $-23{,}5$; 0,4; 55,3.\\[3pt]
+                Padrão $+,-,+$ em ``U'' e $d=0{,}72$: forte sinal de \textbf{forma funcional} errada.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste RESET de Ramsey}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                \begin{enumerate}
+                    \item Estime o modelo e obtenha $\hat{Y}_i$.
+                    \item Reestime incluindo $\hat{Y}_i^2$ e $\hat{Y}_i^3$ como regressores.
+                    \item Teste $F$ da contribuição incremental:
+                \end{enumerate}
+                \[ F=\frac{(R^2_{\text{novo}}-R^2_{\text{velho}})/m}{(1-R^2_{\text{novo}})/(n-k_{\text{novo}})} \]
+                $F$ significativo $\Rightarrow$ especificação inadequada.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                $R^2_{\text{velho}}=0{,}8427$; com $\hat{Y}^2,\hat{Y}^3$: $R^2_{\text{novo}}=0{,}9993$.\\
+                $m=2$; $n-k=10-4=6$:
+                \[ F=\frac{(0{,}9993-0{,}8427)/2}{0{,}0007/6}=\mathbf{637} \]
+                $F_{0{,}05;2,6}=5{,}14$ $\Rightarrow$ modelo linear rejeitado.
+            \end{exampleblock}
+            \alertbox{\footnotesize O RESET diz que algo está errado, mas não \textbf{o quê}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste do multiplicador de Lagrange (ML)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                Modelo restrito (curto) contra irrestrito (com as variáveis suspeitas):
+                \begin{enumerate}
+                    \item Estime o restrito e obtenha $\hat{u}_i$.
+                    \item Regrida $\hat{u}_i$ em \textbf{todos} os regressores do irrestrito.
+                    \item $nR^2\sim\chi^2_m$, $m$ = nº de restrições.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                Resíduos do linear regredidos em $Q$, $Q^2$, $Q^3$: $R^2=0{,}995$.\\
+                $nR^2=10(0{,}995)=\mathbf{9{,}95}$; $\chi^2_{0{,}05;2}=5{,}99$; $p=0{,}007$.\\
+                $\Rightarrow$ $Q^2$ e $Q^3$ não podem ser omitidos.
+            \end{exampleblock}
+            \simplebox{\footnotesize O ML é útil quando o modelo irrestrito é difícil de estimar: só exige o restrito.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Medida]{Erros de medida (13.5--13.6)}
+%% ===========================================================================
+
+\begin{frame}{Erros de medida na variável dependente}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                Verdadeiro: $Y_i^{*}=\alpha+\beta X_i+u_i$. Observa-se $Y_i=Y_i^{*}+\varepsilon_i$:
+                \[ Y_i=\alpha+\beta X_i+(u_i+\varepsilon_i)=\alpha+\beta X_i+v_i \]
+                \begin{itemize}
+                    \item $\hat{\beta}$ continua \textbf{não viesado}.
+                    \item Variância maior: $\operatorname{var}(\hat{\beta})=(\sigma_u^2+\sigma_\varepsilon^2)/\sum x_i^2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Simulação}
+                \footnotesize
+                $\beta=0{,}8$; ruído de medida em $Y$ com desvio 2; $n=100$; 3.000 amostras.\\
+                Média de $\hat{\beta}$: \textbf{0,798}. Sem viés, só mais imprecisão.
+            \end{exampleblock}
+            \simplebox{\footnotesize Erros em $Y$ são ``absorvidos'' pelo termo de erro: custam precisão, não viés.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Erros de medida na variável explicativa}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Viés de atenuação}
+                \footnotesize
+                Observa-se $X_i=X_i^{*}+w_i$:
+                \[ Y_i=\alpha+\beta X_i+(u_i-\beta w_i) \]
+                O regressor se correlaciona com o novo erro: $\operatorname{cov}(X,\,u-\beta w)=-\beta\sigma_w^2$.
+                \[ \operatorname{plim}\hat{\beta}=\beta\,\frac{\sigma_{X^*}^2}{\sigma_{X^*}^2+\sigma_w^2} \]
+                $\hat{\beta}$ viesado \textbf{em direção a zero} e inconsistente.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5: simulação}
+                \footnotesize
+                $\beta=0{,}8$; $\sigma_{X^*}^2=4$; $\sigma_w^2=4$; $n=100$.\\
+                Previsto: $0{,}8\times\frac{4}{4+4}=\mathbf{0{,}40}$\\
+                Média de 3.000 estimativas: \textbf{0,398}.
+            \end{exampleblock}
+            \alertbox{\footnotesize Soluções: variáveis instrumentais (Caps. 17 e 20), dados melhores. Ex. clássico: renda corrente como \textit{proxy} da renda permanente.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Erro estocástico mal especificado (13.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Multiplicativo $\times$ aditivo}
+                \footnotesize
+                Verdadeiro: $Y_i=\beta X_iu_i$ (erro multiplicativo, $\ln u_i\sim N(0,\sigma^2)$).\\
+                Estimado: $Y_i=\alpha X_i+u_i$ (aditivo).\\[3pt]
+                Então $E(\hat{\alpha})=\beta\,e^{\sigma^2/2}\neq\beta$: \textbf{viesado}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \simplebox{\footnotesize A forma de entrada do erro faz parte da especificação. Ela determina qual transformação (log) é adequada (Caps. 6 e 14).}
+            \begin{exampleblock}{Exemplo}
+                \footnotesize Com $\sigma^2=0{,}5$, o viés multiplicativo é $e^{0{,}25}=1{,}28$: a inclinação seria superestimada em 28\%.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Não aninhados]{Modelos não aninhados (13.7--13.8)}
+%% ===========================================================================
+
+\begin{frame}{Modelos aninhados $\times$ não aninhados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                \textbf{Aninhados}: um é caso particular do outro (restrição nos parâmetros). Ex.: $Y=\beta_1+\beta_2X_2+u$ dentro de $Y=\beta_1+\beta_2X_2+\beta_3X_3+u$.\\[3pt]
+                \textbf{Não aninhados}: nenhum deriva do outro. Ex.:
+                \[ \text{A: } C_t=\alpha_1+\alpha_2Y_t+u_t \]
+                \[ \text{B: } C_t=\beta_1+\beta_2C_{t-1}+v_t \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Abordagens (13.8)}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Discriminação}: escolher por $\bar{R}^2$, AIC, SIC.
+                    \item \textbf{Teste $F$ abrangente}: modelo artificial com os regressores dos dois (pode haver colinearidade).
+                    \item \textbf{Teste $J$} de Davidson-MacKinnon.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste $J$ de Davidson-MacKinnon}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                \begin{enumerate}
+                    \item Estime B e obtenha $\hat{C}_t^B$.
+                    \item Inclua $\hat{C}_t^B$ como regressor em A. Se seu $t$ for \textbf{não} significativo, não rejeite A.
+                    \item Inverta os papéis: inclua $\hat{C}_t^A$ em B.
+                \end{enumerate}
+                Resultados possíveis: aceitar um e rejeitar o outro; rejeitar ambos; aceitar ambos.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 6 (simulado, $T=39$)}
+                \footnotesize
+                A: $\hat{C}=10{,}96+0{,}637Y$, $R^2=0{,}921$\\
+                B: $\hat{C}=17{,}62+0{,}803C_{t-1}$, $R^2=0{,}799$\\[3pt]
+                A $+\hat{C}^B$: $t=1{,}32$ ($p=0{,}20$) $\Rightarrow$ não rejeita A.\\
+                B $+\hat{C}^A$: $t=7{,}74$ ($p<0{,}001$) $\Rightarrow$ rejeita B.\\[3pt]
+                Conclusão: preferir A (renda corrente).
+            \end{exampleblock}
+            {\tiny Dados gerados com $C_t=10+0{,}5Y_t+0{,}2C_{t-1}+u_t$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Seleção]{Critérios de seleção (13.9)}
+%% ===========================================================================
+
+\begin{frame}{Critérios para seleção de modelos}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Critérios (menor é melhor, exceto $\bar{R}^2$)}
+                \footnotesize
+                \[ \ln\text{CIA}=\frac{2k}{n}+\ln\frac{\text{SQR}}{n} \tag{13.9.4} \]
+                \[ \ln\text{CIS}=\frac{k}{n}\ln n+\ln\frac{\text{SQR}}{n} \tag{13.9.6} \]
+                \[ C_p=\frac{\text{SQR}_p}{\hat{\sigma}^2}-(n-2p) \]
+                \begin{itemize}
+                    \item CIA (Akaike) e CIS (Schwarz) penalizam parâmetros; CIS penaliza mais.
+                    \item Valem para modelos não aninhados e para previsão fora da amostra.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 7: custo}
+                \footnotesize
+                \begin{tabular}{@{}lccc@{}}
+                    \toprule
+                    Modelo & SQR & $\ln$CIA & $\ln$CIS\\
+                    \midrule
+                    Linear ($k=2$) & 6.183,8 & 6,83 & 6,89\\
+                    Cúbico ($k=4$) & 29,0 & \textbf{1,86} & \textbf{1,99}\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Ex.: $\ln$CIA$_{\text{cúb}}=0{,}8+\ln(2{,}90)=1{,}86$.\\
+                Os dois critérios escolhem o cúbico.
+            \end{exampleblock}
+            \alertbox{\footnotesize O \texttt{statsmodels} usa a forma $-2\ln L+2k$ (AIC) e $-2\ln L+k\ln n$ (BIC); a ordenação dos modelos é a mesma.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Influência]{\textit{Outliers} e tópicos adicionais (13.10--13.13)}
+%% ===========================================================================
+
+\begin{frame}{\textit{Outliers}, alavancagem e influência (13.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{\textit{Outlier}}: resíduo grande em relação aos demais.
+                    \item \textbf{Alavancagem}: $X$ muito afastado da média; medida por $h_{ii}$ (diagonal da matriz chapéu). Regra: $h_{ii}>2k/n$.
+                    \item \textbf{Influência}: o ponto muda os coeficientes; distância de Cook $D_i$ (regra: $D_i>1$ ou $>4/n$).
+                    \item Resíduo \textbf{studentizado}: resíduo dividido por seu ep; $|r_i|>2$ chama atenção.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 8}
+                \footnotesize
+                Dados salariais (13 obs.) + um ponto atípico: 30 anos de estudo e salário 8,0.\\[3pt]
+                Sem o ponto: $\hat{\beta}_2=0{,}724$; $R^2=0{,}91$.\\
+                Com o ponto: $\hat{\beta}_2=\mathbf{0{,}250}$; $R^2=0{,}29$.\\[3pt]
+                $h_{ii}=0{,}65>2k/n=0{,}29$; \; resíduo studentizado $=-8{,}6$; \; Cook $=9{,}7$.
+            \end{exampleblock}
+            \alertbox{\footnotesize Não descarte pontos só por serem atípicos: verifique se são erros de digitação ou informação genuína.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Outros tópicos (13.10--13.12)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estabilidade e previsão}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Mínimos quadrados recursivos}: estima com amostras crescentes e acompanha os coeficientes.
+                    \item \textbf{Teste de falha de previsão de Chow}: estima até $n_1$ e verifica se o modelo prevê as $n_2$ observações restantes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Erros não normais e regressores estocásticos (13.12)}
+                \footnotesize
+                \begin{itemize}
+                    \item Sem normalidade, MQO segue MELNT; $t$ e $F$ valem \textbf{assintoticamente} (TCL).
+                    \item Com $X$ estocástico \textbf{independente} de $u$, as propriedades se mantêm.
+                    \item Se $X$ se correlaciona com $u$: viés e inconsistência (Caps. 17 a 20).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize Palavra ao pesquisador (13.13): especificação é parte ciência, parte arte; teoria, bom senso e diagnóstico andam juntos.}
+\end{frame}
+
+\begin{frame}[fragile]{Python: diagnóstico de especificação}
+    \begin{columns}[T]
+        \begin{column}{0.57\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.diagnostic import linear_reset
+d = pd.DataFrame({"Q": np.arange(1, 11), "C": [246.0,
+  277.0, 293.1, 298.0, 305.4, 314.7, 323.8, 355.3,
+  399.2, 474.1]})
+lin = smf.ols("C ~ Q", d).fit()
+cub = smf.ols("C ~ Q + I(Q**2) + I(Q**3)", d).fit()
+print(linear_reset(lin, power=3, use_f=True))
+print(lin.aic, cub.aic, lin.bic, cub.bic)
+infl = cub.get_influence()
+print(infl.hat_matrix_diag, infl.cooks_distance[0])
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                RESET: $F=636{,}7$; $p<0{,}001$\\
+                AIC: 96,65 (linear) $\times$ 47,03 (cúbico)\\
+                BIC: 97,25 $\times$ 48,24
+            \end{block}
+            \simplebox{\footnotesize \texttt{get\_influence()} fornece alavancagem, Cook, DFBETAS e resíduos studentizados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 9: que erro é este?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Classifique e indique a consequência:\\
+                (a) Demanda de energia sem a temperatura, que se correlaciona com a renda.\\
+                (b) Salário com a cor dos olhos como regressor.\\
+                (c) Consumo medido com erro de digitação aleatório.\\
+                (d) Renda declarada com erro aleatório, usada como regressor.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 9: que erro é este?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Classifique e indique a consequência:\\
+                (a) Demanda de energia sem a temperatura, que se correlaciona com a renda.\\
+                (b) Salário com a cor dos olhos como regressor.\\
+                (c) Consumo medido com erro de digitação aleatório.\\
+                (d) Renda declarada com erro aleatório, usada como regressor.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Omissão de relevante correlacionada: \textbf{viés} e inconsistência.\\[2pt]
+                \textbf{(b)} Variável irrelevante: sem viés, \textbf{menos eficiência}.\\[2pt]
+                \textbf{(c)} Erro de medida em $Y$: sem viés, mais variância.\\[2pt]
+                \textbf{(d)} Erro de medida em $X$: \textbf{atenuação} (viés para zero).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Erros e consequências}
+                \footnotesize
+                \begin{itemize}
+                    \item Omitir relevante: viés e inconsistência.
+                    \item Incluir irrelevante: ineficiência.
+                    \item Erro em $Y$: imprecisão; em $X$: atenuação.
+                    \item Forma do erro importa (aditivo $\times$ multiplicativo).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ferramentas}
+                \footnotesize
+                \begin{itemize}
+                    \item Resíduos, $d$, RESET, ML ($nR^2$).
+                    \item Não aninhados: teste $J$, $F$ abrangente.
+                    \item Seleção: $\bar{R}^2$, CIA, CIS, $C_p$.
+                    \item Alavancagem, Cook, resíduos studentizados.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 13.1: atributos de Hendry e Richard.
+                    \item Seção 13.3: consequências de omitir e incluir.
+                    \item Seção 13.4: RESET e ML.
+                    \item Seção 13.5: erros de medida.
+                    \item Seções 13.8 e 13.9: teste $J$ e critérios.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com microdados (PNAD), compare três especificações para $\ln$ rendimento (linear em idade, quadrática, com dummies de faixas). Use RESET, AIC e BIC e identifique as observações mais influentes.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 14: modelos de regressão não linear.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

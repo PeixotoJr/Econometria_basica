@@ -1,0 +1,737 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 12 (aula de 2h)
+%% Autocorrelação: o que acontece se os termos de erro são correlacionados?
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 12]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 12 -- Autocorrelação: o que acontece se os termos de erro são correlacionados?}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 12:} Autocorrelação: o que acontece se os termos de erro são correlacionados?
+                    \item \textbf{Seções:} 12.1 a 12.13.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Em séries temporais, um choque de hoje persiste amanhã. O que isso faz com os erros padrão do MQO? Como detectar e corrigir?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Natureza e causas
+                    \item MQO e o estimador MELNT sob AR(1)
+                    \item Consequências
+                    \item Detecção: gráficos, carreiras, Durbin-Watson, Breusch-Godfrey
+                    \item Especificação errada $\times$ autocorrelação pura
+                    \item Correção: MQG, MQGF e Newey-West
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Definir} autocorrelação e o esquema AR(1).
+            \item \textbf{Explicar} por que o MQO deixa de ser eficiente e por que os ep usuais enganam.
+            \item \textbf{Aplicar} o teste das carreiras, o $d$ de Durbin-Watson e o teste de Breusch-Godfrey.
+            \item \textbf{Distinguir} autocorrelação pura de erro de especificação.
+            \item \textbf{Corrigir} com diferença generalizada (MQG/MQGF) ou com ep de Newey-West.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 3 a 11 (hipótese 5 do MCRL, MQG do Cap. 11); noções de séries temporais e defasagens.}
+\end{frame}
+
+%% ===========================================================================
+\section[Natureza]{Natureza do problema (12.1)}
+%% ===========================================================================
+
+\begin{frame}{O que é autocorrelação}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                Hipótese do MCRL: $\operatorname{cov}(u_i,u_j\mid X_i,X_j)=E(u_iu_j)=0$, $i\neq j$.\\[3pt]
+                \textbf{Autocorrelação} (correlação serial): $E(u_iu_j)\neq0$. Comum em séries temporais, ordenadas no tempo.
+            \end{block}
+            \begin{exampleblock}{Esquema autorregressivo de 1ª ordem, AR(1)}
+                \footnotesize
+                \[ u_t=\rho u_{t-1}+\varepsilon_t,\qquad -1<\rho<1 \tag{12.2.1} \]
+                $\varepsilon_t$: ruído branco (média 0, variância constante, sem autocorrelação).\\
+                $\rho$: coeficiente de autocorrelação de 1ª ordem.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=2.7cm, xmin=0, xmax=26, ymin=-3, ymax=3, ticks=none, title={\tiny $\rho>0$: sequências}]
+                    \addplot[blue_theme, thick] coordinates {(1,0.4) (2,0.9) (3,1.5) (4,1.8) (5,1.3) (6,1.6) (7,0.9) (8,0.2) (9,-0.5) (10,-1.2) (11,-1.6) (12,-2.0) (13,-1.4) (14,-0.9) (15,-0.2) (16,0.6) (17,1.2) (18,1.9) (19,2.1) (20,1.5) (21,0.8) (22,0.1) (23,-0.6) (24,-1.1) (25,-0.7)};
+                    \addplot[gray] coordinates {(0,0) (26,0)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=2.7cm, xmin=0, xmax=26, ymin=-3, ymax=3, ticks=none, title={\tiny $\rho<0$: alternância}]
+                    \addplot[red, thick] coordinates {(1,1.2) (2,-0.9) (3,1.4) (4,-1.1) (5,0.8) (6,-1.5) (7,1.0) (8,-0.7) (9,1.3) (10,-1.2) (11,0.9) (12,-1.0) (13,1.6) (14,-0.8) (15,1.1) (16,-1.3) (17,0.7) (18,-1.1) (19,1.2) (20,-0.9) (21,1.0) (22,-1.4) (23,0.8) (24,-0.6) (25,1.1)};
+                    \addplot[gray] coordinates {(0,0) (26,0)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que ocorre? (12.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Causas segundo o livro}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Inércia}: ciclos econômicos têm ``impulso''.
+                    \item \textbf{Viés de especificação}: variável relevante omitida.
+                    \item \textbf{Forma funcional} incorreta.
+                    \item \textbf{Fenômeno da teia de aranha}: oferta reage a preços passados.
+                    \item \textbf{Defasagens}: consumo depende do consumo anterior.
+                    \item \textbf{Manipulação} ou \textbf{transformação} dos dados.
+                    \item \textbf{Não estacionariedade} (Cap. 21).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Importante}
+                \footnotesize
+                As causas 2 e 3 geram autocorrelação \textbf{aparente}: corrigir a especificação elimina o problema. Corrigir ``a autocorrelação'' sem rever o modelo pode esconder o erro verdadeiro.
+            \end{alertblock}
+            \simplebox{\footnotesize Em corte transversal pode haver correlação \textbf{espacial} (municípios vizinhos).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Propriedades do esquema AR(1)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Momentos (com $|\rho|<1$)}
+                \footnotesize
+                \[ E(u_t)=0,\qquad \operatorname{var}(u_t)=\frac{\sigma_\varepsilon^2}{1-\rho^2} \tag{12.2.3} \]
+                \[ \operatorname{cov}(u_t,u_{t+s})=\rho^s\frac{\sigma_\varepsilon^2}{1-\rho^2},\qquad \operatorname{cor}(u_t,u_{t+s})=\rho^s \]
+                A correlação decai geometricamente com a distância $s$.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 0}
+                \footnotesize
+                $\rho=0{,}7$, $\sigma_\varepsilon^2=1$: \; $\operatorname{var}(u_t)=1/0{,}51=1{,}96$;\\
+                correlações: $s=1$: 0,70; $s=2$: 0,49; $s=4$: 0,24; $s=8$: 0,06.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[ybar, width=5.4cm, height=3.6cm, bar width=0.22cm, xmin=0.3, xmax=8.7, ymin=0, ymax=0.8,
+                    xlabel={\tiny Defasagem $s$}, ylabel={\tiny $\rho^s$}, tick label style={font=\tiny}, xtick={1,...,8}]
+                    \addplot[fill=blue_theme!60, draw=blue_theme] coordinates {(1,0.7) (2,0.49) (3,0.343) (4,0.24) (5,0.168) (6,0.118) (7,0.082) (8,0.058)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Função de autocorrelação teórica do AR(1) com $\rho=0{,}7$.}
+            \alertbox{\footnotesize $|\rho|<1$ garante estacionariedade: variância finita e constante.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Consequências]{MQO e consequências (12.2--12.5)}
+%% ===========================================================================
+
+\begin{frame}{MQO sob AR(1) e o estimador MELNT (12.2--12.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Variância do MQO com erros AR(1)}
+                \footnotesize
+                \scriptsize
+                \[ \operatorname{var}(\hat{\beta}_2)_{AR1}=\frac{\sigma^2}{\sum x_t^2}\Big[1+2\rho\frac{\sum x_tx_{t-1}}{\sum x_t^2}+2\rho^2\frac{\sum x_tx_{t-2}}{\sum x_t^2}+\dots\Big] \]
+                \footnotesize
+                Se $\rho>0$ e $X$ também é positivamente autocorrelacionado, o termo entre colchetes é $>1$: a fórmula usual $\sigma^2/\sum x_t^2$ \textbf{subestima} a variância.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{O estimador MELNT (12.3)}
+                \footnotesize
+                É o de MQG, que incorpora $\rho$:
+                \[ \hat{\beta}_2^{MQG}=\frac{\sum(x_t-\rho x_{t-1})(y_t-\rho y_{t-1})}{\sum(x_t-\rho x_{t-1})^2}+C \]
+                ($C$: fator de correção da 1ª observação). Com $\rho=0$, volta ao MQO.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Consequências do uso do MQO (12.4)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Resumo}
+                \footnotesize
+                \begin{itemize}
+                    \item Estimadores \textbf{não viesados} e consistentes (se não há $Y_{t-1}$ entre os regressores).
+                    \item \textbf{Não} são mais MELNT.
+                    \item $\hat{\sigma}^2$ usual tende a \textbf{subestimar} $\sigma^2$.
+                    \item $R^2$ tende a ser superestimado.
+                    \item $t$ e $F$ usuais \textbf{inválidos}: significância exagerada.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1: simulação}
+                \footnotesize
+                $u_t$ e $X_t$ AR(1) com $\rho=0{,}7$; $n=50$; 3.000 amostras.\\[3pt]
+                Desvio padrão \textbf{verdadeiro} de $\hat{\beta}_2$: $\mathbf{0{,}242}$\\
+                Média do ep \textbf{reportado} pelo MQO: $\mathbf{0{,}145}$\\[3pt]
+                O ep usual subestima a incerteza em 40\%: $t$ inflados em cerca de 1,7 vez.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo do livro: salários e produtividade (12.5)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Contexto}
+                \footnotesize
+                Índices de remuneração real por hora ($Y$) e de produtividade ($X$) no setor empresarial dos EUA, 1960--2005 (Tabela 12.4). O livro estima modelos linear e log-linear e analisa os resíduos.
+            \end{block}
+            \begin{exampleblock}{O que se observa}
+                \footnotesize
+                \begin{itemize}
+                    \item $R^2$ muito alto e $t$ enormes.
+                    \item Resíduos com longas sequências do mesmo sinal.
+                    \item $d$ de Durbin-Watson muito abaixo de 2.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \alertbox{\footnotesize Séries macroeconômicas com tendência quase sempre geram resíduos autocorrelacionados. Os $t$ ``espetaculares'' devem ser vistos com desconfiança.}
+            \simplebox{\footnotesize Esse exemplo é retomado ao longo do capítulo para ilustrar detecção (12.6), especificação (12.8) e correções (12.9--12.11). Nesta aula, reproduzimos as mesmas etapas com dados simulados, para conhecer o processo verdadeiro.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Detecção]{Detecção (12.6)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo da aula: dados simulados com erro AR(1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Processo gerador}
+                \footnotesize
+                $Y_t=10+1{,}5X_t+u_t$, \; $u_t=0{,}7u_{t-1}+\varepsilon_t$, \; $T=50$.
+            \end{block}
+            \begin{exampleblock}{MQO}
+                \footnotesize
+                \[ \hat{Y}_t=\underset{(0{,}908)}{11{,}57}+\underset{(0{,}0297)}{1{,}448}X_t,\quad R^2=0{,}980 \]
+            \end{exampleblock}
+            \begin{block}{Método gráfico}
+                \footnotesize Plote $\hat{u}_t$ contra o tempo e $\hat{u}_t$ contra $\hat{u}_{t-1}$: pontos nos quadrantes I e III indicam $\rho>0$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=4.4cm, xmin=-3.2, xmax=3.2, ymin=-3.2, ymax=3.2,
+                    xlabel={\tiny $\hat{u}_{t-1}$}, ylabel={\tiny $\hat{u}_t$}, tick label style={font=\tiny}, axis lines=middle]
+                    \addplot[only marks, mark=*, mark size=0.9pt, blue_theme] coordinates {(-2.1,-1.6) (-1.6,-1.0) (-1.0,-0.4) (-0.4,0.3) (0.3,0.8) (0.8,1.4) (1.4,1.1) (1.1,0.6) (0.6,-0.2) (-0.2,-0.9) (-0.9,-1.5) (-1.5,-2.2) (-2.2,-1.3) (-1.3,-0.5) (-0.5,0.4) (0.4,1.0) (1.0,1.9) (1.9,2.3) (2.3,1.6) (1.6,0.7) (0.7,0.1) (0.1,-0.6) (-0.6,-0.3) (-0.3,0.5) (0.5,0.2)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Padrão ilustrativo: inclinação positiva, $\hat{\rho}\approx0{,}66$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste das carreiras (de Geary)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                \textbf{Carreira}: sequência ininterrupta de resíduos do mesmo sinal. Poucas carreiras $\Rightarrow$ autocorrelação positiva; muitas $\Rightarrow$ negativa.\\[3pt]
+                Com $N_1$ sinais $+$, $N_2$ sinais $-$, $N=N_1+N_2$, sob $H_0$ (aleatoriedade):
+                \[ E(R)=\frac{2N_1N_2}{N}+1 \tag{12.6.1} \]
+                \[ \sigma_R^2=\frac{2N_1N_2(2N_1N_2-N)}{N^2(N-1)} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2}
+                \footnotesize
+                $N=50$; $N_1=24$; $N_2=26$; carreiras observadas $R=12$.\\[3pt]
+                $E(R)=\frac{2(24)(26)}{50}+1=25{,}96$\\
+                $\sigma_R^2=12{,}20$; $\sigma_R=3{,}49$\\[3pt]
+                $Z=\frac{12-25{,}96}{3{,}49}=\mathbf{-4{,}00}$\\
+                IC 95\% para $R$: $25{,}96\pm1{,}96(3{,}49)=[19{,}1;\ 32{,}8]$.\\
+                12 está fora $\Rightarrow$ rejeita aleatoriedade: autocorrelação \textbf{positiva}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A estatística $d$ de Durbin-Watson}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                \[ d=\frac{\sum_{t=2}^{n}(\hat{u}_t-\hat{u}_{t-1})^2}{\sum_{t=1}^{n}\hat{u}_t^2}\approx2(1-\hat{\rho}) \tag{12.6.5, 12.6.10} \]
+                $\hat{\rho}=\sum\hat{u}_t\hat{u}_{t-1}/\sum\hat{u}_t^2$; \; $0\le d\le4$.\\
+                $\rho=0\Rightarrow d\approx2$; \; $\rho=1\Rightarrow d\approx0$; \; $\rho=-1\Rightarrow d\approx4$.
+            \end{block}
+            \begin{alertblock}{Hipóteses do teste}
+                \footnotesize
+                Intercepto no modelo; $X$ não estocásticos; erros AR(1) normais; \textbf{nenhuma} defasagem de $Y$ entre os regressores; sem observações faltantes.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}[x=1.25cm, y=0.55cm, font=\tiny]
+                \fill[red!25] (0,0) rectangle (1.1,1); \fill[gray!25] (1.1,0) rectangle (1.6,1);
+                \fill[green_ufc!25] (1.6,0) rectangle (2.4,1); \fill[gray!25] (2.4,0) rectangle (2.9,1);
+                \fill[red!25] (2.9,0) rectangle (4,1);
+                \draw (0,0) rectangle (4,1);
+                \node at (0.55,0.5) {$\rho>0$}; \node at (1.35,0.5) {?}; \node at (2,0.5) {sem AC}; \node at (2.65,0.5) {?}; \node at (3.45,0.5) {$\rho<0$};
+                \foreach \x/\l in {0/0,1.1/$d_L$,1.6/$d_U$,2/2,2.4/$4{-}d_U$,2.9/$4{-}d_L$,4/4}{\node[below] at (\x,0) {\l};}
+            \end{tikzpicture}
+
+            {\tiny Zonas de decisão (Figura 12.10). ``?'': zona de indecisão.}
+            \vspace{0.2cm}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                $d=0{,}665$; $n=50$, $k'=1$: $d_L=1{,}503$, $d_U=1{,}585$ (5\%).\\
+                $d<d_L$ $\Rightarrow$ autocorrelação positiva.\\
+                $\hat{\rho}\approx1-0{,}665/2=\mathbf{0{,}67}$ (verdadeiro: 0,7).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que $d\approx2(1-\hat{\rho})$?}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Derivação}
+                \footnotesize
+                Expandindo o numerador:
+                \[ d=\frac{\sum\hat{u}_t^2+\sum\hat{u}_{t-1}^2-2\sum\hat{u}_t\hat{u}_{t-1}}{\sum\hat{u}_t^2} \tag{12.6.6} \]
+                Como $\sum\hat{u}_t^2\approx\sum\hat{u}_{t-1}^2$ (diferem só por uma observação):
+                \[ d\approx2\left(1-\frac{\sum\hat{u}_t\hat{u}_{t-1}}{\sum\hat{u}_t^2}\right)=2(1-\hat{\rho}) \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Limitações do $d$}
+                \footnotesize
+                \begin{itemize}
+                    \item Zona de indecisão entre $d_L$ e $d_U$.
+                    \item Só detecta AR(1).
+                    \item Viesado para 2 quando há $Y_{t-1}$ entre os regressores: use o $h$ de Durbin (Cap. 17) ou BG.
+                    \item Exige intercepto e dados sem lacunas.
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Teste $d$ modificado: rejeita $H_0:\rho=0$ contra $\rho>0$ se $d<d_U$ (útil quando $X$ varia lentamente).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste de Breusch-Godfrey (BG)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento geral}
+                \footnotesize
+                Erros AR($p$): $u_t=\rho_1u_{t-1}+\dots+\rho_pu_{t-p}+\varepsilon_t$; \; $H_0:\rho_1=\dots=\rho_p=0$.
+                \begin{enumerate}
+                    \item Estime por MQO e obtenha $\hat{u}_t$.
+                    \item Regrida $\hat{u}_t$ em $X_t$ e $\hat{u}_{t-1},\dots,\hat{u}_{t-p}$.
+                    \item $(n-p)R^2\sim\chi^2_p$
+                \end{enumerate}
+                Vale com $Y_{t-1}$ entre os regressores e para MA($q$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                $p=1$: LM $=\mathbf{22{,}1}$; $\chi^2_{0{,}05;1}=3{,}84$; $p<0{,}001$.\\
+                $p=3$: LM $=\mathbf{24{,}0}$; $\chi^2_{0{,}05;3}=7{,}81$; $p<0{,}001$.\\[3pt]
+                Rejeita ausência de autocorrelação.
+            \end{exampleblock}
+            \alertbox{\footnotesize A escolha de $p$ é empírica: use critérios de informação ou a frequência dos dados (4 para trimestrais, 12 para mensais).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Especificação]{Especificação errada $\times$ AC pura (12.7--12.8)}
+%% ===========================================================================
+
+\begin{frame}{O que fazer? Primeiro, verifique a especificação (12.7--12.8)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Roteiro do livro (12.7)}
+                \footnotesize
+                \begin{enumerate}
+                    \item É autocorrelação \textbf{pura} ou resultado de especificação errada?
+                    \item Se pura: transformação (MQG) adequada.
+                    \item Em amostras grandes: ep de Newey-West.
+                    \item Em alguns casos, MQO ainda é aceitável.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5: tendência quadrática}
+                \footnotesize
+                Verdadeiro: $Y_t=5+0{,}2t+0{,}03t^2+u_t$, $u_t$ \textbf{sem} autocorrelação, $T=40$.\\[3pt]
+                Ajuste linear: $R^2=0{,}954$, mas $d=\mathbf{0{,}13}$!\\
+                Ajuste quadrático: $d=\mathbf{1{,}95}$.\\[3pt]
+                Coeficientes do quadrático: $4{,}80+0{,}216t+0{,}0292t^2$.
+            \end{exampleblock}
+            \alertbox{\footnotesize O $d$ baixo era sintoma da \textbf{forma funcional} errada, não de erros autocorrelacionados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Correção]{Correção (12.9--12.11)}
+%% ===========================================================================
+
+\begin{frame}{MQG: a equação em diferença generalizada (12.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Derivação com $\rho$ conhecido}
+                \footnotesize
+                $Y_t=\beta_1+\beta_2X_t+u_t$; defasando e multiplicando por $\rho$:
+                \[ \rho Y_{t-1}=\rho\beta_1+\rho\beta_2X_{t-1}+\rho u_{t-1} \]
+                Subtraindo:
+                \[ Y_t-\rho Y_{t-1}=\beta_1(1-\rho)+\beta_2(X_t-\rho X_{t-1})+\varepsilon_t \tag{12.9.5} \]
+                $\varepsilon_t=u_t-\rho u_{t-1}$ é ruído branco: MQO no modelo transformado é MELNT.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Casos particulares}
+                \footnotesize
+                \begin{itemize}
+                    \item $\rho=1$: \textbf{primeiras diferenças}, $\Delta Y_t=\beta_2\Delta X_t+\varepsilon_t$ (sem intercepto).
+                    \item Perde-se a 1ª observação; a transformação de \textbf{Prais-Winsten} a recupera: $Y_1\sqrt{1-\rho^2}$.
+                \end{itemize}
+            \end{exampleblock}
+            \simplebox{\footnotesize Intercepto original: $\hat{\beta}_1=\hat{\beta}_1^{*}/(1-\rho)$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Quando $\rho$ é desconhecido: MQGF}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Formas de estimar $\rho$}
+                \footnotesize
+                \begin{enumerate}
+                    \item Pelo $d$: $\hat{\rho}\approx1-d/2$.
+                    \item Pelos resíduos: $\hat{u}_t=\rho\hat{u}_{t-1}+v_t$.
+                    \item \textbf{Cochrane-Orcutt} iterativo: estima $\rho$, transforma, reestima, até convergir.
+                    \item Primeiras diferenças se $\rho\approx1$ (regra prática do livro: $d<R^2$).
+                \end{enumerate}
+                MQGF (mínimos quadrados generalizados \textbf{factíveis}): propriedades válidas em amostras grandes.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 6: diferença generalizada}
+                \footnotesize
+                $\hat{\rho}=1-0{,}665/2=0{,}667$.\\
+                $Y_t^{*}=Y_t-0{,}667Y_{t-1}$; \; $X_t^{*}=X_t-0{,}667X_{t-1}$.
+                \[ \hat{Y}_t^{*}=\underset{(0{,}519)}{3{,}577}+\underset{(0{,}049)}{1{,}475}X_t^{*} \]
+                $\hat{\beta}_1=3{,}577/(1-0{,}667)=\mathbf{10{,}75}$.\\
+                $d$ do transformado $=1{,}85$: autocorrelação removida.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Erros padrão de Newey-West (12.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                Mantém os coeficientes do MQO e corrige os ep para \textbf{heterocedasticidade e autocorrelação}: ep \textbf{CHA} (consistentes para heterocedasticidade e autocorrelação, \textit{HAC}).
+                \begin{itemize}
+                    \item Válido em amostras grandes.
+                    \item Requer escolher a defasagem máxima.
+                    \item Não altera $\hat{\beta}$: só a inferência.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering\scriptsize
+            \textbf{Exemplo resolvido 7: comparação}\\[3pt]
+            \setlength{\tabcolsep}{3pt}
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Método & $\hat{\beta}_2$ & ep\\
+                \midrule
+                MQO usual & 1,448 & 0,030\\
+                MQO + Newey-West (3 defas.) & 1,448 & 0,043\\
+                Diferença generalizada ($\hat{\rho}$ do $d$) & 1,475 & 0,049\\
+                MQGF iterativo (\texttt{GLSAR}) & 1,479 & 0,050\\
+                Primeiras diferenças & 1,510 & 0,058\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Verdadeiro: $\beta_2=1{,}5$.}
+            \vspace{0.15cm}
+            \alertbox{\footnotesize Todos os métodos corrigidos indicam incerteza 45\% a 95\% maior que a do MQO usual.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{MQO $\times$ MQGF $\times$ CHA (12.11)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Recomendações do livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Se a autocorrelação é pura e a amostra é razoável, \textbf{MQGF} é mais eficiente.
+                    \item Se há dúvidas sobre a forma da autocorrelação, \textbf{Newey-West} é mais seguro.
+                    \item Em amostras pequenas, nenhum é garantido: MQGF e CHA são procedimentos assintóticos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Aspectos adicionais (12.12)}
+                \footnotesize
+                \begin{itemize}
+                    \item Dummies e autocorrelação: aplicar a transformação também às dummies.
+                    \item Modelos ARCH/GARCH: autocorrelação na \textbf{variância} (Cap. 22).
+                    \item Heterocedasticidade e autocorrelação podem coexistir: use CHA.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: detecção e correção}
+    \begin{columns}[T]
+        \begin{column}{0.57\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, statsmodels.api as sm
+import statsmodels.formula.api as smf
+rng = np.random.default_rng(12); T = 50
+u = np.zeros(T); e = rng.normal(0, 1, T)
+for t in range(1, T):
+    u[t] = 0.7*u[t-1] + e[t]          # erro AR(1)
+x = 20 + 0.4*np.arange(T) + rng.normal(0, 2, T)
+s = {"y": 10 + 1.5*x + u, "x": x}
+m = smf.ols("y ~ x", s).fit()
+print(sm.stats.durbin_watson(m.resid))
+print(sm.stats.acorr_breusch_godfrey(m, nlags=1))
+nw = smf.ols("y ~ x", s).fit(cov_type="HAC",
+                             cov_kwds={"maxlags": 3})
+g = sm.GLSAR(s["y"], sm.add_constant(x), rho=1)
+print(nw.bse, g.iterative_fit(maxiter=20).params)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                $d=0{,}665$\\
+                BG: LM $=22{,}1$; $p<0{,}001$\\
+                Newey-West: ep $=1{,}298$ e $0{,}043$\\
+                GLSAR: $10{,}64$ e $1{,}479$; $\hat{\rho}=0{,}69$
+            \end{block}
+            \simplebox{\footnotesize \texttt{GLSAR} implementa o Cochrane-Orcutt iterativo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 8: usando o $d$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Regressão trimestral de importações em PIB e câmbio, $n=60$, $k'=2$: $d=1{,}12$, $R^2=0{,}91$.\\
+                (a) Há autocorrelação? ($d_L=1{,}514$; $d_U=1{,}652$ a 5\%)\\
+                (b) Estime $\rho$.\\
+                (c) Primeiras diferenças seriam apropriadas pela regra $d<R^2$?\\
+                (d) Escreva a equação transformada.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 8: usando o $d$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Regressão trimestral de importações em PIB e câmbio, $n=60$, $k'=2$: $d=1{,}12$, $R^2=0{,}91$.\\
+                (a) Há autocorrelação? ($d_L=1{,}514$; $d_U=1{,}652$ a 5\%)\\
+                (b) Estime $\rho$.\\
+                (c) Primeiras diferenças seriam apropriadas pela regra $d<R^2$?\\
+                (d) Escreva a equação transformada.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $d=1{,}12<d_L$ $\Rightarrow$ autocorrelação positiva.\\[3pt]
+                \textbf{(b)} $\hat{\rho}\approx1-1{,}12/2=\mathbf{0{,}44}$.\\[3pt]
+                \textbf{(c)} Regra prática: diferenças se $d<R^2$. Como $1{,}12>0{,}91$, não; $\rho$ está longe de 1.\\[3pt]
+                \textbf{(d)} $M_t-0{,}44M_{t-1}=\beta_1(0{,}56)+\beta_2(PIB_t-0{,}44PIB_{t-1})+\beta_3(C_t-0{,}44C_{t-1})+\varepsilon_t$.\\[2pt]
+                Antes, verifique omissões (ex.: sazonalidade).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Diagnóstico}
+                \footnotesize
+                \begin{itemize}
+                    \item AR(1): $u_t=\rho u_{t-1}+\varepsilon_t$.
+                    \item MQO: não viesado, ineficiente; ep subestimados se $\rho>0$.
+                    \item Gráficos, carreiras, $d\approx2(1-\hat{\rho})$, BG ($(n-p)R^2\sim\chi^2_p$).
+                    \item Verifique especificação antes de ``corrigir''.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Correção}
+                \footnotesize
+                \begin{itemize}
+                    \item Diferença generalizada (MQG) com $\rho$ conhecido.
+                    \item MQGF: $\hat{\rho}$ do $d$, dos resíduos ou Cochrane-Orcutt.
+                    \item Primeiras diferenças se $\rho\approx1$.
+                    \item Newey-West (CHA) em amostras grandes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 12.4: consequências.
+                    \item Seção 12.6: carreiras, Durbin-Watson e Breusch-Godfrey.
+                    \item Seção 12.8: especificação errada $\times$ autocorrelação pura.
+                    \item Seções 12.9 a 12.11: MQG, Newey-West e comparação.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com séries mensais do SGS/BCB (ex.: concessões de crédito e Selic), estime uma regressão em níveis, calcule $d$ e BG, e compare MQO, Newey-West e GLSAR. Os resultados mudam?
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 13: especificação de modelos e testes de diagnóstico.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

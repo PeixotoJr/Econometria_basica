@@ -55,12 +55,12 @@ Cap. 3 (estimadores de MQO, variâncias, $\hat{\sigma}^2$); distribuição norma
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap04_aula.pdf](slides/cap04_aula.pdf) |
+| Fonte LaTeX | [cap04_aula.tex](slides/cap04_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap04/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap04/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

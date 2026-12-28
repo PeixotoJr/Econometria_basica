@@ -1,0 +1,195 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO NN (aula de 2h)
+%% Título do capítulo
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. NN]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo NN -- Título do capítulo}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+%% MODELO DE AULA (2 h). Substitua NN, o título e os conteúdos marcados com «».
+%% Compile com: python scripts/compilar_beamer.py (copie este arquivo para
+%% aulas/<parte>/<capítulo>/slides/capNN_aula.tex).
+%% ===========================================================================
+\section{Abertura}
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo NN:} «título do livro».
+                    \item \textbf{Seções:} «NN.1 a NN.k».
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize «Problema econômico que motiva a aula.»
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item «Motivação»
+                    \item «Conceito e modelo»
+                    \item «Estimação e inferência»
+                    \item «Exercícios resolvidos»
+                    \item «Python e síntese»
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{«Verbo»} «objetivo observável».
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} «capítulos e conceitos».}
+\end{frame}
+
+\section{Teoria}
+
+\begin{frame}{«Conceito» («seção do livro»)}
+    \begin{block}{Modelo}
+        \footnotesize
+        \[ Y_i = \beta_1 + \beta_2 X_i + u_i \]
+    \end{block}
+\end{frame}
+
+\section{Exercícios}
+
+%% Exercício resolvido: um frame só com o enunciado e outro com enunciado e resolução.
+\begin{frame}{Exercício resolvido 1: «título»}
+    \begin{block}{Enunciado}
+        \footnotesize «Enunciado com os dados.»
+    \end{block}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 1: «título»}
+    \begin{block}{Enunciado}
+        \footnotesize «Enunciado com os dados.»
+    \end{block}
+    \begin{exampleblock}{Resolução}
+        \footnotesize «Passos. Todo número deve vir de python/capitulos/capNN/exemplo.py.»
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Python: «título»}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+from econometria import dados
+d = dados.carregar("nome_da_base")
+\end{lstlisting}
+\end{frame}
+
+\section{Síntese}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{block}{Conceitos}
+        \footnotesize
+        \begin{itemize}
+            \item «Ponto-chave.»
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{block}{Revisão no livro}
+        \footnotesize
+        \begin{itemize}
+            \item «Seções a reler.»
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

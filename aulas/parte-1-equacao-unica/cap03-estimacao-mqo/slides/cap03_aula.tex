@@ -1,0 +1,894 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 3 (aula de 2h)
+%% Modelo de regressão de duas variáveis: o problema da estimação
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 3]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 3 -- Modelo de regressão de duas variáveis: o problema da estimação}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 3:} Modelo de regressão de duas variáveis: o problema da estimação.
+                    \item \textbf{Seções:} 3.1 a 3.8.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Dada uma amostra, \textbf{qual} reta usar para estimar a FRP? E por que essa reta é a ``melhor''?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Motivação: retorno da educação
+                    \item Mínimos quadrados ordinários
+                    \item Hipóteses do modelo clássico
+                    \item Precisão e erros padrão
+                    \item Teorema de Gauss-Markov
+                    \item Coeficiente de determinação
+                    \item Exemplo numérico completo
+                    \item Monte Carlo e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Derivar} os estimadores de MQO a partir da minimização de $\sum\hat{u}_i^2$.
+            \item \textbf{Calcular} $\hat{\beta}_1$, $\hat{\beta}_2$, seus erros padrão, $\hat{\sigma}^2$ e $r^2$ à mão e em Python.
+            \item \textbf{Enunciar} as hipóteses do modelo clássico de regressão linear (MCRL).
+            \item \textbf{Explicar} o teorema de Gauss-Markov (MQO é MELNT/BLUE).
+            \item \textbf{Interpretar} coeficientes e $r^2$ sem confundir ajuste com causalidade.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 2 (FRP, FRA, erro e resíduo); derivadas parciais e condição de mínimo; somatórios; variância de combinações lineares, $\operatorname{var}(\sum k_iY_i)=\sum k_i^2\operatorname{var}(Y_i)$ se independentes.}
+\end{frame}
+
+%% ===========================================================================
+\section{Motivação}
+%% ===========================================================================
+
+\begin{frame}{Problema: quanto vale um ano de estudo?}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Contexto (Seção 3.6, Tabela 3.2)}
+                \footnotesize
+                \begin{itemize}
+                    \item $Y$: salário-hora médio (US\$).
+                    \item $X$: anos de estudo (6 a 18).
+                    \item $n = 13$ grupos de escolaridade (dados de 528 pessoas, EUA, 1985).
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Pergunta de pesquisa}
+                \footnotesize Em quanto aumenta, em média, o salário-hora para cada ano adicional de escolaridade?
+            \end{exampleblock}
+            \begin{block}{Modelo}
+                \footnotesize $Y_i = \beta_1 + \beta_2X_i + u_i$; \; espera-se $\beta_2 > 0$ (teoria do capital humano).
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.2cm, height=5.0cm, xmin=5, xmax=19, ymin=3, ymax=15,
+                    xlabel={\scriptsize Anos de estudo $X$}, ylabel={\scriptsize Salário-hora $Y$ (US\$)}, tick label style={font=\tiny}]
+                    \addplot[only marks, mark=*, mark size=1.4pt, blue_theme] coordinates {(6,4.4567) (7,5.77) (8,5.9787) (9,7.3317) (10,7.3182) (11,6.5844) (12,7.8182) (13,7.8351) (14,11.0223) (15,10.6738) (16,10.8361) (17,13.615) (18,13.531)};
+                    \addplot[gray, dashed, domain=5.5:18.5] {1+0.6*x};
+                    \addplot[gray, dotted, thick, domain=5.5:18.5] {-2+0.85*x};
+                    \node[font=\tiny, gray] at (axis cs:9,12.5) {Qual reta?};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQO]{Mínimos quadrados ordinários (3.1)}
+%% ===========================================================================
+
+\begin{frame}{O critério de ajuste}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Resíduos}
+                \footnotesize
+                \[ \hat{u}_i = Y_i - \hat{Y}_i = Y_i - \hat{\beta}_1 - \hat{\beta}_2X_i \tag{3.1.2} \]
+            \end{block}
+            \begin{alertblock}{Por que não minimizar $\sum\hat{u}_i$?}
+                \footnotesize
+                \begin{itemize}
+                    \item Resíduos positivos e negativos se cancelam.
+                    \item Infinitas retas dão $\sum\hat{u}_i=0$ (toda reta que passa por $(\bar{X},\bar{Y})$).
+                    \item Todos os resíduos teriam o mesmo peso, grandes ou pequenos.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Princípio dos mínimos quadrados}
+                \footnotesize
+                Escolher $\hat{\beta}_1,\hat{\beta}_2$ que minimizam
+                \[ \sum\hat{u}_i^2 = \sum\big(Y_i - \hat{\beta}_1 - \hat{\beta}_2X_i\big)^2 \tag{3.1.3} \]
+                \begin{itemize}
+                    \item Elevar ao quadrado elimina o cancelamento.
+                    \item Penaliza mais os resíduos grandes.
+                    \item Produz uma solução \textbf{única} e com boas propriedades estatísticas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Tabela 3.1: dois ``experimentos'' de ajuste}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\footnotesize
+            \begin{tabular}{@{}cc|ccc|ccc@{}}
+                \toprule
+                $Y_i$ & $X_i$ & $\hat{Y}_{1i}$ & $\hat{u}_{1i}$ & $\hat{u}_{1i}^2$ & $\hat{Y}_{2i}$ & $\hat{u}_{2i}$ & $\hat{u}_{2i}^2$\\
+                \midrule
+                4 & 1 & 2,929 & 1,071 & 1,147 & 4 & 0 & 0\\
+                5 & 4 & 7,000 & $-2{,}000$ & 4,000 & 7 & $-2$ & 4\\
+                7 & 5 & 8,357 & $-1{,}357$ & 1,841 & 8 & $-1$ & 1\\
+                12 & 6 & 9,714 & 2,286 & 5,226 & 9 & 3 & 9\\
+                \midrule
+                \multicolumn{3}{r}{Somas:} & 0,0 & \textbf{12,214} & & 0 & \textbf{14}\\
+                \bottomrule
+            \end{tabular}\\[4pt]
+            {\scriptsize Reta 1: $\hat{Y}=1{,}571+1{,}357X$ \quad Reta 2: $\hat{Y}=3+1{,}0X$}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item As duas retas têm $\sum\hat{u}_i=0$.
+                    \item A reta 1 tem \textbf{menor} soma dos quadrados (12,214 $<$ 14).
+                    \item Testar todas as retas por tentativa e erro é inviável.
+                    \item O cálculo diferencial dá o atalho: a reta 1 é exatamente a de MQO.
+                \end{itemize}
+            \end{block}
+            {\tiny O livro arredonda o intercepto para 1,572.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Derivação: condições de primeira ordem}
+    \begin{block}{Minimizar $S(\hat{\beta}_1,\hat{\beta}_2) = \sum (Y_i-\hat{\beta}_1-\hat{\beta}_2X_i)^2$}
+        \footnotesize
+        \[
+            \frac{\partial S}{\partial\hat{\beta}_1} = -2\sum\big(Y_i-\hat{\beta}_1-\hat{\beta}_2X_i\big) = -2\sum\hat{u}_i = 0
+        \]
+        \[
+            \frac{\partial S}{\partial\hat{\beta}_2} = -2\sum\big(Y_i-\hat{\beta}_1-\hat{\beta}_2X_i\big)X_i = -2\sum\hat{u}_iX_i = 0
+        \]
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{exampleblock}{Equações normais}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \textstyle\sum Y_i &= n\hat{\beta}_1 + \hat{\beta}_2\textstyle\sum X_i \qquad &(3.1.4)\\
+                    \textstyle\sum Y_iX_i &= \hat{\beta}_1\textstyle\sum X_i + \hat{\beta}_2\textstyle\sum X_i^2 \qquad &(3.1.5)
+                \end{aligned}
+                \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \simplebox{\footnotesize Duas equações lineares e duas incógnitas. A segunda derivada é positiva: o ponto é um \textbf{mínimo}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Solução: os estimadores de MQO}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Passo a passo}
+                \footnotesize
+                \textbf{1.} Dividindo (3.1.4) por $n$: \; $\bar{Y} = \hat{\beta}_1 + \hat{\beta}_2\bar{X}$, logo
+                \[ \hat{\beta}_1 = \bar{Y} - \hat{\beta}_2\bar{X} \tag{3.1.7} \]
+                \textbf{2.} Substituindo em (3.1.5) e reorganizando:
+                \[ \hat{\beta}_2 = \frac{n\sum X_iY_i - \sum X_i\sum Y_i}{n\sum X_i^2 - (\sum X_i)^2} \]
+                \textbf{3.} Em desvios ($x_i=X_i-\bar{X}$, $y_i=Y_i-\bar{Y}$):
+                \[ \hat{\beta}_2 = \frac{\sum x_iy_i}{\sum x_i^2} \tag{3.1.6} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                $\hat{\beta}_2 = \dfrac{\operatorname{cov}(X,Y)}{\operatorname{var}(X)}$: quanto $Y$ varia junto com $X$, relativamente à variação de $X$.
+            \end{exampleblock}
+            \begin{alertblock}{Estimador $\times$ estimativa}
+                \footnotesize
+                (3.1.6) e (3.1.7) são \textbf{estimadores}: fórmulas. Aplicadas a uma amostra, dão \textbf{estimativas}: números.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Propriedades numéricas da reta de MQO}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Valem em qualquer amostra}
+                \footnotesize
+                \begin{enumerate}
+                    \item A reta passa por $(\bar{X},\bar{Y})$.
+                    \item Média dos ajustados $=$ média observada: $\bar{\hat{Y}} = \bar{Y}$.
+                    \item Resíduos somam zero: $\sum\hat{u}_i = 0$.
+                    \item Resíduos não correlacionados com $X$: $\sum\hat{u}_iX_i = 0$.
+                    \item Resíduos não correlacionados com $\hat{Y}$: $\sum\hat{u}_i\hat{Y}_i = 0$.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Forma em desvios}
+                \footnotesize
+                De 1 e 3, a FRA em desvios fica:
+                \[ y_i = \hat{\beta}_2x_i + \hat{u}_i, \qquad \hat{y}_i = \hat{\beta}_2x_i \]
+                O intercepto desaparece.
+            \end{exampleblock}
+            \alertbox{\footnotesize Essas propriedades decorrem do \textbf{método} (equações normais), não de hipóteses sobre o erro.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Hipóteses]{O modelo clássico (3.2)}
+%% ===========================================================================
+
+\begin{frame}{Hipóteses do MCRL (parte 1)}
+    \begin{block}{Por que precisamos de hipóteses?}
+        \footnotesize Para \textbf{estimar}, basta MQO. Para fazer \textbf{inferência} sobre $\beta_1$ e $\beta_2$, é preciso saber como $X$ e $u$ foram gerados.
+    \end{block}
+    \footnotesize
+    \begin{enumerate}
+        \item \textbf{Modelo linear nos parâmetros:} $Y_i = \beta_1 + \beta_2X_i + u_i$.
+        \item \textbf{$X$ fixo ou independente do erro:} valores de $X$ fixados em amostras repetidas, ou $\operatorname{cov}(X_i,u_i)=0$ se $X$ é estocástico.
+        \item \textbf{Média zero do erro:} $E(u_i\mid X_i) = 0$.
+        \item \textbf{Homocedasticidade:} $\operatorname{var}(u_i\mid X_i) = \sigma^2$, constante.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Hipóteses do MCRL (parte 2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \footnotesize
+            \begin{enumerate}
+                \setcounter{enumi}{4}
+                \item \textbf{Ausência de autocorrelação:} $\operatorname{cov}(u_i,u_j\mid X_i,X_j) = 0$, $i\neq j$.
+                \item \textbf{$n$ maior que o número de parâmetros.}
+                \item \textbf{Variabilidade de $X$:} nem todos os $X_i$ iguais ($\sum x_i^2>0$) e sem valores atípicos extremos.
+            \end{enumerate}
+            \vspace{0.15cm}
+            \begin{alertblock}{O que acontece se falharem?}
+                \footnotesize Hipótese 4 $\to$ Cap. 11; hipótese 5 $\to$ Cap. 12; hipótese 2 $\to$ Caps. 13 e 18; forma funcional $\to$ Cap. 13.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=2.8cm, xmin=0, xmax=10, ymin=0, ymax=10, ticks=none, title={\tiny Homocedástico}]
+                    \addplot[red, thick, domain=0.5:9.5] {1+0.8*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {2.2+0.8*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {-0.2+0.8*x};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=2.8cm, xmin=0, xmax=10, ymin=0, ymax=10, ticks=none, title={\tiny Heterocedástico}]
+                    \addplot[red, thick, domain=0.5:9.5] {1+0.8*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {1.2+0.95*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {0.8+0.65*x};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Faixas: $\pm$ um desvio padrão do erro.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Precisão]{Precisão dos estimadores (3.3)}
+%% ===========================================================================
+
+\begin{frame}{Variâncias e erros padrão}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sob as hipóteses do MCRL}
+                \footnotesize
+                \[ \operatorname{var}(\hat{\beta}_2) = \frac{\sigma^2}{\sum x_i^2}, \qquad \operatorname{ep}(\hat{\beta}_2) = \frac{\sigma}{\sqrt{\sum x_i^2}} \tag{3.3.1} \]
+                \[ \operatorname{var}(\hat{\beta}_1) = \frac{\sum X_i^2}{n\sum x_i^2}\,\sigma^2 \tag{3.3.3} \]
+                \[ \operatorname{cov}(\hat{\beta}_1,\hat{\beta}_2) = -\bar{X}\operatorname{var}(\hat{\beta}_2) \tag{3.3.9} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{O que aumenta a precisão?}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Menor} $\sigma^2$: menos ruído.
+                    \item \textbf{Maior} $\sum x_i^2$: mais variação em $X$ ou amostra maior.
+                \end{itemize}
+            \end{exampleblock}
+            \begin{alertblock}{Covariância negativa (se $\bar{X}>0$)}
+                \footnotesize Se a inclinação é superestimada, o intercepto tende a ser subestimado: a reta ``gira'' em torno de $(\bar{X},\bar{Y})$.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Estimando $\sigma^2$: por que $n-2$?}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Estimador de MQO de $\sigma^2$}
+                \footnotesize
+                \[ \hat{\sigma}^2 = \frac{\sum\hat{u}_i^2}{n-2} \tag{3.3.5} \]
+                $\hat{\sigma} = \sqrt{\hat{\sigma}^2}$: \textbf{erro padrão da regressão} (EPR), desvio padrão dos $Y$ em torno da reta.
+            \end{block}
+            \begin{block}{Graus de liberdade}
+                \footnotesize
+                Os $n$ resíduos obedecem a 2 restrições ($\sum\hat{u}_i=0$ e $\sum\hat{u}_iX_i=0$). Só $n-2$ são ``livres''.\\
+                Dividir por $n-2$ torna $\hat{\sigma}^2$ \textbf{não viesado}: $E(\hat{\sigma}^2)=\sigma^2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Fórmula prática}
+                \footnotesize
+                \[ \sum\hat{u}_i^2 = \sum y_i^2 - \hat{\beta}_2^2\sum x_i^2 \tag{3.3.6} \]
+            \end{exampleblock}
+            \alertbox{\footnotesize Nos erros padrão, $\sigma^2$ (desconhecido) é substituído por $\hat{\sigma}^2$. É isso que o software reporta.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Gauss-Markov]{Gauss-Markov (3.4)}
+%% ===========================================================================
+
+\begin{frame}{Teorema de Gauss-Markov}
+    \begin{block}{Enunciado}
+        \small
+        Dadas as hipóteses do MCRL, os estimadores de MQO, na classe dos estimadores \textbf{lineares} e \textbf{não viesados}, têm \textbf{variância mínima}: são os melhores estimadores lineares não viesados -- \textbf{MELNT} (\textit{Best Linear Unbiased Estimator}, \textbf{BLUE}).
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{exampleblock}{Linear}
+                \footnotesize Função linear de $Y$: $\hat{\beta}_2 = \sum k_iY_i$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{exampleblock}{Não viesado}
+                \footnotesize $E(\hat{\beta}_2) = \beta_2$: acerta em média nas amostras repetidas.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{exampleblock}{Eficiente}
+                \footnotesize Menor variância que qualquer outro linear não viesado.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \alertbox{\footnotesize O teorema \textbf{não} exige normalidade do erro. Ele exige as hipóteses 1 a 7, em especial homocedasticidade e ausência de autocorrelação.}
+\end{frame}
+
+\begin{frame}{Demonstração: linearidade e não viés de $\hat{\beta}_2$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Linearidade}
+                \footnotesize
+                Como $\sum x_i\bar{Y} = \bar{Y}\sum x_i = 0$:
+                \[ \hat{\beta}_2 = \frac{\sum x_iy_i}{\sum x_i^2} = \frac{\sum x_iY_i}{\sum x_i^2} = \sum k_iY_i, \quad k_i = \frac{x_i}{\sum x_i^2}. \]
+                Propriedades: $\sum k_i = 0$, \; $\sum k_iX_i = 1$, \; $\sum k_i^2 = 1/\sum x_i^2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Não viés}
+                \footnotesize
+                Substituindo $Y_i=\beta_1+\beta_2X_i+u_i$:
+                \[
+                \begin{aligned}
+                    \hat{\beta}_2 &= \beta_1\textstyle\sum k_i + \beta_2\sum k_iX_i + \sum k_iu_i\\
+                    &= \beta_2 + \textstyle\sum k_iu_i
+                \end{aligned}
+                \]
+                Com $X$ fixo e $E(u_i)=0$:
+                \[ E(\hat{\beta}_2) = \beta_2. \]
+                E a variância: $\operatorname{var}(\hat{\beta}_2) = \sigma^2\sum k_i^2 = \sigma^2/\sum x_i^2$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Gauss-Markov em imagem}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=4.4cm, xmin=-4, xmax=4, ymin=0, ymax=0.85, axis lines=left,
+                    xtick={0}, xticklabels={$\beta_2$}, ytick=\empty, tick label style={font=\scriptsize}, samples=100,
+                    legend style={font=\tiny, at={(0.98,0.98)}, anchor=north east, draw=none}]
+                    \addplot[blue_theme, thick, domain=-4:4] {exp(-x^2/(2*0.25))/sqrt(2*pi*0.25)};
+                    \addplot[red, thick, dashed, domain=-4:4] {exp(-x^2/(2*1.2))/sqrt(2*pi*1.2)};
+                    \addplot[gray, thick, dotted, domain=-4:4] {exp(-(x-1.2)^2/(2*0.25))/sqrt(2*pi*0.25)};
+                    \legend{MQO, outro linear não viesado, viesado}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Distribuições amostrais ilustrativas.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item As curvas azul e vermelha estão centradas em $\beta_2$: ambas não viesadas.
+                    \item A de MQO é mais \textbf{concentrada}: menor variância.
+                    \item A pontilhada tem pouca variância, mas está deslocada: é viesada.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize ``Melhor'' $=$ mais precisa \textbf{entre} as lineares não viesadas.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[$r^2$]{Coeficiente de determinação (3.5)}
+%% ===========================================================================
+
+\begin{frame}{Decomposição da variação de $Y$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Derivação}
+                \footnotesize
+                Em desvios: $y_i = \hat{y}_i + \hat{u}_i$. Elevando ao quadrado e somando:
+                \[ \textstyle\sum y_i^2 = \sum\hat{y}_i^2 + \sum\hat{u}_i^2 + 2\sum\hat{y}_i\hat{u}_i \]
+                O último termo é zero (propriedade 5). Logo:
+                \[ \underbrace{\textstyle\sum y_i^2}_{\text{SQT}} = \underbrace{\textstyle\sum\hat{y}_i^2}_{\text{SQE}} + \underbrace{\textstyle\sum\hat{u}_i^2}_{\text{SQR}} \tag{3.5.2} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Nomenclatura}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{SQT}: soma dos quadrados total (variação de $Y$ em torno da média).
+                    \item \textbf{SQE}: soma dos quadrados explicada pela regressão; $\text{SQE} = \hat{\beta}_2^2\sum x_i^2$.
+                    \item \textbf{SQR}: soma dos quadrados dos resíduos.
+                \end{itemize}
+            \end{block}
+            \simplebox{\footnotesize Variação total $=$ parte explicada por $X$ $+$ parte não explicada.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O coeficiente de determinação $r^2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                \[ r^2 = \frac{\text{SQE}}{\text{SQT}} = 1 - \frac{\text{SQR}}{\text{SQT}} \tag{3.5.5} \]
+                Fração da variação de $Y$ em torno de sua média explicada pela regressão (\textit{goodness of fit}).
+            \end{block}
+            \begin{block}{Propriedades}
+                \footnotesize
+                \begin{itemize}
+                    \item $0 \le r^2 \le 1$.
+                    \item Na regressão simples, $r^2$ é o quadrado da correlação entre $X$ e $Y$: $r = \pm\sqrt{r^2}$, com o sinal de $\hat{\beta}_2$.
+                    \item $r^2 = \hat{\beta}_2^2\,\sum x_i^2/\sum y_i^2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{O que $r^2$ \textbf{não} diz}
+                \footnotesize
+                \begin{itemize}
+                    \item Que o modelo é causal.
+                    \item Que o coeficiente é economicamente importante.
+                    \item Que as hipóteses do MCRL valem.
+                    \item Em séries com tendência, $r^2$ alto é comum mesmo sem relação real (Cap. 21).
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Avalie primeiro a teoria, os sinais e a precisão; o $r^2$ é só uma medida de ajuste.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplo]{Exemplo numérico (3.6--3.7)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo resolvido 1: dados e somas}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $X_i$ & $Y_i$ & $x_i$\\
+                \midrule
+                6 & 4,4567 & $-6$\\
+                7 & 5,7700 & $-5$\\
+                8 & 5,9787 & $-4$\\
+                9 & 7,3317 & $-3$\\
+                10 & 7,3182 & $-2$\\
+                11 & 6,5844 & $-1$\\
+                12 & 7,8182 & 0\\
+                13 & 7,8351 & 1\\
+                14 & 11,0223 & 2\\
+                15 & 10,6738 & 3\\
+                16 & 10,8361 & 4\\
+                17 & 13,6150 & 5\\
+                18 & 13,5310 & 6\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Tabela 3.2 do livro.}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Somas necessárias}
+                \footnotesize
+                $n = 13$; \; $\bar{X} = 156/13 = 12$; \; $\bar{Y} = 8{,}6747$\\[3pt]
+                $\sum x_i^2 = 2(36+25+16+9+4+1) = 182$\\[3pt]
+                $\sum x_iy_i = 131{,}7856$\\[3pt]
+                $\sum y_i^2 = 105{,}1183$ \; (= SQT)\\[3pt]
+                $\sum X_i^2 = 2.054$
+            \end{block}
+            \simplebox{\footnotesize Como $\sum x_i = 0$, também vale $\sum x_iy_i = \sum x_iY_i$: basta multiplicar cada $x_i$ pelo $Y_i$ correspondente.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: coeficientes e ajuste}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Coeficientes}
+                \footnotesize
+                \[ \hat{\beta}_2 = \frac{131{,}7856}{182} = \mathbf{0{,}7241} \]
+                \[ \hat{\beta}_1 = 8{,}6747 - 0{,}7241(12) = \mathbf{-0{,}0145} \]
+                \[ \hat{Y}_i = -0{,}0145 + 0{,}7241X_i \tag{3.6.1} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Decomposição e $r^2$}
+                \footnotesize
+                SQE $= 0{,}7241^2 \times 182 = 95{,}4255$\\
+                SQR $= 105{,}1183 - 95{,}4255 = 9{,}6928$\\[3pt]
+                \[ r^2 = \frac{95{,}4255}{105{,}1183} = \mathbf{0{,}9078}; \quad r = 0{,}9528 \]
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \alertbox{\footnotesize O livro reporta $\hat{\beta}_1=-0{,}0144$, $\hat{\beta}_2=0{,}7240$ e $r^2=0{,}9065$; as diferenças nas últimas casas vêm de arredondamentos nos cálculos intermediários.}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: precisão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Variância do erro}
+                \footnotesize
+                \[ \hat{\sigma}^2 = \frac{9{,}6928}{13-2} = \mathbf{0{,}8812}, \qquad \hat{\sigma} = 0{,}9387 \]
+            \end{exampleblock}
+            \begin{exampleblock}{Erros padrão}
+                \footnotesize
+                \[ \operatorname{ep}(\hat{\beta}_2) = \sqrt{\frac{0{,}8812}{182}} = \mathbf{0{,}0696} \]
+                \[ \operatorname{ep}(\hat{\beta}_1) = \sqrt{\frac{2.054}{13\times 182}\,0{,}8812} = \mathbf{0{,}8746} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Um ano a mais de estudo está associado a \textbf{+US\$ 0,72} no salário-hora médio, dentro da faixa de 6 a 18 anos.
+                    \item O ep de 0,07 é cerca de 10\% da estimativa: estimativa \textbf{precisa}. O teste formal vem no Cap. 5.
+                    \item O intercepto ($X=0$) está fora da amostra: sem interpretação econômica.
+                    \item 91\% da variação do salário médio entre os grupos é associada à escolaridade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Valores ajustados e resíduos}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=3.2cm, xmin=5, xmax=19, ymin=3, ymax=15,
+                    ylabel={\tiny Salário-hora}, tick label style={font=\tiny}, xticklabels={}]
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(6,4.4567) (7,5.77) (8,5.9787) (9,7.3317) (10,7.3182) (11,6.5844) (12,7.8182) (13,7.8351) (14,11.0223) (15,10.6738) (16,10.8361) (17,13.615) (18,13.531)};
+                    \addplot[red, thick, domain=5.5:18.5] {-0.0145+0.7241*x};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=2.6cm, xmin=5, xmax=19, ymin=-2, ymax=2,
+                    xlabel={\tiny Anos de estudo}, ylabel={\tiny Resíduo}, tick label style={font=\tiny}, ytick={-1.5,0,1.5}]
+                    \addplot[gray, domain=5:19] {0};
+                    \addplot[ycomb, mark=*, mark size=1pt, blue_theme] coordinates {(6,0.127) (7,0.716) (8,0.2) (9,0.829) (10,0.092) (11,-1.366) (12,-0.857) (13,-1.564) (14,0.899) (15,-0.173) (16,-0.735) (17,1.32) (18,0.512)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Conferências}
+                \footnotesize
+                \begin{itemize}
+                    \item $\sum\hat{u}_i = 0$ e $\sum\hat{u}_iX_i = 0$ (verificado em Python).
+                    \item Média dos $\hat{Y}_i$: 8,6747 $=\bar{Y}$.
+                    \item Maior resíduo: $X=13$, $\hat{u}=-1{,}56$.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize O gráfico de resíduos é a primeira ferramenta de diagnóstico: procure padrões, funis ou curvas.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo resolvido 1 em Python}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+import statsmodels.api as sm
+
+educ = np.arange(6, 19)
+sal = np.array([4.4567, 5.7700, 5.9787, 7.3317,
+    7.3182, 6.5844, 7.8182, 7.8351, 11.0223,
+    10.6738, 10.8361, 13.6150, 13.5310])
+
+m = sm.OLS(sal, sm.add_constant(educ)).fit()
+print(m.params, m.bse)
+print(m.rsquared, m.ssr, m.ssr / m.df_resid)
+print(m.resid.sum(), (m.resid * educ).sum())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Saída (resumida)}
+                \footnotesize
+                \begin{tabular}{@{}lcc@{}}
+                    & coef & ep\\
+                    \hline
+                    const & $-0{,}0145$ & 0,8746\\
+                    educ & 0,7241 & 0,0696\\
+                \end{tabular}\\[3pt]
+                $r^2 = 0{,}9078$; \; SQR $=9{,}6928$\\
+                $\hat{\sigma}^2 = 0{,}8812$ \; (\texttt{df\_resid} $=11$)\\
+                Somas dos resíduos: $\approx 0$
+            \end{block}
+            \simplebox{\footnotesize \texttt{m.summary()} mostra a tabela completa, inclusive $t$ e $p$, interpretados no Cap. 5.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos ilustrativos do livro (3.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Exemplo 3.1: função consumo (EUA, 1960--2005)}
+                \footnotesize
+                \[ \hat{Y}_t = -299{,}5913 + 0{,}7218X_t \tag{3.7.1} \]
+                PMgC $\approx 0{,}72$: cada dólar a mais de PIB real associa-se a 72 centavos a mais de consumo, em média.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo 3.2: alimentação na Índia}
+                \footnotesize
+                \[ \widehat{\text{DespAlim}}_i = 94{,}2087 + 0{,}4368\,\text{DespTotal}_i \tag{3.7.2} \]
+                Cada rupia a mais de despesa total associa-se a cerca de 44 centavos a mais com alimentação: menos da metade vai para comida, coerente com a lei de Engel.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \alertbox{\footnotesize Em ambos: o sinal concorda com a teoria; o intercepto não tem leitura econômica direta; a interpretação é de \textbf{média} e dentro da faixa observada.}
+\end{frame}
+
+%% ===========================================================================
+\section[Monte Carlo]{Experimento de Monte Carlo (3.8)}
+%% ===========================================================================
+
+\begin{frame}[fragile]{Monte Carlo: verificando as propriedades}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+rng = np.random.default_rng(3)
+X = np.arange(6, 19); x = X - X.mean()
+b2_mqo, b2_ext = [], []
+for r in range(10_000):
+    u = rng.normal(0, np.sqrt(0.9), 13)
+    Y = 1 + 0.72*X + u          # FRP conhecida
+    b2_mqo.append((x*(Y - Y.mean())).sum() / (x**2).sum())
+    b2_ext.append((Y[-1] - Y[0]) / (X[-1] - X[0]))
+for b in (b2_mqo, b2_ext):
+    print(np.mean(b), np.std(b))
+\end{lstlisting}
+            {\scriptsize Estimador alternativo: inclinação entre o primeiro e o último ponto (linear e não viesado).}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Desenho do experimento}
+                \footnotesize
+                $\beta_1=1$, $\beta_2=0{,}72$, $\sigma^2=0{,}9$, $X$ fixo em 6, \dots, 18; 10.000 amostras.
+            \end{block}
+            \begin{exampleblock}{Resultados}
+                \footnotesize
+                \begin{tabular}{@{}lcc@{}}
+                    & média & desv. pad.\\
+                    \hline
+                    MQO & 0,7211 & \textbf{0,0707}\\
+                    Extremos & 0,7205 & 0,1126\\
+                \end{tabular}\\[3pt]
+                Teórico (MQO): $\sqrt{0{,}9/182}=0{,}0703$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Monte Carlo: interpretação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que o experimento mostra}
+                \footnotesize
+                \begin{itemize}
+                    \item Os dois estimadores acertam \textbf{em média} ($\approx 0{,}72$): ambos não viesados.
+                    \item O desvio padrão do MQO coincide com a fórmula $\sigma/\sqrt{\sum x_i^2}$.
+                    \item O estimador dos extremos tem variância $2\sigma^2/12^2$, cerca de \textbf{2,5 vezes} a do MQO.
+                    \item A média dos $\hat{\sigma}^2$ nas amostras foi 0,898, próxima de 0,9: não viés de $\hat{\sigma}^2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Conta da eficiência relativa}
+                \footnotesize
+                \[ \frac{\operatorname{var}(\hat{\beta}_2^{MQO})}{\operatorname{var}(\hat{\beta}_2^{ext})} = \frac{\sigma^2/182}{2\sigma^2/144} = 0{,}396 \]
+            \end{exampleblock}
+            \alertbox{\footnotesize É o teorema de Gauss-Markov em ação: entre estimadores lineares não viesados, MQO é o mais preciso.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Fórmulas centrais}
+                \footnotesize
+                \[ \hat{\beta}_2=\frac{\sum x_iy_i}{\sum x_i^2},\quad \hat{\beta}_1=\bar{Y}-\hat{\beta}_2\bar{X} \]
+                \[ \operatorname{var}(\hat{\beta}_2)=\frac{\sigma^2}{\sum x_i^2},\quad \hat{\sigma}^2=\frac{\sum\hat{u}_i^2}{n-2} \]
+                \[ \text{SQT}=\text{SQE}+\text{SQR},\quad r^2=\frac{\text{SQE}}{\text{SQT}} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ideias}
+                \footnotesize
+                \begin{itemize}
+                    \item MQO minimiza a soma dos quadrados dos resíduos.
+                    \item As propriedades numéricas valem sempre; as estatísticas dependem das hipóteses do MCRL.
+                    \item Gauss-Markov: MQO é MELNT (BLUE).
+                    \item $r^2$ mede ajuste, não causalidade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 3.1: derivação das equações normais.
+                    \item Seção 3.2: as hipóteses do MCRL (Tabela 3.4 como lista de verificação).
+                    \item Seções 3.3 a 3.5: variâncias, Gauss-Markov e $r^2$.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Exercícios do Cap. 3}
+                \footnotesize
+                \begin{itemize}
+                    \item 3.18: notas de dez estudantes (Tabela 3.5).
+                    \item 3.24: verificar a Equação (3.7.1) com a Tabela I.1.
+                    \item 3.27: estudo de Monte Carlo para sala de aula.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Estime a relação entre consumo das famílias e PIB do Brasil (Contas Nacionais, IBGE, valores reais). Compare a PMgC estimada com a do livro (0,72) e discuta o $r^2$.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 4: hipótese de normalidade do erro e o método de máxima verossimilhança.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

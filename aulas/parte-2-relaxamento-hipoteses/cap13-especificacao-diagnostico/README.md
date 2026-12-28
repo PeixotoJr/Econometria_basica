@@ -57,12 +57,12 @@ Caps. 7 e 8 (viés de omissão, testes $F$, RV/Wald/ML) e Caps. 11 e 12 (diagnó
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap13_aula.pdf](slides/cap13_aula.pdf) |
+| Fonte LaTeX | [cap13_aula.tex](slides/cap13_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap13/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap13/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

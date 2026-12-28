@@ -19,5 +19,4 @@ nbconvert==7.18.0
 
 # Qualidade e testes
 pytest==9.2.0
-nbmake==1.5.5
 ruff==0.17.8

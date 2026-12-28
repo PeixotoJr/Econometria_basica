@@ -53,12 +53,12 @@ Cap. 18 (forma estrutural e reduzida, viés de simultaneidade); determinantes e 
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap19_aula.pdf](slides/cap19_aula.pdf) |
+| Fonte LaTeX | [cap19_aula.tex](slides/cap19_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap19/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap19/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

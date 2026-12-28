@@ -1,0 +1,952 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 5 (aula de 2h)
+%% Regressão de duas variáveis: estimativa de intervalo e teste de hipóteses
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 5]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 5 -- Regressão de duas variáveis: estimativa de intervalo e teste de hipóteses}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 5:} Regressão de duas variáveis: estimativa de intervalo e teste de hipóteses.
+                    \item \textbf{Seções:} 5.1 a 5.12.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize O retorno estimado da educação, US\$ 0,72/hora, é \textbf{estatisticamente diferente} de zero? E de US\$ 0,50? Quão precisa é essa estimativa?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Intervalos de confiança
+                    \item Teste de hipóteses: IC e significância
+                    \item Aspectos práticos e valor $p$
+                    \item Regressão e ANOVA
+                    \item Previsão
+                    \item Apresentação e avaliação dos resultados
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos (5.1)}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Construir} e \textbf{interpretar} intervalos de confiança para $\beta_1$, $\beta_2$ e $\sigma^2$.
+            \item \textbf{Testar} hipóteses pelas abordagens do intervalo de confiança e da significância.
+            \item \textbf{Calcular} e \textbf{interpretar} o valor $p$; distinguir significância estatística de relevância econômica.
+            \item \textbf{Montar} a tabela ANOVA e o teste $F$.
+            \item \textbf{Prever} a média e um valor individual de $Y$, com intervalos.
+            \item \textbf{Avaliar} a normalidade dos resíduos (Jarque-Bera).
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 4 ($\hat{\beta}_2$ normal; $(n-2)\hat{\sigma}^2/\sigma^2\sim\chi^2_{n-2}$); distribuições $t$, $\chi^2$ e $F$ (Apêndice A do livro); leitura de tabelas estatísticas.}
+\end{frame}
+
+\begin{frame}{Revisão: as distribuições $t$, $\chi^2$ e $F$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                \begin{itemize}
+                    \item $t_k = Z/\sqrt{\chi^2_k/k}$, com $Z$ e $\chi^2_k$ independentes.
+                    \item $\chi^2_k$: soma de $k$ normais padrão ao quadrado.
+                    \item $F_{k_1,k_2} = (\chi^2_{k_1}/k_1)/(\chi^2_{k_2}/k_2)$.
+                    \item $t_k^2 = F_{1,k}$.
+                \end{itemize}
+            \end{block}
+            \centering\footnotesize
+            \begin{tabular}{@{}lcccc@{}}
+                \toprule
+                gl & 5 & 11 & 30 & 120\\
+                \midrule
+                $t_{0{,}025}$ & 2,571 & 2,201 & 2,042 & 1,980\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Quando gl $\to\infty$, $t_{0{,}025}\to 1{,}96$.}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=-4, xmax=4, ymin=0, ymax=0.42, axis lines=left, ytick=\empty,
+                    tick label style={font=\tiny}, samples=100, legend style={font=\tiny, draw=none, at={(0.99,0.99)}, anchor=north east}]
+                    \addplot[blue_theme, thick, domain=-4:4] {exp(-x^2/2)/sqrt(2*pi)};
+                    \addplot[red, thick, dashed, domain=-4:4] {0.36755*(1+x^2/3)^(-2)};
+                    \legend{{$N(0,1)$}, {$t_3$}}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny A $t$ tem caudas mais pesadas que a normal: reflete a incerteza extra de estimar $\sigma$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Intervalos]{Intervalos de confiança (5.2--5.4)}
+%% ===========================================================================
+
+\begin{frame}{A ideia de estimativa de intervalo (5.2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                Em vez de um número, buscamos um intervalo $[\hat{\beta}_2-\delta;\ \hat{\beta}_2+\delta]$ tal que
+                \[ P\big(\hat{\beta}_2-\delta \le \beta_2 \le \hat{\beta}_2+\delta\big) = 1-\alpha \tag{5.2.1} \]
+                \begin{itemize}
+                    \item $1-\alpha$: \textbf{coeficiente de confiança}.
+                    \item $\alpha$: \textbf{nível de significância} (0,10; 0,05; 0,01).
+                    \item Extremos: \textbf{limites de confiança}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Leitura correta}
+                \footnotesize
+                \begin{itemize}
+                    \item O intervalo é \textbf{aleatório}; $\beta_2$ é \textbf{fixo}.
+                    \item Em amostras repetidas, $100(1-\alpha)\%$ dos intervalos construídos assim conteriam $\beta_2$.
+                    \item Para um intervalo já calculado, $\beta_2$ está ou não está nele: a probabilidade é 1 ou 0.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Simulação: 20 intervalos de 95\% para $\beta_2$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.4cm, height=5.6cm, xmin=0.4, xmax=1.05, ymin=0, ymax=21,
+                    xlabel={\tiny Intervalo de 95\% para $\beta_2$}, ylabel={\tiny Amostra}, tick label style={font=\tiny}, ytick={1,5,10,15,20}]
+                    \draw[gray, dashed] (axis cs:0.72,0) -- (axis cs:0.72,21);
+\draw[blue_theme, thick] (axis cs:0.552,1) -- (axis cs:0.852,1);
+\draw[blue_theme, thick] (axis cs:0.501,2) -- (axis cs:0.723,2);
+\draw[blue_theme, thick] (axis cs:0.719,3) -- (axis cs:0.929,3);
+\draw[blue_theme, thick] (axis cs:0.628,4) -- (axis cs:0.927,4);
+\draw[blue_theme, thick] (axis cs:0.563,5) -- (axis cs:0.825,5);
+\draw[blue_theme, thick] (axis cs:0.630,6) -- (axis cs:0.919,6);
+\draw[blue_theme, thick] (axis cs:0.611,7) -- (axis cs:0.979,7);
+\draw[blue_theme, thick] (axis cs:0.620,8) -- (axis cs:0.880,8);
+\draw[blue_theme, thick] (axis cs:0.600,9) -- (axis cs:0.961,9);
+\draw[blue_theme, thick] (axis cs:0.554,10) -- (axis cs:0.859,10);
+\draw[blue_theme, thick] (axis cs:0.610,11) -- (axis cs:0.935,11);
+\draw[blue_theme, thick] (axis cs:0.691,12) -- (axis cs:0.973,12);
+\draw[red, thick] (axis cs:0.441,13) -- (axis cs:0.680,13);
+\draw[blue_theme, thick] (axis cs:0.644,14) -- (axis cs:0.782,14);
+\draw[blue_theme, thick] (axis cs:0.607,15) -- (axis cs:0.863,15);
+\draw[blue_theme, thick] (axis cs:0.635,16) -- (axis cs:0.950,16);
+\draw[blue_theme, thick] (axis cs:0.605,17) -- (axis cs:0.868,17);
+\draw[blue_theme, thick] (axis cs:0.680,18) -- (axis cs:1.007,18);
+\draw[blue_theme, thick] (axis cs:0.638,19) -- (axis cs:0.891,19);
+\draw[blue_theme, thick] (axis cs:0.588,20) -- (axis cs:0.841,20);
+                    \node[font=\tiny, gray] at (axis cs:0.80,20.6) {$\beta_2=0{,}72$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Desenho}
+                \footnotesize Modelo verdadeiro $Y=1+0{,}72X+u$, $u\sim N(0;\,0{,}94^2)$, $X=6,\dots,18$; 20 amostras simuladas.
+            \end{block}
+            \begin{exampleblock}{Resultado}
+                \footnotesize
+                \begin{itemize}
+                    \item 19 dos 20 intervalos (95\%) contêm o verdadeiro $\beta_2$.
+                    \item A amostra 13 (em vermelho) gerou um intervalo que não o contém.
+                    \item Os intervalos variam em \textbf{centro} e \textbf{largura}.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Intervalos para $\beta_1$ e $\beta_2$ (5.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Da $Z$ para a $t$}
+                \footnotesize
+                Com $\sigma$ conhecido: $Z=(\hat{\beta}_2-\beta_2)\sqrt{\sum x_i^2}/\sigma\sim N(0,1)$.\\
+                Substituindo $\sigma$ por $\hat{\sigma}$:
+                \[ t = \frac{\hat{\beta}_2-\beta_2}{\operatorname{ep}(\hat{\beta}_2)} \sim t_{n-2} \tag{5.3.2} \]
+                Logo:
+                \[ P\left(-t_{\alpha/2} \le \frac{\hat{\beta}_2-\beta_2}{\operatorname{ep}(\hat{\beta}_2)} \le t_{\alpha/2}\right) = 1-\alpha \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Intervalos de confiança}
+                \footnotesize
+                \[ \hat{\beta}_2 \pm t_{\alpha/2}\operatorname{ep}(\hat{\beta}_2) \tag{5.3.5} \]
+                \[ \hat{\beta}_1 \pm t_{\alpha/2}\operatorname{ep}(\hat{\beta}_1) \tag{5.3.7} \]
+                com $n-2$ graus de liberdade.
+            \end{exampleblock}
+            \alertbox{\footnotesize Largura do IC $\propto$ ep: quanto mais preciso o estimador, mais estreito o intervalo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: ICs no modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Dados (Cap. 3)}
+                \footnotesize
+                $\hat{\beta}_2=0{,}7241$, ep $=0{,}0696$; \; $\hat{\beta}_1=-0{,}0145$, ep $=0{,}8746$; \; gl $=11$.\\
+                $t_{0{,}025;11}=2{,}201$; \; $t_{0{,}005;11}=3{,}106$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: ICs no modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Dados (Cap. 3)}
+                \footnotesize
+                $\hat{\beta}_2=0{,}7241$, ep $=0{,}0696$; \; $\hat{\beta}_1=-0{,}0145$, ep $=0{,}8746$; \; gl $=11$.\\
+                $t_{0{,}025;11}=2{,}201$; \; $t_{0{,}005;11}=3{,}106$.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{IC 95\% para $\beta_2$:} $0{,}7241 \pm 2{,}201(0{,}0696)$\\
+                $= 0{,}7241 \pm 0{,}1532 = [\mathbf{0{,}571};\ \mathbf{0{,}877}]$\\[3pt]
+                \textbf{IC 99\% para $\beta_2$:} $0{,}7241 \pm 3{,}106(0{,}0696)$\\
+                $= [\mathbf{0{,}508};\ \mathbf{0{,}940}]$\\[3pt]
+                \textbf{IC 95\% para $\beta_1$:} $-0{,}0145 \pm 2{,}201(0{,}8746)$\\
+                $= [\mathbf{-1{,}939};\ \mathbf{1{,}911}]$
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Com 95\% de confiança, um ano a mais de estudo eleva o salário-hora médio entre \textbf{US\$ 0,57 e 0,88}.
+                    \item Mais confiança (99\%) $\Rightarrow$ intervalo mais largo.
+                    \item O IC de $\beta_1$ contém zero e é muito largo: o intercepto é impreciso (e sem sentido econômico).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Intervalo de confiança para $\sigma^2$ (5.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Construção}
+                \footnotesize
+                De $\chi^2 = (n-2)\hat{\sigma}^2/\sigma^2 \sim \chi^2_{n-2}$:
+                \[ P\left[(n-2)\frac{\hat{\sigma}^2}{\chi^2_{\alpha/2}} \le \sigma^2 \le (n-2)\frac{\hat{\sigma}^2}{\chi^2_{1-\alpha/2}}\right]=1-\alpha \tag{5.4.3} \]
+                $\chi^2_{\alpha/2}$: valor com área $\alpha/2$ à direita; $\chi^2_{1-\alpha/2}$: com área $\alpha/2$ à esquerda.
+            \end{block}
+            \alertbox{\footnotesize A $\chi^2$ é assimétrica: o intervalo \textbf{não} é simétrico em torno de $\hat{\sigma}^2$.}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2}
+                \footnotesize
+                $\hat{\sigma}^2=0{,}8812$, gl $=11$.\\
+                $\chi^2_{0{,}025}=21{,}920$; \; $\chi^2_{0{,}975}=3{,}816$.
+                \[ \left[\frac{11(0{,}8812)}{21{,}920};\ \frac{11(0{,}8812)}{3{,}816}\right] = [\mathbf{0{,}442};\ \mathbf{2{,}540}] \]
+                Com 95\% de confiança, a variância do erro está entre 0,44 e 2,54 (desvio padrão entre US\$ 0,66 e 1,59).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Testes]{Teste de hipóteses (5.5--5.7)}
+%% ===========================================================================
+
+\begin{frame}{Teste de hipóteses: conceitos (5.5)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Elementos}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Hipótese nula} $H_0$: afirmação a ser testada (ex.: $\beta_2 = 0{,}5$).
+                    \item \textbf{Hipótese alternativa} $H_1$: o que se aceita se $H_0$ for rejeitada.
+                    \item \textbf{Simples}: especifica um valor; \textbf{composta}: um conjunto ($\beta_2>0{,}5$).
+                    \item \textbf{Bilateral} ($\neq$) ou \textbf{unilateral} ($>$ ou $<$), conforme a teoria.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Erros}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}lcc@{}}
+                    \toprule
+                    Decisão & $H_0$ verdadeira & $H_0$ falsa\\
+                    \midrule
+                    Rejeitar & erro tipo I ($\alpha$) & correto\\
+                    Não rejeitar & correto & erro tipo II ($\beta$)\\
+                    \bottomrule
+                \end{tabular}
+            \end{block}
+            \simplebox{\footnotesize Fixa-se $\alpha$ (probabilidade do erro tipo I) em 1\%, 5\% ou 10\%. Poder do teste $=1-\beta$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Abordagem do intervalo de confiança (5.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Regra de decisão}
+                \footnotesize
+                Construa o IC de $100(1-\alpha)\%$ para $\beta_2$. Se $\beta_2^{*}$ (valor de $H_0$) estiver \textbf{fora} do intervalo, rejeite $H_0:\beta_2=\beta_2^{*}$.\\[3pt]
+                O IC é a \textbf{região de aceitação}; fora dele, a \textbf{região crítica}.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                IC 95\%: $[0{,}571;\ 0{,}877]$.\\
+                $H_0:\beta_2=0{,}5$ $\Rightarrow$ 0,5 está fora: \textbf{rejeita}.\\
+                $H_0:\beta_2=0{,}6$ $\Rightarrow$ 0,6 está dentro: \textbf{não rejeita}.\\
+                $H_0:\beta_2=0$ $\Rightarrow$ fora: \textbf{rejeita}.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \draw[thick, -{Stealth}] (0,0) -- (5.6,0) node[right, font=\tiny] {$\beta_2$};
+                \fill[blue_theme!20] (1.71,-0.2) rectangle (4.77,0.2);
+                \draw[blue_theme, thick] (1.71,-0.25) -- (1.71,0.25) (4.77,-0.25) -- (4.77,0.25);
+                \node[font=\tiny, below] at (1.71,-0.25) {0,571};
+                \node[font=\tiny, below] at (4.77,-0.25) {0,877};
+                \fill[red] (1.0,0) circle (2pt) node[above, font=\tiny] {0,5};
+                \fill[green_ufc] (2.0,0) circle (2pt) node[above, font=\tiny] {0,6};
+                \node[font=\tiny, blue_theme] at (3.24,0.45) {região de aceitação};
+                \node[font=\tiny, red] at (0.5,-0.55) {crítica};
+                \node[font=\tiny, red] at (5.2,-0.55) {crítica};
+            \end{tikzpicture}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize ``Não rejeitar'' 0,6 não prova que $\beta_2=0{,}6$: o mesmo IC também ``aceita'' 0,7 e 0,8.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Abordagem do teste de significância (5.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estatística $t$}
+                \footnotesize
+                Sob $H_0:\beta_2=\beta_2^{*}$:
+                \[ t = \frac{\hat{\beta}_2-\beta_2^{*}}{\operatorname{ep}(\hat{\beta}_2)} \sim t_{n-2} \]
+                \begin{itemize}
+                    \item $|t|$ grande $\Rightarrow$ $\hat{\beta}_2$ longe de $\beta_2^{*}$, em unidades de ep.
+                    \item Rejeita $H_0$ (bilateral) se $|t|>t_{\alpha/2;\,n-2}$.
+                    \item Resultado ``estatisticamente significativo'': rejeitou $H_0$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.4cm, xmin=-4, xmax=4, ymin=0, ymax=0.42, axis lines=left,
+                    xtick={-2.201,0,2.201}, xticklabels={$-2{,}201$,0,$2{,}201$}, ytick=\empty, tick label style={font=\tiny}, samples=100]
+                    \addplot[fill=red!30, draw=none, domain=2.201:4] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \addplot[fill=red!30, draw=none, domain=-4:-2.201] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \addplot[blue_theme, thick, domain=-4:4] {exp(-x^2/2)/sqrt(2*pi)};
+                    \node[font=\tiny, red] at (axis cs:3.2,0.08) {2,5\%};
+                    \node[font=\tiny, red] at (axis cs:-3.2,0.08) {2,5\%};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Regiões críticas, $t_{11}$, $\alpha=5\%$ bilateral.}
+            \begin{exampleblock}{Teste unilateral}
+                \footnotesize $H_1:\beta_2>\beta_2^{*}$: rejeita se $t>t_{\alpha;\,n-2}$ (toda a área $\alpha$ em uma cauda). Com gl $=11$: $t_{0{,}05}=1{,}796$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: testes $t$ no modelo salarial}
+    \begin{exampleblock}{Enunciado}
+        \footnotesize
+        No modelo salarial do Cap. 3, $\hat{\beta}_2=0{,}7241$, $\operatorname{ep}(\hat{\beta}_2)=0{,}0696$, gl $=11$ ($t_{0{,}025}=2{,}201$; $t_{0{,}05}=1{,}796$). Teste, a 5\%:
+        \begin{enumerate}
+            \item[(a)] $H_0:\beta_2=0$ contra $H_1:\beta_2\neq0$;
+            \item[(b)] $H_0:\beta_2=0{,}5$ contra $H_1:\beta_2\neq0{,}5$;
+            \item[(c)] $H_0:\beta_2\le0{,}6$ contra $H_1:\beta_2>0{,}6$;
+            \item[(d)] $H_0:\beta_2=1$ contra $H_1:\beta_2\neq1$.
+        \end{enumerate}
+        Interprete economicamente cada conclusão.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: testes $t$ no modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Resolução}
+                \footnotesize
+                \textbf{(a)} $H_0:\beta_2=0$ \; vs \; $H_1:\beta_2\neq0$\\
+                $t = 0{,}7241/0{,}0696 = \mathbf{10{,}41} > 2{,}201$ $\Rightarrow$ rejeita.\\[3pt]
+                \textbf{(b)} $H_0:\beta_2=0{,}5$ \; vs \; $H_1:\beta_2\neq0{,}5$\\
+                $t = (0{,}7241-0{,}5)/0{,}0696 = \mathbf{3{,}22} > 2{,}201$ $\Rightarrow$ rejeita.\\[3pt]
+                \textbf{(c)} $H_0:\beta_2\le 0{,}6$ \; vs \; $H_1:\beta_2>0{,}6$\\
+                $t = (0{,}7241-0{,}6)/0{,}0696 = \mathbf{1{,}78} < 1{,}796$ $\Rightarrow$ não rejeita (por pouco).\\[3pt]
+                \textbf{(d)} $H_0:\beta_2=1$ \; vs \; $H_1:\beta_2\neq1$\\
+                $t = (0{,}7241-1)/0{,}0696 = \mathbf{-3{,}97}$ $\Rightarrow$ rejeita.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação econômica}
+                \footnotesize
+                \begin{itemize}
+                    \item Há evidência clara de retorno positivo da escolaridade.
+                    \item O retorno é maior que US\$ 0,50 e menor que US\$ 1,00.
+                    \item A afirmação ``o retorno supera US\$ 0,60'' não é confirmada a 5\% (unilateral): a evidência é sugestiva, mas não conclusiva.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize As conclusões (a), (b) e (d) coincidem com a abordagem do IC: são equivalentes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Resumo das regras de decisão (Tabela 5.1)}
+    \centering\footnotesize
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Tipo} & $H_0$ & $H_1$ & \textbf{Rejeitar $H_0$ se}\\
+        \midrule
+        Bilateral & $\beta_2=\beta_2^{*}$ & $\beta_2\neq\beta_2^{*}$ & $|t| > t_{\alpha/2;\,gl}$\\
+        Cauda direita & $\beta_2\le\beta_2^{*}$ & $\beta_2>\beta_2^{*}$ & $t > t_{\alpha;\,gl}$\\
+        Cauda esquerda & $\beta_2\ge\beta_2^{*}$ & $\beta_2<\beta_2^{*}$ & $t < -t_{\alpha;\,gl}$\\
+        \midrule
+        Variância (bilateral) & $\sigma^2=\sigma_0^2$ & $\sigma^2\neq\sigma_0^2$ & $\chi^2>\chi^2_{\alpha/2}$ ou $\chi^2<\chi^2_{1-\alpha/2}$\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Teste $\chi^2$ para $\sigma^2$}
+                \footnotesize $\chi^2 = (n-2)\hat{\sigma}^2/\sigma_0^2 \sim \chi^2_{n-2}$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Exemplo: $H_0:\sigma^2=0{,}5$}
+                \footnotesize $\chi^2 = 11(0{,}8812)/0{,}5 = 19{,}39$; está entre 3,816 e 21,920 $\Rightarrow$ não rejeita a 5\% ($p=0{,}055$).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Prática]{Aspectos práticos e valor $p$ (5.8)}
+%% ===========================================================================
+
+\begin{frame}{``Aceitar'' ou ``não rejeitar''? Hipótese nula ``zero''}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Não rejeitar $\neq$ aceitar}
+                \footnotesize
+                Não rejeitamos $\beta_2=0{,}6$ \textbf{e} não rejeitaríamos $\beta_2=0{,}7$. Os dados não podem provar ambas. Diz-se apenas que a evidência é \textbf{compatível} com $H_0$.
+            \end{block}
+            \begin{block}{Hipótese nula ``zero'' e regra 2-$t$}
+                \footnotesize
+                $H_0:\beta_2=0$ (``$X$ não tem efeito sobre $Y$'') é a mais usada. Regra prática: com gl $\ge 20$ e $\alpha=5\%$, rejeita-se se $|t|>2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Formulando $H_0$ e $H_1$}
+                \footnotesize
+                As hipóteses vêm da \textbf{teoria} ou de trabalhos anteriores, \textbf{antes} de olhar os dados. Escolher o lado do teste depois de ver o sinal de $\hat{\beta}_2$ distorce o nível de significância.
+            \end{block}
+            \alertbox{\footnotesize A escolha de $\alpha$ é convencional. Erro tipo I custoso (ex.: aprovar um remédio ineficaz) pede $\alpha$ pequeno.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O valor $p$: nível exato de significância}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                Menor nível de significância ao qual $H_0$ seria rejeitada; probabilidade de obter, sob $H_0$, uma estatística \textbf{tão ou mais extrema} que a observada.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 5 (gl $=11$)}
+                \footnotesize
+                \begin{tabular}{@{}lccc@{}}
+                    \toprule
+                    $H_0$ & $t$ & $p$ bilateral & $p$ unilateral\\
+                    \midrule
+                    $\beta_2=0$ & 10,41 & $<0{,}0001$ & --\\
+                    $\beta_2=0{,}5$ & 3,22 & 0,008 & 0,004\\
+                    $\beta_2=0{,}6$ & 1,78 & 0,102 & 0,051\\
+                    $\beta_2=1$ & $-3{,}97$ & 0,002 & --\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Como usar}
+                \footnotesize
+                \begin{itemize}
+                    \item Rejeite $H_0$ se $p<\alpha$.
+                    \item Reportar $p$ deixa o leitor decidir com seu próprio $\alpha$.
+                    \item Para $\beta_2=0{,}6$: $p=0{,}051$ (unilateral) $\Rightarrow$ rejeita a 10\%, não a 5\%.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{O que $p$ \textbf{não} é}
+                \footnotesize Não é a probabilidade de $H_0$ ser verdadeira; não mede o tamanho do efeito.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 6: o poder do teste}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                No teste unilateral $H_0:\beta_2\le0{,}6$ contra $H_1:\beta_2>0{,}6$ ($\alpha=5\%$, gl $=11$, ep $=0{,}0696$), qual a probabilidade de rejeitar $H_0$ se o verdadeiro $\beta_2$ for 0,72? E se o teste fosse contra 0,5?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 6: o poder do teste}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                No teste unilateral $H_0:\beta_2\le0{,}6$ contra $H_1:\beta_2>0{,}6$ ($\alpha=5\%$, gl $=11$, ep $=0{,}0696$), qual a probabilidade de rejeitar $H_0$ se o verdadeiro $\beta_2$ for 0,72? E se o teste fosse contra 0,5?
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{1.} Distância padronizada: $\delta = (0{,}72-0{,}6)/0{,}0696 = 1{,}72$.\\
+                \textbf{2.} Rejeita se $t>1{,}796$. Sob $\beta_2=0{,}72$, $t$ segue uma $t$ não central com parâmetro $\delta$.\\
+                \textbf{3.} Poder $= P(t>1{,}796) = \mathbf{0{,}49}$.\\
+                \textbf{4.} Contra 0,5: $\delta=3{,}16$ $\Rightarrow$ poder $=\mathbf{0{,}91}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Mesmo que o retorno verdadeiro seja 0,72, o teste contra 0,60 só rejeitaria $H_0$ em metade das amostras: erro tipo II de 51\%.
+                    \item Isso explica o ``não rejeita por pouco'' do Exemplo 4(c).
+                    \item Mais dados (maior $\sum x_i^2$) reduzem o ep e aumentam o poder.
+                \end{itemize}
+            \end{block}
+            {\tiny Calculado com \texttt{scipy.stats.nct}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Significância estatística $\times$ relevância econômica}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O problema}
+                \footnotesize
+                \begin{itemize}
+                    \item Com $n$ muito grande, efeitos minúsculos ficam ``significativos'' ($t$ cresce com $\sqrt{n}$).
+                    \item Com $n$ pequeno, efeitos grandes podem não ser significativos.
+                    \item Significância diz se o efeito é \textbf{distinguível de zero}; relevância, se ele \textbf{importa}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo}
+                \footnotesize
+                Um programa de treinamento eleva o salário em R\$ 3/mês, com $p=0{,}001$ ($n=2$ milhões).\\
+                \textbf{Estatisticamente} significativo; \textbf{economicamente} irrelevante, se o curso custa R\$ 5.000.
+            \end{exampleblock}
+            \simplebox{\footnotesize Reporte sempre a magnitude e o IC, não só o asterisco de significância. No modelo salarial: US\$ 0,72/hora por ano de estudo, cerca de US\$ 1.500/ano em jornada integral (2.080 h).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[ANOVA]{Regressão e ANOVA (5.9)}
+%% ===========================================================================
+
+\begin{frame}{Análise de variância da regressão}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\footnotesize
+            \textbf{Tabela ANOVA (Tabela 5.3)}\\[3pt]
+            \begin{tabular}{@{}lccc@{}}
+                \toprule
+                Fonte & SQ & gl & SQM\\
+                \midrule
+                Regressão (SQE) & $\hat{\beta}_2^2\sum x_i^2$ & 1 & $\hat{\beta}_2^2\sum x_i^2$\\
+                Resíduos (SQR) & $\sum\hat{u}_i^2$ & $n-2$ & $\hat{\sigma}^2$\\
+                Total (SQT) & $\sum y_i^2$ & $n-1$ & \\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \begin{block}{Estatística $F$}
+                \footnotesize
+                \[ F = \frac{\text{SQE}/1}{\text{SQR}/(n-2)} = \frac{\hat{\beta}_2^2\sum x_i^2}{\hat{\sigma}^2} \sim F_{1,\,n-2} \tag{5.9.1} \]
+                Testa $H_0:\beta_2=0$. Na regressão simples, $F = t^2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 7}
+                \footnotesize
+                \begin{tabular}{@{}lccc@{}}
+                    Fonte & SQ & gl & SQM\\
+                    \hline
+                    SQE & 95,4255 & 1 & 95,4255\\
+                    SQR & 9,6928 & 11 & 0,8812\\
+                    SQT & 105,1183 & 12 & \\
+                \end{tabular}\\[4pt]
+                $F = 95{,}4255/0{,}8812 = \mathbf{108{,}3}$\\
+                $F_{0{,}05;1,11} = 4{,}84$ $\Rightarrow$ rejeita $H_0$.\\
+                Confere: $10{,}41^2 = 108{,}3$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Previsão]{Previsão (5.10)}
+%% ===========================================================================
+
+\begin{frame}{Previsão média e previsão individual}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Previsão da média $E(Y\mid X_0)$}
+                \footnotesize
+                $\hat{Y}_0 = \hat{\beta}_1 + \hat{\beta}_2X_0$
+                \[ \operatorname{var}(\hat{Y}_0) = \sigma^2\left[\frac1n + \frac{(X_0-\bar{X})^2}{\sum x_i^2}\right] \tag{5.10.2} \]
+            \end{block}
+            \begin{block}{Previsão de um valor individual $Y_0$}
+                \footnotesize
+                \[ \operatorname{var}(Y_0-\hat{Y}_0) = \sigma^2\left[1+\frac1n + \frac{(X_0-\bar{X})^2}{\sum x_i^2}\right] \tag{5.10.6} \]
+                O ``1'' extra é a variância do erro $u_0$ do novo indivíduo.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Intervalos}
+                \footnotesize
+                \[ \hat{Y}_0 \pm t_{\alpha/2}\,\operatorname{ep}, \quad \text{gl}=n-2 \]
+                usando $\hat{\sigma}^2$ no lugar de $\sigma^2$.
+            \end{exampleblock}
+            \begin{alertblock}{Duas lições}
+                \footnotesize
+                \begin{itemize}
+                    \item O intervalo individual é sempre \textbf{mais largo}.
+                    \item Ambos alargam quando $X_0$ se afasta de $\bar{X}$: extrapolar é arriscado.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 8: previsões do salário}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Cálculo para $X_0=18$}
+                \footnotesize
+                $\hat{Y}_0 = -0{,}0145+0{,}7241(18) = \mathbf{13{,}02}$\\[2pt]
+                $\operatorname{ep}(\hat{Y}_0) = \sqrt{0{,}8812\left[\tfrac{1}{13}+\tfrac{36}{182}\right]} = 0{,}492$\\[2pt]
+                IC média: $13{,}02 \pm 2{,}201(0{,}492) = [11{,}94;\ 14{,}10]$\\[2pt]
+                ep individual: $\sqrt{0{,}8812+0{,}492^2} = 1{,}060$\\[2pt]
+                IC individual: $[10{,}69;\ 15{,}35]$
+            \end{exampleblock}
+            \centering\scriptsize
+            \begin{tabular}{@{}cccc@{}}
+                \toprule
+                $X_0$ & $\hat{Y}_0$ & IC média & IC individual\\
+                \midrule
+                12 & 8,67 & [8,10; 9,25] & [6,53; 10,82]\\
+                18 & 13,02 & [11,94; 14,10] & [10,69; 15,35]\\
+                20 & 14,47 & [13,11; 15,82] & [12,00; 16,94]\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.0cm, height=4.6cm, xmin=5, xmax=20, ymin=0, ymax=18,
+                    xlabel={\tiny Anos de estudo}, ylabel={\tiny Salário-hora (US\$)}, tick label style={font=\tiny}]
+                    \addplot[gray, dashed] coordinates {(5,1.21) (6,2.00) (7,2.78) (8,3.55) (9,4.31) (10,5.06) (11,5.80) (12,6.53) (13,7.25) (14,7.96) (15,8.65) (16,9.34) (17,10.02) (18,10.69) (19,11.35) (20,12.00)};
+                    \addplot[gray, dashed] coordinates {(5,6.00) (6,6.66) (7,7.33) (8,8.01) (9,8.70) (10,9.39) (11,10.10) (12,10.82) (13,11.55) (14,12.29) (15,13.04) (16,13.80) (17,14.57) (18,15.35) (19,16.14) (20,16.94)};
+                    \addplot[green_ufc, thick] coordinates {(5,2.39) (6,3.25) (7,4.10) (8,4.94) (9,5.77) (10,6.58) (11,7.36) (12,8.10) (13,8.81) (14,9.47) (15,10.11) (16,10.73) (17,11.34) (18,11.94) (19,12.53) (20,13.11)};
+                    \addplot[green_ufc, thick] coordinates {(5,4.82) (6,5.41) (7,6.01) (8,6.62) (9,7.24) (10,7.88) (11,8.54) (12,9.25) (13,9.99) (14,10.77) (15,11.58) (16,12.41) (17,13.25) (18,14.10) (19,14.96) (20,15.82)};
+                    \addplot[red, thick, domain=5:20] {-0.0145+0.7241*x};
+                    \addplot[only marks, mark=*, mark size=1pt, blue_theme] coordinates {(6,4.4567) (7,5.77) (8,5.9787) (9,7.3317) (10,7.3182) (11,6.5844) (12,7.8182) (13,7.8351) (14,11.0223) (15,10.6738) (16,10.8361) (17,13.615) (18,13.531)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Verde: IC 95\% da média; tracejado: IC 95\% individual.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Avaliação]{Apresentação e avaliação (5.11--5.12)}
+%% ===========================================================================
+
+\begin{frame}{Apresentando os resultados (5.11)}
+    \begin{block}{Formato usual}
+        \footnotesize
+        \[
+        \begin{aligned}
+            \hat{Y}_i &= \underset{(0{,}8746)}{-0{,}0145} \;+\; \underset{(0{,}0696)}{0{,}7241}\,X_i \qquad r^2 = 0{,}9078\\
+            t &= \phantom{-}(-0{,}017)\qquad\ \ (10{,}41) \qquad\qquad \text{gl} = 11\\
+            p &= \phantom{-}(0{,}987)\qquad\quad\ (<0{,}001) \qquad\quad\ F_{1,11} = 108{,}3
+        \end{aligned}
+        \]
+        Erros padrão entre parênteses abaixo dos coeficientes; depois $t$ e $p$ (ou apenas um deles).
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize Informe sempre: $n$, gl, fonte e período dos dados, unidades das variáveis.}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize O $t$ de $H_0:\beta_2=0$ é $\hat{\beta}_2/\operatorname{ep}$; para outra $H_0$, recalcule.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Avaliando os resultados (5.12)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Perguntas de verificação}
+                \footnotesize
+                \begin{enumerate}
+                    \item Os sinais estão de acordo com a teoria?
+                    \item Os coeficientes são estatisticamente significativos?
+                    \item O ajuste ($r^2$) é razoável para o tipo de dado?
+                    \item As hipóteses do MCRLN valem? Em particular, os resíduos são normais?
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Testes de normalidade}
+                \footnotesize
+                \begin{itemize}
+                    \item Histograma dos resíduos.
+                    \item Gráfico de probabilidade normal (Q-Q).
+                    \item \textbf{Jarque-Bera:}
+                \end{itemize}
+                \[ JB = n\left[\frac{S^2}{6}+\frac{(K-3)^2}{24}\right] \tag{5.12.1} \]
+                Sob $H_0$ (normalidade), $JB\sim\chi^2_2$ assintoticamente. Rejeita se $JB > 5{,}99$ (5\%).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 9: avaliando o modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Checklist}
+                \footnotesize
+                \textbf{1. Sinal:} $\hat{\beta}_2>0$, como prevê a teoria do capital humano. \checkmark\\[2pt]
+                \textbf{2. Significância:} $t=10{,}41$, $p<0{,}001$. \checkmark\\[2pt]
+                \textbf{3. Ajuste:} $r^2=0{,}91$, alto para médias de grupos. \checkmark\\[2pt]
+                \textbf{4. Normalidade:} $S=-0{,}39$, $K=2{,}05$:
+                \[ JB = 13\left[\tfrac{0{,}155}{6}+\tfrac{0{,}906}{24}\right] = 0{,}83 < 5{,}99 \]
+                $p=0{,}66$: não se rejeita a normalidade.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Limitações}
+                \footnotesize
+                \begin{itemize}
+                    \item JB é assintótico: com $n=13$, tem pouco poder.
+                    \item Os dados são \textbf{médias} de grupos de tamanhos muito diferentes (3 a 218 pessoas): a variância do erro pode não ser constante (Cap. 11).
+                    \item Variáveis omitidas (experiência, sexo, região) podem viesar $\hat{\beta}_2$ (Cap. 7).
+                    \item Associação, não necessariamente efeito causal.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: toda a inferência do capítulo}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.stats.stattools import jarque_bera
+
+X = sm.add_constant(np.arange(6, 19))
+m = sm.OLS(sal, X).fit()      # 'sal' do Cap. 3
+print(m.summary())            # coef, ep, t, p, F
+print(m.conf_int(alpha=0.05)) # IC 95%
+print(m.t_test("x1 = 0.5"))   # H0: beta2 = 0,5
+pred = m.get_prediction(np.array([[1, 18]]))
+print(pred.summary_frame(alpha=0.05))
+print(jarque_bera(m.resid))   # JB, p, S, K
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Saídas principais}
+                \footnotesize
+                IC $\beta_2$: [0,5709; 0,8772]\\
+                \texttt{t\_test}: $t=3{,}22$; $p=0{,}008$\\
+                Previsão $X_0=18$: 13,02\\
+                \quad média [11,94; 14,10]\\
+                \quad individual [10,69; 15,35]\\
+                JB $=0{,}83$; $p=0{,}66$\\
+                $F=108{,}3$; $p<0{,}001$
+            \end{block}
+            \simplebox{\footnotesize \texttt{mean\_ci}: IC da média; \texttt{obs\_ci}: IC individual.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Fórmulas}
+                \footnotesize
+                \[ \hat{\beta}_2 \pm t_{\alpha/2;\,n-2}\operatorname{ep}(\hat{\beta}_2) \]
+                \[ t = \frac{\hat{\beta}_2-\beta_2^{*}}{\operatorname{ep}(\hat{\beta}_2)} \sim t_{n-2} \]
+                \[ \chi^2 = \frac{(n-2)\hat{\sigma}^2}{\sigma^2}\sim\chi^2_{n-2}, \quad F = \frac{\text{SQE}/1}{\text{SQR}/(n-2)} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ideias}
+                \footnotesize
+                \begin{itemize}
+                    \item IC e teste de significância são equivalentes.
+                    \item Não rejeitar $\neq$ aceitar.
+                    \item Valor $p$: nível exato de significância.
+                    \item Significância estatística $\neq$ relevância econômica.
+                    \item Previsão individual é mais incerta que a da média; ambas pioram longe de $\bar{X}$.
+                    \item Verifique a normalidade (JB).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seções 5.3 e 5.7: ICs e testes $t$ (Tabela 5.1).
+                    \item Seção 5.8: valor $p$, escolha de $\alpha$, significância $\times$ relevância.
+                    \item Seções 5.9 e 5.10: ANOVA e previsão.
+                    \item Seção 5.12: Jarque-Bera.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exercícios sugeridos}
+                \footnotesize
+                \begin{itemize}
+                    \item Questões conceituais do início da lista do Cap. 5 (verdadeiro/falso sobre ICs e testes).
+                    \item Refaça os Exemplos 3.1 e 3.2 (Cap. 3) com ICs, testes $t$, $F$ e JB.
+                    \item Com dados do Brasil, teste $H_0$: PMgC $=1$ na função consumo.
+                \end{itemize}
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 6: regressão pela origem, escalas, variáveis padronizadas e formas funcionais (log-log, semilog, recíproco).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

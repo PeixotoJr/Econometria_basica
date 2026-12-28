@@ -56,12 +56,12 @@ Caps. 3 e 6 (MQO, $r^2$, log-log); sistemas lineares $2\times2$; derivadas parci
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap07_aula.pdf](slides/cap07_aula.pdf) |
+| Fonte LaTeX | [cap07_aula.tex](slides/cap07_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap07/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap07/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

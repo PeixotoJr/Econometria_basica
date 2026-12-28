@@ -1,0 +1,673 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 16 (aula de 2h)
+%% Modelos de regressão com dados em painel
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 16]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 16 -- Modelos de regressão com dados em painel}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 16:} Modelos de regressão com dados em painel.
+                    \item \textbf{Seções:} 16.1 a 16.10.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Empresas que investem mais lucram mais? Se cada empresa tem características próprias e não observadas, como separar o efeito do investimento dessas diferenças?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Por que dados em painel?
+                    \item MQO empilhado
+                    \item Efeitos fixos: MQVD e dentro do grupo
+                    \item Efeitos aleatórios
+                    \item EF $\times$ EA: teste de Hausman
+                    \item Exemplos e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Descrever} as vantagens dos dados em painel e sua notação.
+            \item \textbf{Explicar} o viés do MQO empilhado com heterogeneidade não observada.
+            \item \textbf{Estimar} efeitos fixos por MQVD e pelo estimador dentro do grupo.
+            \item \textbf{Estimar} e \textbf{interpretar} o modelo de efeitos aleatórios.
+            \item \textbf{Escolher} entre EF e EA com o teste de Hausman.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 9 (dummies), Cap. 7 (viés de variável omitida), Caps. 11 e 12 (MQG).}
+\end{frame}
+
+%% ===========================================================================
+\section[Por que painel?]{Por que dados em painel? (16.1--16.2)}
+%% ===========================================================================
+
+\begin{frame}{Dados em painel: definição e vantagens (16.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                As \textbf{mesmas} unidades de corte transversal ($i=1,\dots,N$) observadas ao longo do tempo ($t=1,\dots,T$): $Y_{it}$, $X_{it}$.\\[3pt]
+                \textbf{Balanceado}: todas as unidades em todos os períodos. \textbf{Curto}: $N>T$; \textbf{longo}: $T>N$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Vantagens (Baltagi, citado no livro)}
+                \footnotesize
+                \begin{enumerate}
+                    \item Controla a \textbf{heterogeneidade} das unidades.
+                    \item Mais informação, mais variabilidade, menos colinearidade, mais gl.
+                    \item Estuda a \textbf{dinâmica} de ajustamento.
+                    \item Detecta efeitos que nem corte transversal nem série temporal revelam.
+                    \item Permite modelos comportamentais mais complexos.
+                    \item Reduz o viés de agregação.
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo ilustrativo (16.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{No livro: custos de companhias aéreas}
+                \footnotesize
+                Seis companhias aéreas, 1970--1984, 90 observações (Tabela 16.1). Custo total em função de produção, preço do combustível e fator de carga.
+            \end{block}
+            \begin{block}{Modelo geral}
+                \footnotesize
+                \[ Y_{it}=\beta_1+\beta_2X_{2it}+\beta_3X_{3it}+u_{it} \]
+                As unidades diferem em características não observadas (gestão, rotas): onde ficam no modelo?
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo da aula (didático)}
+                \footnotesize
+                3 firmas $\times$ 4 anos; investimento ($X$) e lucro ($Y$), R\$ milhões.\\[3pt]
+                \scriptsize
+                \begin{tabular}{@{}lll@{}}
+                    \toprule
+                    Firma & $X$ (anos 1--4) & $Y$ (anos 1--4)\\
+                    \midrule
+                    A & 2; 3; 4; 5 & 20,5; 22; 24,5; 26\\
+                    B & 5; 6; 7; 8 & 14; 16,5; 18; 20,5\\
+                    C & 8; 9; 10; 11 & 8,5; 10; 12,5; 14\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Empilhado]{MQO empilhado (16.3)}
+%% ===========================================================================
+
+\begin{frame}{Modelo de coeficientes constantes (16.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{MQO empilhado (\textit{pooled})}
+                \footnotesize
+                Empilha todas as $NT$ observações e ignora a estrutura de painel:
+                \[ Y_{it}=\beta_1+\beta_2X_{it}+u_{it} \]
+                Supõe o mesmo intercepto e a mesma inclinação para todas as unidades.
+            \end{block}
+            \begin{alertblock}{Problema}
+                \footnotesize
+                As diferenças não observadas ficam no erro: $u_{it}=\alpha_i+v_{it}$. Se $\alpha_i$ se correlaciona com $X_{it}$, MQO é \textbf{viesado e inconsistente} (viés de variável omitida).
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1}
+                \footnotesize
+                \[ \widehat{\text{Lucro}}=\underset{(3{,}34)}{25{,}80}-\underset{(0{,}475)}{1{,}316}\,\text{Invest} \]
+                $R^2=0{,}43$.\\[3pt]
+                Sinal \textbf{negativo}: mais investimento, menos lucro?
+            \end{exampleblock}
+            \simplebox{\footnotesize As firmas que mais investem (C) têm, por outros motivos, lucros mais baixos. O empilhado confunde a diferença \textbf{entre} firmas com o efeito \textbf{dentro} de cada firma.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Efeitos fixos]{Efeitos fixos (16.4--16.5)}
+%% ===========================================================================
+
+\begin{frame}{MQ com variáveis dummy: efeitos fixos (16.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo MQVD}
+                \footnotesize
+                Intercepto próprio para cada unidade, inclinações iguais:
+                \[ Y_{it}=\beta_{1i}+\beta_2X_{it}+u_{it} \tag{16.4.1} \]
+                Implementação com $N-1$ dummies:
+                \[ Y_{it}=\alpha_1+\alpha_2D_{2i}+\dots+\alpha_ND_{Ni}+\beta_2X_{it}+u_{it} \]
+                ``Fixo'': o intercepto de cada unidade não varia no tempo (pode variar entre unidades).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Limitações}
+                \footnotesize
+                \begin{itemize}
+                    \item Muitas dummies: perde gl (com $N$ grande).
+                    \item Não estima efeitos de variáveis \textbf{constantes no tempo} (sexo, região): colineares com as dummies.
+                    \item Supõe $u_{it}$ clássico; pode haver heterocedasticidade e autocorrelação.
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Também é possível incluir dummies de \textbf{tempo} (efeitos fixos bidirecionais).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: MQVD}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Estimação (referência: firma A)}
+                \footnotesize
+                \[ \widehat{\text{Lucro}}=\underset{(0{,}31)}{16{,}37}-\underset{(0{,}32)}{11{,}90}D_B-\underset{(0{,}52)}{23{,}80}D_C+\underset{(0{,}078)}{1{,}967}\,\text{Invest} \]
+                $R^2=0{,}998$; interceptos: A $=16{,}37$; B $=4{,}47$; C $=-7{,}43$.
+            \end{exampleblock}
+            \begin{block}{Teste dos efeitos fixos}
+                \footnotesize
+                $H_0$: interceptos iguais (empilhado válido):
+                \[ F=\frac{(\text{SQR}_{emp}-\text{SQR}_{MQVD})/2}{\text{SQR}_{MQVD}/8}=\mathbf{1.065} \]
+                $F_{0{,}05;2,8}=4{,}46$ $\Rightarrow$ rejeita $H_0$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=2.9cm, xmin=1, xmax=12, ymin=5, ymax=29,
+                    tick label style={font=\tiny}, xlabel={\tiny Investimento}, ylabel={\tiny Lucro}]
+                    \addplot[only marks, mark=*, mark size=1.3pt, blue_theme] coordinates {(2,20.5) (3,22) (4,24.5) (5,26)};
+                    \addplot[only marks, mark=square*, mark size=1.3pt, green_ufc] coordinates {(5,14) (6,16.5) (7,18) (8,20.5)};
+                    \addplot[only marks, mark=triangle*, mark size=1.6pt, orange] coordinates {(8,8.5) (9,10) (10,12.5) (11,14)};
+                    \addplot[blue_theme, domain=1.5:5.5] {16.367+1.967*x};
+                    \addplot[green_ufc, domain=4.5:8.5] {4.467+1.967*x};
+                    \addplot[orange, domain=7.5:11.5] {-7.433+1.967*x};
+                    \addplot[red, dashed, thick, domain=1.5:11.5] {25.805-1.316*x};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \footnotesize Dentro de cada firma, +R\$ 1 mi de investimento $\Rightarrow$ +R\$ 1,97 mi de lucro. A heterogeneidade correlacionada com $X$ \textbf{inverteu o sinal} no empilhado.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Estimador dentro do grupo (16.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Transformação \textit{within}}
+                \footnotesize
+                Tire a média de cada unidade ao longo do tempo:
+                \[ Y_{it}-\bar{Y}_i=\beta_2(X_{it}-\bar{X}_i)+(u_{it}-\bar{u}_i) \]
+                O intercepto $\beta_{1i}$ \textbf{desaparece}: elimina a heterogeneidade fixa sem estimar dummies.
+                \[ \hat{\beta}_2^{DG}=\frac{\sum_i\sum_t\tilde{x}_{it}\tilde{y}_{it}}{\sum_i\sum_t\tilde{x}_{it}^2} \]
+                Idêntico ao MQVD. Os gl devem ser corrigidos ($NT-N-k$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                Médias por firma: A (3,5; 23,25), B (6,5; 17,25), C (9,5; 11,25).\\[3pt]
+                Desvios de $X$ em cada firma: $-1{,}5;\ -0{,}5;\ 0{,}5;\ 1{,}5$.\\[3pt]
+                $\sum\tilde{x}\tilde{y}=29{,}5$; \; $\sum\tilde{x}^2=15{,}0$
+                \[ \hat{\beta}_2^{DG}=29{,}5/15=\mathbf{1{,}967} \]
+                $=$ MQVD. \checkmark
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Variação entre e dentro das unidades}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Decomposição}
+                \footnotesize
+                \[ X_{it}-\bar{X}=\underbrace{(\bar{X}_i-\bar{X})}_{\text{entre}}+\underbrace{(X_{it}-\bar{X}_i)}_{\text{dentro}} \]
+                \begin{itemize}
+                    \item \textbf{Entre} (\textit{between}): diferenças permanentes entre unidades.
+                    \item \textbf{Dentro} (\textit{within}): variação de cada unidade no tempo.
+                \end{itemize}
+                O estimador EF usa \textbf{só} a variação dentro; o entre grupos usa só as médias; o empilhado mistura as duas.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3b}
+                \footnotesize
+                Investimento: $\bar{X}=6{,}5$.\\
+                SQ entre: $4[(3{,}5-6{,}5)^2+0^2+(9{,}5-6{,}5)^2]=\mathbf{72}$\\
+                SQ dentro: $3\times[2{,}25+0{,}25+0{,}25+2{,}25]=\mathbf{15}$\\[3pt]
+                83\% da variação do investimento é \textbf{entre} firmas, justamente a parte contaminada pela heterogeneidade.
+            \end{exampleblock}
+            \alertbox{\footnotesize EF perde precisão quando há pouca variação dentro das unidades.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Efeitos aleatórios]{Efeitos aleatórios (16.6--16.7)}
+%% ===========================================================================
+
+\begin{frame}{O modelo de efeitos aleatórios (16.6)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo de componentes do erro}
+                \footnotesize
+                Interceptos como sorteios de uma população: $\beta_{1i}=\beta_1+\varepsilon_i$, $\varepsilon_i\sim(0,\sigma_\varepsilon^2)$.
+                \[ Y_{it}=\beta_1+\beta_2X_{it}+w_{it},\qquad w_{it}=\varepsilon_i+u_{it} \]
+                \[ \operatorname{cor}(w_{it},w_{is})=\rho=\frac{\sigma_\varepsilon^2}{\sigma_\varepsilon^2+\sigma_u^2},\ t\neq s \tag{16.6.6} \]
+                Os erros de uma mesma unidade são correlacionados no tempo: estima-se por \textbf{MQG}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Hipótese crucial}
+                \footnotesize
+                $\operatorname{cov}(\varepsilon_i,X_{it})=0$: o efeito individual \textbf{não} se correlaciona com os regressores. Se falhar, EA é inconsistente.
+            \end{alertblock}
+            \begin{exampleblock}{MQG como ``quase-diferença''}
+                \footnotesize
+                $Y_{it}-\theta\bar{Y}_i$ em $X_{it}-\theta\bar{X}_i$, com $0\le\theta\le1$.\\
+                $\theta=0$: empilhado; $\theta=1$: dentro do grupo.\\
+                Vantagem: estima efeitos de variáveis constantes no tempo.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: painel simulado ($N=50$, $T=8$)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Processo gerador}
+                \footnotesize
+                $Y_{it}=3+0{,}5X_{it}+\alpha_i+u_{it}$, com $\alpha_i$ \textbf{correlacionado} com $X_{it}$ (firmas com $\alpha$ alto investem mais).
+            \end{block}
+            \centering\footnotesize
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Estimador & $\hat{\beta}_2$ & ep\\
+                \midrule
+                MQO empilhado & 0,717 & 0,050\\
+                Efeitos fixos (DG) & \textbf{0,527} & 0,036\\
+                Efeitos aleatórios & 0,552 & 0,036\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Verdadeiro: $\beta_2=0{,}5$.}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Componentes do erro (EA)}
+                \footnotesize
+                $\hat{\sigma}_\varepsilon^2=0{,}970$; $\hat{\sigma}_u^2=0{,}961$\\
+                $\hat{\rho}=0{,}970/(0{,}970+0{,}961)=\mathbf{0{,}50}$\\
+                $\hat{\theta}=0{,}67$
+            \end{block}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item O empilhado superestima muito o efeito (viés de omissão de $\alpha_i$).
+                    \item 50\% da variância do erro composto vem do efeito individual.
+                    \item EF e EA diferem: indício de $\operatorname{cov}(\varepsilon_i,X)\neq0$.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Propriedades dos estimadores (16.7)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{3.2cm}p{4.3cm}p{4.3cm}@{}}
+        \toprule
+        \textbf{Estimador} & \textbf{Se $\alpha_i$ não correlacionado com $X$} & \textbf{Se correlacionado}\\
+        \midrule
+        MQO empilhado & consistente, ineficiente; ep errados & inconsistente\\
+        Efeitos fixos (MQVD/DG) & consistente, ineficiente & \textbf{consistente}\\
+        Efeitos aleatórios (MQG) & \textbf{consistente e eficiente} & inconsistente\\
+        Entre grupos (médias) & consistente, pouco eficiente & inconsistente\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize EF é robusto à correlação entre efeito e regressores, ao custo de eficiência e de não estimar variáveis fixas no tempo. EA é eficiente, mas exige a hipótese forte.}
+\end{frame}
+
+%% ===========================================================================
+\section[Hausman]{EF $\times$ EA (16.8--16.9)}
+%% ===========================================================================
+
+\begin{frame}{Teste de Hausman (16.8)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                $H_0$: $\operatorname{cov}(\varepsilon_i,X_{it})=0$. Sob $H_0$, EF e EA são consistentes e próximos; sob $H_1$, só EF é consistente.
+                \[ H=\frac{(\hat{\beta}^{EF}-\hat{\beta}^{EA})^2}{\operatorname{var}(\hat{\beta}^{EF})-\operatorname{var}(\hat{\beta}^{EA})}\sim\chi^2_k \]
+                Rejeitar $H_0$ $\Rightarrow$ preferir \textbf{efeitos fixos}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5}
+                \footnotesize
+                $\hat{\beta}^{EF}-\hat{\beta}^{EA}=0{,}527-0{,}552=-0{,}025$\\
+                Diferença das variâncias (com o $\hat{\sigma}_u^2$ do EF): $2{,}95\times10^{-5}$
+                \[ H=\frac{0{,}0248^2}{2{,}95\times10^{-5}}=\mathbf{20{,}8} \]
+                $\chi^2_{0{,}05;1}=3{,}84$ $\Rightarrow$ rejeita $H_0$: usar EF.
+            \end{exampleblock}
+            \alertbox{\footnotesize Alternativa (Mundlak): incluir $\bar{X}_i$ no modelo EA; seu $t$ (aqui 4,56) testa a mesma hipótese.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Outros testes e cuidados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Empilhado $\times$ efeitos aleatórios}
+                \footnotesize
+                Teste ML de \textbf{Breusch-Pagan}: $H_0:\sigma_\varepsilon^2=0$ (não há efeito individual; empilhado adequado). Estatística $\sim\chi^2_1$ calculada com os resíduos do empilhado.
+            \end{block}
+            \begin{block}{Erros padrão agrupados}
+                \footnotesize
+                Os erros de uma mesma unidade tendem a ser correlacionados no tempo e heterocedásticos entre unidades. Ep \textbf{agrupados por unidade} (\textit{clustered}) corrigem a inferência, em especial com $N$ grande.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Sequência de decisão}
+                \footnotesize
+                \centering
+                \begin{tikzpicture}[b/.style={draw=blue_theme, fill=white, rounded corners, font=\tiny, align=center, minimum width=2.8cm, minimum height=0.5cm}, arr/.style={-{Stealth[length=1.5mm]}, thick, blue_theme}]
+                    \node[b] (a) at (0,0) {Empilhado};
+                    \node[b] (b) at (0,-1.0) {$F$ (EF) e BP (EA)\\ significativos?};
+                    \node[b] (c) at (0,-2.1) {Hausman};
+                    \node[b, fill=green_ufc!15] (d) at (-1.6,-3.1) {rejeita: EF};
+                    \node[b, fill=green_ufc!15] (e) at (1.6,-3.1) {não rejeita: EA};
+                    \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (c)--(e);
+                \end{tikzpicture}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Orientações práticas do livro (16.8--16.9)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Quando cada modelo (Judge et al.)}
+                \footnotesize
+                \begin{enumerate}
+                    \item $T$ grande e $N$ pequeno: EF e EA diferem pouco; EF pode ser preferível.
+                    \item $N$ grande e $T$ pequeno, unidades \textbf{não} amostradas aleatoriamente: EF.
+                    \item Unidades sorteadas de uma população grande: EA.
+                    \item Se $\varepsilon_i$ se correlaciona com $X$: EF.
+                    \item Com $N$ grande e $T$ pequeno, e hipóteses do EA válidas: EA é mais eficiente.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Comentários conclusivos (16.9)}
+                \footnotesize
+                \begin{itemize}
+                    \item Painéis dinâmicos ($Y_{it-1}$ como regressor) exigem métodos próprios.
+                    \item Use ep robustos agrupados por unidade (\textit{clustered}).
+                    \item Painéis desbalanceados e atrito amostral.
+                    \item Variáveis dependentes qualitativas em painel.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos ilustrativos (16.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Companhias aéreas (16.2--16.6)}
+                \footnotesize
+                O livro estima empilhado, MQVD, DG e EA para os custos das 6 companhias. Os interceptos diferenciais são significativos: as companhias diferem em custos não explicados por produção e combustível.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Outros exemplos (16.10)}
+                \footnotesize
+                O livro discute aplicações adicionais com painéis de unidades econômicas, comparando EF e EA e aplicando o teste de Hausman.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{block}{Roteiro prático para um painel}
+        \footnotesize
+        \begin{enumerate}
+            \item Estime empilhado, EF e EA.
+            \item Teste $F$ dos efeitos fixos (empilhado $\times$ EF) e Breusch-Pagan para EA.
+            \item Hausman (ou Mundlak) para EF $\times$ EA.
+            \item Reporte ep agrupados por unidade.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Python: painel com \texttt{linearmodels}}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pandas as pd
+import statsmodels.formula.api as smf
+from linearmodels.panel import (PanelOLS,
+                                RandomEffects, PooledOLS)
+# d: DataFrame com indice (firma, ano), y e x
+d["const"] = 1
+po = PooledOLS(d.y, d[["const", "x"]]).fit()
+fe = PanelOLS(d.y, d[["const", "x"]],
+              entity_effects=True).fit(cov_type="clustered",
+                                       cluster_entity=True)
+re = RandomEffects(d.y, d[["const", "x"]]).fit()
+print(fe.params, re.params, re.variance_decomposition)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas (painel simulado)}
+                \footnotesize
+                Empilhado: 0,717\\
+                EF: 0,527\\
+                EA: 0,552\\
+                $\hat{\rho}$ (efeitos) $=0{,}50$
+            \end{block}
+            \simplebox{\footnotesize Instale com \texttt{pip install linearmodels}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 6: escolha do modelo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Painel de 184 municípios do Ceará, 2010--2020: arrecadação de ISS em função do PIB municipal e da população.\\
+                (a) Por que o empilhado pode ser viesado?\\
+                (b) A amostra é toda a população de municípios: EF ou EA?\\
+                (c) Hausman $=18{,}4$ com 2 gl. Conclusão?\\
+                (d) É possível estimar o efeito de ``ser litorâneo''?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 6: escolha do modelo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Painel de 184 municípios do Ceará, 2010--2020: arrecadação de ISS em função do PIB municipal e da população.\\
+                (a) Por que o empilhado pode ser viesado?\\
+                (b) A amostra é toda a população de municípios: EF ou EA?\\
+                (c) Hausman $=18{,}4$ com 2 gl. Conclusão?\\
+                (d) É possível estimar o efeito de ``ser litorâneo''?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Capacidade administrativa (não observada) afeta arrecadação e se correlaciona com o PIB.\\[2pt]
+                \textbf{(b)} Unidades não sorteadas: EF é mais natural.\\[2pt]
+                \textbf{(c)} $18{,}4>\chi^2_{0{,}05;2}=5{,}99$: rejeita $H_0$ $\Rightarrow$ EF.\\[2pt]
+                \textbf{(d)} Não com EF: é constante no tempo e é absorvida pelos efeitos fixos. Com EA, sim (se suas hipóteses valessem).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelos}
+                \footnotesize
+                \begin{itemize}
+                    \item Empilhado: ignora a heterogeneidade; viesado se ela se correlaciona com $X$.
+                    \item EF (MQVD $\equiv$ dentro do grupo): elimina $\alpha_i$; robusto.
+                    \item EA: $w_{it}=\varepsilon_i+u_{it}$; MQG; eficiente se $\operatorname{cov}(\varepsilon_i,X)=0$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Escolha}
+                \footnotesize
+                \begin{itemize}
+                    \item Teste $F$: empilhado $\times$ EF.
+                    \item Hausman/Mundlak: EF $\times$ EA.
+                    \item EF não estima variáveis fixas no tempo.
+                    \item Use ep agrupados por unidade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 16.1: vantagens dos dados em painel.
+                    \item Seções 16.3 a 16.5: empilhado, MQVD e DG (companhias aéreas).
+                    \item Seção 16.6: efeitos aleatórios.
+                    \item Seções 16.7 e 16.8: propriedades e escolha (Hausman).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com dados do IPECE (municípios do Ceará), monte um painel de PIB e receita tributária, estime empilhado, EF e EA e aplique Hausman. Interprete as diferenças.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 17: modelos dinâmicos (defasagens distribuídas e autorregressivos).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

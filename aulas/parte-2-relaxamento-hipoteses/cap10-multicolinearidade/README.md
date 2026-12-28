@@ -55,12 +55,12 @@ Cap. 7 ($\operatorname{var}(\hat{\beta}_2)=\sigma^2/[\sum x_{2i}^2(1-r_{23}^2)]$
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap10_aula.pdf](slides/cap10_aula.pdf) |
+| Fonte LaTeX | [cap10_aula.tex](slides/cap10_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap10/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap10/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

@@ -1,0 +1,752 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 11 (aula de 2h)
+%% Heterocedasticidade: o que acontece se a variância do erro não é constante?
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 11]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 11 -- Heterocedasticidade: o que acontece se a variância do erro não é constante?}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 11:} Heterocedasticidade: o que acontece se a variância do erro não é constante?
+                    \item \textbf{Seções:} 11.1 a 11.8.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Empresas grandes variam muito mais seus gastos com P\&D do que as pequenas. Isso compromete a regressão? Como detectar e corrigir?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Natureza da heterocedasticidade
+                    \item MQO sob heterocedasticidade
+                    \item Mínimos quadrados generalizados
+                    \item Consequências
+                    \item Detecção: métodos informais e testes
+                    \item Medidas corretivas
+                    \item Advertência e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Explicar} as causas e consequências da heterocedasticidade.
+            \item \textbf{Derivar} o estimador de MQG/MQP e explicar por que é MELNT.
+            \item \textbf{Aplicar} os testes de Park, Glejser, Spearman, Goldfeld-Quandt, Breusch-Pagan-Godfrey e White.
+            \item \textbf{Corrigir} a inferência com erros padrão robustos de White.
+            \item \textbf{Escolher} transformações adequadas quando a forma da variância é conhecida.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 3 a 8 (hipóteses do MCRL, Gauss-Markov, testes $t$ e $F$); distribuição $\chi^2$.}
+\end{frame}
+
+%% ===========================================================================
+\section[Natureza]{Natureza do problema (11.1)}
+%% ===========================================================================
+
+\begin{frame}{Homocedasticidade $\times$ heterocedasticidade}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                Homocedasticidade: \; $E(u_i^2)=\sigma^2$\\[3pt]
+                Heterocedasticidade: \; $E(u_i^2)=\sigma_i^2$\\[3pt]
+                A variância do erro muda entre as observações, em geral com algum $X$.
+            \end{block}
+            \begin{exampleblock}{Exemplo clássico}
+                \footnotesize Poupança $\times$ renda: famílias de renda alta têm mais escolha sobre quanto poupar, logo maior variância.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.8cm, height=4.2cm, xmin=0, xmax=10, ymin=0, ymax=9, ticks=none,
+                    xlabel={\tiny Renda $X$}, ylabel={\tiny Poupança $Y$}]
+                    \addplot[gray, dashed, domain=0.5:9.5] {0.5+0.5*x+0.22*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {0.5+0.5*x-0.22*x};
+                    \addplot[red, thick, domain=0.5:9.5] {0.5+0.5*x};
+                    \addplot[only marks, mark=*, mark size=0.9pt, blue_theme] coordinates {
+                        (1,1.1) (1.4,1.0) (2,1.8) (2.4,1.4) (3,2.4) (3.4,1.7) (4,3.2) (4.4,2.0)
+                        (5,3.9) (5.4,2.5) (6,4.7) (6.4,2.6) (7,5.5) (7.4,3.0) (8,6.3) (8.4,3.1) (9,7.1) (9.2,3.3)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny ``Funil'': a dispersão cresce com $X$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que a variância muda? (11.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Causas apontadas pelo livro}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Aprendizado}: erros de digitação diminuem com a prática.
+                    \item \textbf{Renda e escolha}: mais renda, mais margem de decisão.
+                    \item \textbf{Melhoria na coleta} de dados ao longo do tempo.
+                    \item \textbf{\textit{Outliers}}: observações discrepantes.
+                    \item \textbf{Erro de especificação}: variável omitida ou forma funcional errada.
+                    \item \textbf{Assimetria} na distribuição de um regressor (renda, riqueza).
+                    \item \textbf{Transformação} incorreta dos dados ou forma funcional inadequada.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Onde é mais comum?}
+                \footnotesize
+                Em dados de \textbf{corte transversal}, com unidades de tamanhos muito diferentes (empresas, municípios, países). Em séries temporais financeiras, aparece como volatilidade variável (ARCH, Cap. 22).
+            \end{alertblock}
+            \simplebox{\footnotesize Dados agrupados (médias de grupos com tamanhos diferentes) também são heterocedásticos: a variância da média é $\sigma^2/n_j$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQO e MQG]{MQO e MQG (11.2--11.3)}
+%% ===========================================================================
+
+\begin{frame}{MQO na presença de heterocedasticidade (11.2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{O estimador não muda}
+                \footnotesize
+                $\hat{\beta}_2=\sum x_iy_i/\sum x_i^2$ continua \textbf{não viesado} e consistente: o não viés só depende de $E(u_i\mid X_i)=0$.
+            \end{block}
+            \begin{block}{Mas a variância muda}
+                \footnotesize
+                \[ \operatorname{var}(\hat{\beta}_2)=\frac{\sum x_i^2\sigma_i^2}{\left(\sum x_i^2\right)^2} \tag{11.2.2} \]
+                que difere da fórmula usual $\sigma^2/\sum x_i^2$ (11.2.3).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Dois problemas}
+                \footnotesize
+                \begin{enumerate}
+                    \item MQO deixa de ser \textbf{eficiente}: não é mais MELNT.
+                    \item O software usa a fórmula \textbf{errada} para a variância: $t$, $F$ e ICs ficam inválidos.
+                \end{enumerate}
+            \end{alertblock}
+            \simplebox{\footnotesize O segundo problema é o mais sério na prática: conclusões erradas sobre significância.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Mínimos quadrados generalizados (11.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Transformação}
+                \footnotesize
+                Divida o modelo $Y_i=\beta_1X_{0i}+\beta_2X_i+u_i$ ($X_{0i}=1$) por $\sigma_i$:
+                \[ \frac{Y_i}{\sigma_i}=\beta_1\frac{X_{0i}}{\sigma_i}+\beta_2\frac{X_i}{\sigma_i}+\frac{u_i}{\sigma_i} \tag{11.3.2} \]
+                O novo erro $u_i^{*}=u_i/\sigma_i$ tem variância
+                \[ \operatorname{var}(u_i^{*})=\frac{\sigma_i^2}{\sigma_i^2}=1: \]
+                \textbf{homocedástico}. MQO no modelo transformado é MELNT.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Mínimos quadrados ponderados (MQP)}
+                \footnotesize
+                Equivale a minimizar
+                \[ \sum w_i\hat{u}_i^2, \qquad w_i=\frac{1}{\sigma_i^2} \tag{11.3.6} \]
+                Observações mais ``ruidosas'' recebem \textbf{menos peso}.
+            \end{exampleblock}
+            \alertbox{\footnotesize MQO pesa todas igualmente; MQG dá mais peso às observações mais informativas.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Consequências de usar MQO (11.4)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{4.4cm}p{3.6cm}p{3.6cm}@{}}
+        \toprule
+        \textbf{Aspecto} & \textbf{MQO com hetero.} & \textbf{MQG}\\
+        \midrule
+        Viés dos coeficientes & não viesado & não viesado\\
+        Eficiência & ineficiente & MELNT\\
+        Variância calculada pela fórmula usual & viesada (sub ou super) & correta\\
+        Testes $t$ e $F$ usuais & inválidos & válidos\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Direção do viés da variância}
+                \footnotesize Se $\sigma_i^2$ cresce com $X_i^2$ (caso comum), a fórmula usual tende a \textbf{subestimar} a variância: $t$ inflados.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize Mas $\sigma_i^2$ é desconhecida: na prática, ou se estima sua forma, ou se corrigem só os erros padrão (White).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Detecção]{Detecção (11.5)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo da aula: P\&D e vendas (dados simulados)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Desenho}
+                \footnotesize
+                50 empresas; vendas $X$ entre R\$ 5 e 50 milhões; gasto com P\&D:
+                \[ Y_i=0{,}2+0{,}05X_i+u_i,\quad \sigma_i=0{,}012X_i \]
+                (heterocedasticidade conhecida, para avaliar os métodos).
+            \end{block}
+            \begin{exampleblock}{MQO}
+                \footnotesize
+                \[ \hat{Y}_i=\underset{(0{,}0714)}{0{,}2438}+\underset{(0{,}0025)}{0{,}0487}X_i,\quad R^2=0{,}888 \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Métodos informais}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Natureza do problema}: empresas grandes, decisões mais variadas.
+                    \item \textbf{Gráfico} de $\hat{u}_i^2$ contra $\hat{Y}_i$ ou contra $X_i$: padrões de funil, linear ou quadrático.
+                \end{itemize}
+            \end{block}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.0cm, height=2.6cm, xmin=0, xmax=52, ymin=-0.15, ymax=0.15, xlabel={\tiny Vendas}, ylabel={\tiny $\hat{u}_i$}, tick label style={font=\tiny}, ytick={-0.1,0,0.1}, samples=1]
+                    \addplot[gray] coordinates {(0,0) (52,0)};
+                    \addplot[only marks, mark=*, mark size=0.7pt, blue_theme] coordinates {(6,0.02) (8,-0.03) (10,0.04) (12,-0.05) (14,0.03) (16,0.06) (18,-0.04) (20,0.07) (22,-0.08) (24,0.05) (26,-0.06) (28,0.09) (30,-0.03) (32,0.1) (34,-0.09) (36,0.06) (38,-0.11) (40,0.12) (42,-0.07) (44,0.1) (46,-0.13) (48,0.08) (49,-0.12)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Padrão ilustrativo dos resíduos.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Testes de Park e de Glejser}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Park}
+                \footnotesize
+                Supõe $\sigma_i^2=\sigma^2X_i^{\beta}e^{v_i}$:
+                \[ \ln\hat{u}_i^2=\alpha+\beta\ln X_i+v_i \]
+                $\beta$ significativo $\Rightarrow$ heterocedasticidade.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 1}
+                \footnotesize
+                $\widehat{\ln\hat{u}_i^2}=-8{,}26+\underset{(0{,}506)}{1{,}289}\ln X_i$; \; $t=2{,}55$ $\Rightarrow$ rejeita homocedasticidade.\\
+                $\hat{\beta}\approx1{,}3$ (verdadeiro: 2).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Glejser}
+                \footnotesize
+                Regride $|\hat{u}_i|$ em funções de $X$: $X_i$, $\sqrt{X_i}$, $1/X_i$\dots\\
+                Ex.: $|\hat{u}_i|=\beta_1+\beta_2X_i+v_i$.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 2}
+                \footnotesize
+                $|\hat{u}_i|=0{,}039+0{,}00535X_i$; \; $t=3{,}87$ $\Rightarrow$ rejeita homocedasticidade.
+            \end{exampleblock}
+            \alertbox{\footnotesize O erro $v_i$ dessas regressões auxiliares pode ele próprio ser heterocedástico: use como diagnóstico, não como prova.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Correlação de Spearman e Goldfeld-Quandt}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Spearman}
+                \footnotesize
+                Correlação de postos entre $|\hat{u}_i|$ e $X_i$:
+                \[ r_s=1-6\frac{\sum d_i^2}{n(n^2-1)},\quad t=\frac{r_s\sqrt{n-2}}{\sqrt{1-r_s^2}} \]
+                \textbf{Exemplo 3:} $r_s=0{,}462$; $t=3{,}61$ (gl $=48$) $\Rightarrow$ rejeita.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Goldfeld-Quandt}
+                \footnotesize
+                \begin{enumerate}
+                    \item Ordene pelos valores de $X$.
+                    \item Omita $c$ observações centrais.
+                    \item Estime MQO nos dois grupos extremos.
+                    \item $\lambda=\dfrac{\text{SQR}_2/gl}{\text{SQR}_1/gl}\sim F_{gl,gl}$
+                \end{enumerate}
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                $c=10$; 20 obs. em cada grupo; gl $=18$.\\
+                SQR$_1=0{,}271$; SQR$_2=1{,}723$\\
+                $\lambda=1{,}723/0{,}271=\mathbf{6{,}37}>F_{0{,}05;18,18}=2{,}22$
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste de Breusch-Pagan-Godfrey}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                Supõe $\sigma_i^2=f(\alpha_1+\alpha_2Z_{2i}+\dots+\alpha_mZ_{mi})$; $H_0$: $\alpha_2=\dots=\alpha_m=0$.
+                \begin{enumerate}
+                    \item Estime o modelo por MQO e obtenha $\hat{u}_i$.
+                    \item $\tilde{\sigma}^2=\sum\hat{u}_i^2/n$; \; $p_i=\hat{u}_i^2/\tilde{\sigma}^2$.
+                    \item Regrida $p_i$ nos $Z$.
+                    \item $\Theta=\tfrac12\,\text{SQE}\sim\chi^2_{m-1}$
+                \end{enumerate}
+                Versão robusta (Koenker): $nR^2$ da regressão de $\hat{u}_i^2$ nos $Z$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5 ($Z=X$)}
+                \footnotesize
+                BPG: $\Theta=\tfrac12\text{SQE}=\mathbf{14{,}56}$\\
+                Koenker: $nR^2=\mathbf{9{,}29}$\\
+                $\chi^2_{0{,}05;1}=3{,}84$ $\Rightarrow$ ambos rejeitam ($p=0{,}002$ na versão $nR^2$).
+            \end{exampleblock}
+            \alertbox{\footnotesize O BPG original é sensível à não normalidade; o \texttt{statsmodels} reporta a versão $nR^2$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste geral de White}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                Não exige normalidade nem a forma de $\sigma_i^2$.\\
+                Modelo $Y=\beta_1+\beta_2X_2+\beta_3X_3+u$:
+                \begin{enumerate}
+                    \item Obtenha $\hat{u}_i$ por MQO.
+                    \item Regressão auxiliar:
+                    \[ \hat{u}_i^2=\alpha_1+\alpha_2X_2+\alpha_3X_3+\alpha_4X_2^2+\alpha_5X_3^2+\alpha_6X_2X_3+v \]
+                    \item $nR^2\sim\chi^2_{gl}$, gl $=$ nº de regressores da auxiliar.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 6}
+                \footnotesize
+                Um regressor: auxiliar com $X$ e $X^2$ (gl $=2$).\\
+                $nR^2=\mathbf{9{,}55}$; \; $\chi^2_{0{,}05;2}=5{,}99$; \; $p=0{,}008$\\
+                $\Rightarrow$ rejeita homocedasticidade.
+            \end{exampleblock}
+            \alertbox{\footnotesize Com muitos regressores, o teste consome muitos gl; pode-se omitir os produtos cruzados. Rejeitar $H_0$ pode também indicar \textbf{erro de especificação}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Quadro-resumo dos testes}
+    \centering\scriptsize
+    \begin{tabular}{@{}p{2.3cm}p{4.0cm}p{2.0cm}p{3.6cm}@{}}
+        \toprule
+        \textbf{Teste} & \textbf{Regressão / estatística} & \textbf{Resultado} & \textbf{Observação}\\
+        \midrule
+        Park & $\ln\hat{u}^2$ em $\ln X$ & $t=2{,}55$ & supõe forma potência\\
+        Glejser & $|\hat{u}|$ em $X$ & $t=3{,}87$ & várias formas de $X$\\
+        Spearman & postos de $|\hat{u}|$ e $X$ & $t=3{,}61$ & não paramétrico\\
+        Goldfeld-Quandt & razão de SQR dos extremos & $\lambda=6{,}37$ & exige ordenar por $X$\\
+        BPG / Koenker & $\hat{u}^2$ em $Z$ & $nR^2=9{,}29$ & escolher os $Z$\\
+        White & $\hat{u}^2$ em $X$, $X^2$, produtos & $nR^2=9{,}55$ & geral; detecta especificação\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Todos rejeitam a homocedasticidade nos dados do exemplo, o que é coerente com o processo gerador ($\sigma_i\propto X_i$).}
+\end{frame}
+
+%% ===========================================================================
+\section[Correção]{Medidas corretivas (11.6)}
+%% ===========================================================================
+
+\begin{frame}{Quando $\sigma_i^2$ é conhecida: MQP}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                Use pesos $w_i=1/\sigma_i^2$. No exemplo, $\sigma_i\propto X_i$:
+                \[ w_i=\frac{1}{X_i^2} \]
+                Equivale a dividir o modelo por $X_i$ e estimar por MQO:
+                \[ \frac{Y_i}{X_i}=\beta_1\frac{1}{X_i}+\beta_2+\frac{u_i}{X_i} \]
+                (o intercepto do transformado é $\beta_2$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering\scriptsize
+            \textbf{Exemplo resolvido 7: comparação}\\[3pt]
+            \setlength{\tabcolsep}{3pt}
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Método & $\hat{\beta}_2$ (ep) & $\hat{\beta}_1$ (ep)\\
+                \midrule
+                MQO & 0,0487 (0,0025) & 0,244 (0,071)\\
+                MQO+White & 0,0487 (0,0030) & 0,244 (0,060)\\
+                MQP & 0,0483 (0,0024) & 0,259 (0,036)\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Valores verdadeiros: $\beta_2=0{,}05$; $\beta_1=0{,}2$.}
+            \vspace{0.15cm}
+            \begin{exampleblock}{Leitura}
+                \footnotesize O MQP reduz à metade o ep do intercepto: é o estimador eficiente quando a forma de $\sigma_i$ é correta.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 7b: dados agrupados (Tabela 2.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Por que há heterocedasticidade?}
+                \footnotesize
+                Cada $Y_j$ do exemplo salarial é a \textbf{média} de $n_j$ pessoas (de 3 a 218). Se o erro individual tem variância $\sigma^2$, a média tem variância
+                \[ \operatorname{var}(\bar{u}_j)=\frac{\sigma^2}{n_j}. \]
+                Pesos de MQP: $w_j = n_j$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Resultados}
+                \footnotesize
+                MQO: $\hat{Y}=-0{,}015+\underset{(0{,}070)}{0{,}724}X$\\[3pt]
+                MQP ($w=n_j$): $\hat{Y}=-1{,}605+\underset{(0{,}096)}{0{,}814}X$
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item O MQP dá peso ao grupo de 12 anos (218 pessoas) e pouco ao de 6 anos (3 pessoas).
+                    \item Retorno estimado sobe para US\$ 0,81/hora: cada pessoa da amostra (528) passa a ter o mesmo peso.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Quando $\sigma_i^2$ é desconhecida: erros padrão de White}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Variância consistente com heterocedasticidade}
+                \footnotesize
+                \[ \widehat{\operatorname{var}}(\hat{\beta}_2)=\frac{\sum x_i^2\hat{u}_i^2}{\left(\sum x_i^2\right)^2} \tag{11.6.1} \]
+                Substitui $\sigma_i^2$ por $\hat{u}_i^2$. Válida em \textbf{amostras grandes}.
+                \begin{itemize}
+                    \item Mantém os coeficientes de MQO.
+                    \item Corrige apenas ep, $t$, $F$ e ICs.
+                    \item Variantes HC0 a HC3 (HC1: correção $n/(n-k)$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 8}
+                \footnotesize
+                Inclinação: ep usual 0,0025 $\to$ robusto \textbf{0,0030} (+20\%).\\
+                $t$: 19,5 $\to$ \textbf{16,4}.\\
+                Intercepto: ep 0,071 $\to$ 0,060.
+            \end{exampleblock}
+            \alertbox{\footnotesize Prática atual: reportar erros padrão robustos em dados de corte transversal sempre que houver suspeita.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Transformações plausíveis (11.6)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{3.2cm}p{4.3cm}p{4.4cm}@{}}
+        \toprule
+        \textbf{Hipótese} & \textbf{Transformação} & \textbf{Comentário}\\
+        \midrule
+        $E(u_i^2)=\sigma^2X_i^2$ & dividir tudo por $X_i$ & intercepto do transformado é $\beta_2$\\
+        $E(u_i^2)=\sigma^2X_i$ & dividir por $\sqrt{X_i}$ & modelo sem intercepto (exige $X>0$)\\
+        $E(u_i^2)=\sigma^2[E(Y_i)]^2$ & dividir por $\hat{Y}_i$ & dois estágios\\
+        Variância cresce com o nível & usar $\ln Y$ e $\ln X$ & comprime a escala; coeficientes são elasticidades\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 9: log-log}
+                \footnotesize
+                $\widehat{\ln Y}=-2{,}057+0{,}761\ln X$; BP $nR^2=0{,}02$ ($p=0{,}89$): heterocedasticidade \textbf{eliminada}.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alertbox{\footnotesize Cuidado: transformar muda a interpretação dos coeficientes e o $R^2$ não é comparável com o modelo original.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: detecção e correção}
+    \begin{columns}[T]
+        \begin{column}{0.57\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, statsmodels.api as sm
+import statsmodels.formula.api as smf
+rng = np.random.default_rng(2024)
+vendas = np.round(rng.uniform(5, 50, 50), 1)
+pd_ = 0.2 + 0.05*vendas + rng.normal(0, 0.012*vendas)
+h = {"vendas": vendas, "pd": pd_}
+m = smf.ols("pd ~ vendas", h).fit()
+X = m.model.exog
+print(sm.stats.het_breuschpagan(m.resid, X))
+print(sm.stats.het_white(m.resid, X))
+rob = smf.ols("pd ~ vendas", h).fit(cov_type="HC1")
+mqp = smf.wls("pd ~ vendas", h,
+              weights=1/vendas**2).fit()
+print(rob.bse, mqp.params, mqp.bse)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                BP: LM $=9{,}29$; $p=0{,}002$\\
+                White: LM $=9{,}55$; $p=0{,}008$\\
+                HC1: ep $=0{,}060$ e $0{,}0030$\\
+                MQP: $0{,}259$ e $0{,}0483$
+            \end{block}
+            \simplebox{\footnotesize Funções retornam (LM, $p$ do LM, $F$, $p$ do $F$).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Advertência]{Exemplos e advertência (11.7--11.8)}
+%% ===========================================================================
+
+\begin{frame}{Uma advertência sobre reações exageradas (11.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O argumento do livro}
+                \footnotesize
+                Segundo Fox, citado no livro, a heterocedasticidade só merece correção quando a maior variância do erro supera a menor em cerca de \textbf{10 vezes} ou mais.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 10: simulação}
+                \footnotesize
+                3.000 amostras do processo do exemplo ($\sigma_i=0{,}012X_i$, razão de variâncias $\approx100$).\\
+                Cobertura real do IC nominal de 95\% para $\beta_2$:\\
+                ep usual: \textbf{93,5\%}; \; ep de White: \textbf{93,7\%}.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Mesmo com heterocedasticidade forte, a distorção dos ICs usuais aqui foi pequena; White, com $n=50$, também não chega a 95\%.
+                    \item Testes rejeitam $H_0$ facilmente; a pergunta relevante é se a inferência \textbf{muda}.
+                    \item Antes de corrigir, investigue se a heterocedasticidade é sintoma de \textbf{especificação} (forma funcional, variável omitida).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos finais do livro (11.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Aplicações discutidas}
+                \footnotesize
+                \begin{itemize}
+                    \item Mortalidade infantil (Exemplo 7.1): testes de White e correções.
+                    \item Gastos com P\&D, vendas e lucros na indústria dos EUA: comparação de ep usuais e robustos.
+                    \item Salários e produtividade por tamanho de empresa: o padrão de funil típico.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Roteiro prático}
+                \footnotesize
+                \begin{enumerate}
+                    \item Estime por MQO e faça o gráfico dos resíduos.
+                    \item Rode BP e White.
+                    \item Reporte ep robustos de White.
+                    \item Se a forma de $\sigma_i^2$ for plausível, compare com MQP.
+                    \item Considere log ou reespecificação.
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 11: Goldfeld-Quandt à mão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Gasto com alimentação e renda de 30 famílias. Ordenadas pela renda e omitidas as 4 centrais, obtêm-se: grupo de renda baixa ($n_1=13$): SQR$_1=377{,}2$; grupo de renda alta ($n_2=13$): SQR$_2=1.536{,}8$. Modelo com 2 parâmetros. Teste a 5\%.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 11: Goldfeld-Quandt à mão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Gasto com alimentação e renda de 30 famílias. Ordenadas pela renda e omitidas as 4 centrais, obtêm-se: grupo de renda baixa ($n_1=13$): SQR$_1=377{,}2$; grupo de renda alta ($n_2=13$): SQR$_2=1.536{,}8$. Modelo com 2 parâmetros. Teste a 5\%.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                gl de cada grupo $=13-2=11$.
+                \[ \lambda=\frac{1.536{,}8/11}{377{,}2/11}=\mathbf{4{,}07} \]
+                $F_{0{,}05;11,11}=2{,}82$ $\Rightarrow$ rejeita homocedasticidade: a variância cresce com a renda.\\[3pt]
+                Ação: ep de White ou MQP com $w_i=1/X_i^2$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Diagnóstico}
+                \footnotesize
+                \begin{itemize}
+                    \item $\operatorname{var}(u_i)=\sigma_i^2$: comum em corte transversal.
+                    \item MQO: não viesado, mas ineficiente e com ep errados.
+                    \item Gráficos dos resíduos; Park, Glejser, Spearman, GQ, BPG, White.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Correção}
+                \footnotesize
+                \begin{itemize}
+                    \item $\sigma_i$ conhecida: MQG/MQP com $w_i=1/\sigma_i^2$.
+                    \item Desconhecida: ep de White (amostras grandes).
+                    \item Transformações (log, divisão por $X$).
+                    \item Não exagere: verifique se a inferência muda e se há erro de especificação.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 11.3: MQG e MQP.
+                    \item Seção 11.5: todos os testes, em especial GQ, BPG e White.
+                    \item Seção 11.6: erros padrão de White e transformações.
+                    \item Seção 11.8: advertência sobre reações exageradas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com dados municipais do Ceará (PIB e receita de ICMS, IPECE), estime a regressão, aplique BP e White e compare os ep usuais com os robustos. A heterocedasticidade muda alguma conclusão?
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 12: autocorrelação dos erros em séries temporais.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

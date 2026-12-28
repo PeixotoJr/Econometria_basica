@@ -1,0 +1,840 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 8 (aula de 2h)
+%% Análise de regressão múltipla: o problema da inferência
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 8]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 8 -- Análise de regressão múltipla: o problema da inferência}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 8:} Análise de regressão múltipla: o problema da inferência.
+                    \item \textbf{Seções:} 8.1 a 8.10.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Escolaridade e experiência, \textbf{juntas}, explicam o salário? Uma firma opera com retornos constantes de escala? A relação mudou entre dois períodos?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Testes individuais ($t$)
+                    \item Significância geral ($F$) e contribuição incremental
+                    \item Igualdade de coeficientes
+                    \item Mínimos quadrados restritos
+                    \item Teste de Chow
+                    \item Previsão, RV-Wald-ML e forma funcional (MWD)
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Testar} coeficientes individuais com $t$ e construir ICs com $n-k$ gl.
+            \item \textbf{Testar} a significância conjunta com $F$ e a contribuição incremental de regressores.
+            \item \textbf{Testar} a igualdade de dois coeficientes usando a covariância estimada.
+            \item \textbf{Aplicar} mínimos quadrados restritos (ex.: retornos constantes de escala).
+            \item \textbf{Conduzir} o teste de Chow de estabilidade estrutural.
+            \item \textbf{Escolher} entre modelos linear e log-linear (teste MWD).
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 5 (testes $t$, $F$ e $\chi^2$) e Cap. 7 (regressão múltipla, $R^2$, Cobb-Douglas).}
+\end{frame}
+
+%% ===========================================================================
+\section[Visão geral]{Normalidade e tipos de teste (8.1--8.2)}
+%% ===========================================================================
+
+\begin{frame}{Normalidade e o que se pode testar}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Hipótese de normalidade (8.1)}
+                \footnotesize
+                Com $u_i\sim N(0,\sigma^2)$ e $k$ parâmetros:
+                \[ t = \frac{\hat{\beta}_j-\beta_j}{\operatorname{ep}(\hat{\beta}_j)}\sim t_{n-k} \]
+                \[ (n-k)\frac{\hat{\sigma}^2}{\sigma^2}\sim\chi^2_{n-k} \]
+                No modelo de três variáveis, gl $=n-3$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Tipos de hipótese (8.2)}
+                \footnotesize
+                \begin{enumerate}
+                    \item Um coeficiente: $\beta_2=0$.
+                    \item Todos os angulares: $\beta_2=\beta_3=0$.
+                    \item Dois coeficientes iguais: $\beta_2=\beta_3$.
+                    \item Restrições lineares: $\beta_2+\beta_3=1$.
+                    \item Estabilidade entre amostras (Chow).
+                    \item Forma funcional (linear $\times$ log).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Teste $t$]{Coeficientes individuais (8.3)}
+%% ===========================================================================
+
+\begin{frame}{Teste $t$ na regressão múltipla}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Procedimento}
+                \footnotesize
+                $H_0:\beta_2=0$ (escolaridade não afeta o salário, \textbf{dada} a experiência):
+                \[ t = \frac{\hat{\beta}_2}{\operatorname{ep}(\hat{\beta}_2)} \sim t_{n-3} \]
+                Rejeita se $|t|>t_{\alpha/2;\,n-3}$ ou $p<\alpha$.\\[3pt]
+                IC: $\hat{\beta}_j\pm t_{\alpha/2;\,n-k}\operatorname{ep}(\hat{\beta}_j)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Atenção}
+                \footnotesize
+                \begin{itemize}
+                    \item O teste é \textbf{parcial}: avalia $X_2$ com $X_3$ no modelo.
+                    \item Uma variável pode ser significativa sozinha e não ser com outra correlacionada (Cap. 10), e vice-versa.
+                    \item Os gl diminuem com cada parâmetro estimado.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: testes $t$ no modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelo do Cap. 7 ($n=12$, gl $=9$)}
+                \footnotesize
+                \[ \widehat{\text{Sal}} = \underset{(1{,}105)}{-11{,}37} + \underset{(0{,}057)}{1{,}979}\,\text{Educ} + \underset{(0{,}054)}{0{,}767}\,\text{Exper} \]
+                $t_{0{,}025;9}=2{,}262$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: testes $t$ no modelo salarial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelo do Cap. 7 ($n=12$, gl $=9$)}
+                \footnotesize
+                \[ \widehat{\text{Sal}} = \underset{(1{,}105)}{-11{,}37} + \underset{(0{,}057)}{1{,}979}\,\text{Educ} + \underset{(0{,}054)}{0{,}767}\,\text{Exper} \]
+                $t_{0{,}025;9}=2{,}262$.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $t_{\text{educ}}=1{,}979/0{,}0567=\mathbf{34{,}9}$; \; $t_{\text{exper}}=0{,}767/0{,}0538=\mathbf{14{,}3}$: ambos $p<0{,}001$.\\[3pt]
+                \textbf{(b)} IC 95\%: educ $[1{,}851;\ 2{,}108]$; \; exper $[0{,}646;\ 0{,}889]$.\\[3pt]
+                \textbf{(c)} $H_0:\beta_{\text{educ}}=1{,}5$: $t=(1{,}979-1{,}5)/0{,}0567=\mathbf{8{,}45}$ $\Rightarrow$ rejeita.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Cada variável tem efeito estatisticamente significativo, controlando a outra.
+                    \item Com 95\% de confiança, um ano de estudo vale entre R\$ 1,85 e 2,11/h, mantida a experiência.
+                    \item O retorno é claramente maior que R\$ 1,50/h.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Dados didáticos com $n$ pequeno: os $t$ muito altos refletem o ajuste quase perfeito ($R^2=0{,}993$).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Teste $F$]{Significância geral (8.4)}
+%% ===========================================================================
+
+\begin{frame}{Teste da significância geral da regressão}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Hipótese conjunta}
+                \footnotesize
+                $H_0:\beta_2=\beta_3=\dots=\beta_k=0$ \; ($R^2$ populacional $=0$)\\[3pt]
+                \[ F = \frac{\text{SQE}/(k-1)}{\text{SQR}/(n-k)} \sim F_{k-1,\,n-k} \tag{8.4.7} \]
+                Em termos de $R^2$:
+                \[ F = \frac{R^2/(k-1)}{(1-R^2)/(n-k)} \tag{8.4.11} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Por que não basta testar um a um?}
+                \footnotesize
+                \begin{itemize}
+                    \item Os $t$ usam a mesma amostra e não são independentes.
+                    \item Testar ``$\beta_2=0$ e $\beta_3=0$'' com dois $t$ a 5\% não dá um teste conjunto de 5\%.
+                    \item Com regressores correlacionados, pode haver $F$ significativo e nenhum $t$ significativo (Cap. 10).
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize $F$ e $R^2$ variam no mesmo sentido: o teste $F$ é um teste da significância de $R^2$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Tabela ANOVA da regressão múltipla}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\footnotesize
+            \textbf{Modelo de $k$ variáveis}\\[3pt]
+            \begin{tabular}{@{}lccc@{}}
+                \toprule
+                Fonte & SQ & gl & SQM\\
+                \midrule
+                Regressão & SQE & $k-1$ & SQE$/(k-1)$\\
+                Resíduos & SQR & $n-k$ & SQR$/(n-k)=\hat{\sigma}^2$\\
+                Total & SQT & $n-1$ & \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2}
+                \footnotesize
+                $R^2=0{,}9927$, $n=12$, $k=3$:
+                \[ F=\frac{0{,}9927/2}{0{,}0073/9}=\mathbf{611{,}2} \]
+                $F_{0{,}05;2,9}=4{,}26$ $\Rightarrow$ rejeita $H_0$ ($p<0{,}001$).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \simplebox{\footnotesize Interpretação: escolaridade e experiência, em conjunto, explicam significativamente o salário. O $F$ nada diz sobre \textbf{qual} variável importa mais.}
+\end{frame}
+
+\begin{frame}{Exemplo do livro: mortalidade infantil}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados do Exemplo 7.1}
+                \footnotesize
+                MI em função de PNB$pc$ e TAF; $n=64$; $k=3$; $R^2=0{,}7077$.
+                \[ F=\frac{0{,}7077/2}{(1-0{,}7077)/61}=\mathbf{73{,}8} \]
+                $F_{0{,}01;2,61}=4{,}97$ $\Rightarrow$ rejeita $H_0:\beta_2=\beta_3=0$ com folga.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Renda per capita e alfabetização feminina, em conjunto, explicam a mortalidade infantil entre países.
+                    \item $R^2$ ``moderado'' (0,71) com $n=64$ já é altamente significativo.
+                    \item Significância conjunta não diz que a relação é causal: ambos podem refletir desenvolvimento institucional.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Contribuição incremental de uma variável}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Teste $F$ incremental}
+                \footnotesize
+                Modelo antigo (sem $X_3$): $R^2_{\text{antigo}}$; novo (com $X_3$): $R^2_{\text{novo}}$.
+                \[ F = \frac{(R^2_{\text{novo}}-R^2_{\text{antigo}})/\text{nº de novos regressores}}{(1-R^2_{\text{novo}})/(n-k_{\text{novo}})} \tag{8.4.18} \]
+                Para \textbf{um} novo regressor, $F = t^2$ desse regressor.
+            \end{block}
+            \begin{alertblock}{Quando incluir uma variável?}
+                \footnotesize $\bar{R}^2$ aumenta se e só se $|t|>1$ (ou $F>1$) do novo regressor.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                Só Educ: $r^2=0{,}8277$. Com Exper: $R^2=0{,}9927$.
+                \[ F=\frac{(0{,}9927-0{,}8277)/1}{(1-0{,}9927)/9}=\mathbf{203{,}2} \]
+                $F_{0{,}05;1,9}=5{,}12$ $\Rightarrow$ a experiência acrescenta poder explicativo significativo.\\[3pt]
+                Confere: $t_{\text{exper}}^2 = 14{,}25^2 = 203{,}2$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Igualdade]{Igualdade de coeficientes (8.5)}
+%% ===========================================================================
+
+\begin{frame}{Teste da igualdade de dois coeficientes}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Estatística}
+                \footnotesize
+                $H_0:\beta_2=\beta_3$ \; ($\beta_2-\beta_3=0$)
+                \[ t = \frac{(\hat{\beta}_2-\hat{\beta}_3)-0}{\sqrt{\operatorname{var}(\hat{\beta}_2)+\operatorname{var}(\hat{\beta}_3)-2\operatorname{cov}(\hat{\beta}_2,\hat{\beta}_3)}} \tag{8.5.2} \]
+                $\sim t_{n-k}$. A covariância vem da matriz de variâncias e covariâncias estimada.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Matriz estimada (\texttt{m.cov\_params()})}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}lcc@{}}
+                    & educ & exper\\
+                    \hline
+                    educ & 0,003216 & 0,001081\\
+                    exper & 0,001081 & 0,002899\\
+                \end{tabular}
+            \end{exampleblock}
+            \alertbox{\footnotesize Esquecer a covariância é erro comum: ela pode aumentar ou diminuir o ep da diferença.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: estudo vale mais que experiência?}
+    \begin{exampleblock}{Enunciado}
+        \footnotesize
+        No modelo $\widehat{\text{Sal}}=-11{,}37+1{,}979\,\text{Educ}+0{,}767\,\text{Exper}$ ($n=12$, gl $=9$), a matriz de variâncias e covariâncias estimada dá $\operatorname{var}(\hat{\beta}_{\text{educ}})=0{,}003216$, $\operatorname{var}(\hat{\beta}_{\text{exper}})=0{,}002899$ e $\operatorname{cov}=0{,}001081$.\\[3pt]
+        (a) Teste $H_0:\beta_{\text{educ}}=\beta_{\text{exper}}$ a 5\% ($t_{0{,}025;9}=2{,}262$).\\
+        (b) Construa o IC de 95\% para a diferença.\\
+        (c) Interprete o resultado.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: estudo vale mais que experiência?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Resolução}
+                \footnotesize
+                $\hat{\beta}_2-\hat{\beta}_3 = 1{,}979-0{,}767 = 1{,}212$\\[3pt]
+                $\operatorname{ep} = \sqrt{0{,}003216+0{,}002899-2(0{,}001081)}$\\
+                $\phantom{\operatorname{ep}} = \sqrt{0{,}003953} = 0{,}0629$\\[3pt]
+                $t = 1{,}212/0{,}0629 = \mathbf{19{,}27}$; \; gl $=9$; \; $p<0{,}001$.\\[3pt]
+                IC 95\% da diferença: $[1{,}070;\ 1{,}354]$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Rejeita-se $\beta_2=\beta_3$: um ano de estudo vale significativamente mais que um de experiência.
+                    \item A diferença está entre R\$ 1,07 e 1,35/h.
+                    \item Comparar coeficientes só faz sentido com as \textbf{mesmas unidades} (anos e anos).
+                \end{itemize}
+            \end{block}
+            {\tiny Python: \texttt{m.t\_test("educ - exper = 0")}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Restrições]{Mínimos quadrados restritos (8.6)}
+%% ===========================================================================
+
+\begin{frame}{Restrições de igualdade linear}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                A teoria pode impor restrições, como retornos constantes de escala na Cobb-Douglas:
+                \[ \beta_2+\beta_3=1 \tag{8.6.3} \]
+                \textbf{MQ restritos}: substituir a restrição no modelo. Com $\beta_3=1-\beta_2$:
+                \[ \ln\left(\frac{Y_i}{X_{2i}}\right) = \beta_0 + \beta_3\ln\left(\frac{X_{3i}}{X_{2i}}\right) + u_i \tag{8.6.5} \]
+                Produto por trabalhador em função do capital por trabalhador.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Teste $F$ geral}
+                \footnotesize
+                \[ F = \frac{(\text{SQR}_R-\text{SQR}_{NR})/m}{\text{SQR}_{NR}/(n-k)} \tag{8.6.9} \]
+                $m$: nº de restrições; $k$: parâmetros do modelo \textbf{não restrito}.\\[3pt]
+                Equivalente, se o $Y$ é o mesmo:
+                \[ F = \frac{(R^2_{NR}-R^2_R)/m}{(1-R^2_{NR})/(n-k)} \]
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 5: retornos constantes de escala?}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Dados do Cap. 7 (10 firmas)}
+                \footnotesize
+                \textbf{Não restrito:} $\widehat{\ln Y}=1{,}480+0{,}527\ln L+0{,}474\ln K$\\
+                SQR$_{NR}=0{,}0003851$; \; gl $=10-3=7$.\\[3pt]
+                \textbf{Restrito:} $\widehat{\ln(Y/L)}=1{,}485+0{,}472\ln(K/L)$\\
+                SQR$_R=0{,}0003873$; \; $m=1$.\\[3pt]
+                \[ F=\frac{(0{,}0003873-0{,}0003851)/1}{0{,}0003851/7}=\mathbf{0{,}040} \]
+                $F_{0{,}05;1,7}=5{,}59$; \; $p=0{,}85$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Não se rejeita $\beta_2+\beta_3=1$: os dados são compatíveis com retornos \textbf{constantes} de escala.
+                    \item Impor a restrição quase não piora o ajuste.
+                    \item Elasticidade do trabalho implícita: $1-0{,}472=0{,}528$.
+                    \item Alternativa: $t$ de $\hat{\beta}_2+\hat{\beta}_3-1$ dá $t=0{,}20$; $t^2=F$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido: a restrição via teste $t$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                No modelo não restrito da Cobb-Douglas, $\hat{\beta}_2=0{,}5269$, $\hat{\beta}_3=0{,}4741$, $\operatorname{ep}(\hat{\beta}_2+\hat{\beta}_3)=0{,}0050$ (obtido de $\operatorname{var}\hat{\beta}_2+\operatorname{var}\hat{\beta}_3+2\operatorname{cov}$). Teste $H_0:\beta_2+\beta_3=1$ com $t$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido: a restrição via teste $t$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                No modelo não restrito da Cobb-Douglas, $\hat{\beta}_2=0{,}5269$, $\hat{\beta}_3=0{,}4741$, $\operatorname{ep}(\hat{\beta}_2+\hat{\beta}_3)=0{,}0050$ (obtido de $\operatorname{var}\hat{\beta}_2+\operatorname{var}\hat{\beta}_3+2\operatorname{cov}$). Teste $H_0:\beta_2+\beta_3=1$ com $t$.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \[ t=\frac{(0{,}5269+0{,}4741)-1}{0{,}0050}=\frac{0{,}0010}{0{,}0050}=\mathbf{0{,}20} \]
+                gl $=7$; $t_{0{,}025;7}=2{,}365$ $\Rightarrow$ não rejeita.\\
+                $t^2=0{,}04=F$ do slide anterior.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Quando usar cada forma?}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{$t$}: uma restrição; só exige o modelo não restrito e a covariância.
+                    \item \textbf{$F$ com SQR}: várias restrições ao mesmo tempo; exige estimar os dois modelos.
+                    \item Para uma restrição, os dois são idênticos ($F=t^2$).
+                \end{itemize}
+            \end{block}
+            {\tiny Python: \texttt{u.t\_test("np.log(L) + np.log(K) = 1")}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Chow]{Estabilidade estrutural: Chow (8.7)}
+%% ===========================================================================
+
+\begin{frame}{Teste de Chow}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Problema}
+                \footnotesize
+                A relação entre $Y$ e $X$ é a mesma em dois subperíodos (ou grupos)?
+                \[
+                \begin{aligned}
+                    \text{Período 1: } Y_t &= \lambda_1+\lambda_2X_t+u_{1t}\\
+                    \text{Período 2: } Y_t &= \gamma_1+\gamma_2X_t+u_{2t}\\
+                    \text{Conjunto: } Y_t &= \alpha_1+\alpha_2X_t+u_t
+                \end{aligned}
+                \]
+            \end{block}
+            \begin{block}{Estatística}
+                \footnotesize
+                \[ F = \frac{[\text{SQR}_R-(\text{SQR}_1+\text{SQR}_2)]/k}{(\text{SQR}_1+\text{SQR}_2)/(n_1+n_2-2k)} \tag{8.7.4} \]
+                SQR$_R$: regressão conjunta (restrita).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Hipóteses e limitações}
+                \footnotesize
+                \begin{itemize}
+                    \item Erros normais, com a \textbf{mesma variância} nos dois períodos.
+                    \item O ponto de quebra precisa ser conhecido.
+                    \item Diz \textbf{se} mudou, não se mudou o intercepto, a inclinação ou ambos: as dummies (Cap. 9) respondem isso.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 6: teste de Chow}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Regressões (dados simulados, R\$ bi)}
+                \footnotesize
+                \textbf{Conjunta} ($n=20$): $\hat{S}=-0{,}448+0{,}163R$\\ \quad SQR$_R=5{,}725$\\
+                \textbf{Período 1} ($n_1=10$): $\hat{S}=1{,}172+0{,}071R$\\ \quad SQR$_1=0{,}701$\\
+                \textbf{Período 2} ($n_2=10$): $\hat{S}=-1{,}823+0{,}215R$\\ \quad SQR$_2=0{,}969$
+            \end{exampleblock}
+            \begin{block}{Teste ($k=2$)}
+                \footnotesize
+                \[ F=\frac{[5{,}725-1{,}670]/2}{1{,}670/16}=\mathbf{19{,}42} \]
+                $F_{0{,}05;2,16}=3{,}63$ $\Rightarrow$ rejeita ($p<0{,}001$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=2.8cm, xmin=8, xmax=40, ymin=1, ymax=7,
+                    xlabel={\tiny Renda $R$}, ylabel={\tiny Poupança $S$}, tick label style={font=\tiny}]
+                    \addplot[only marks, mark=*, mark size=1.1pt, blue_theme] coordinates {(10,1.89) (12,2.34) (14,1.67) (16,2.7) (18,2.43) (20,2.4) (22,2.56) (24,2.65) (26,3.02) (28,3.45)};
+                    \addplot[only marks, mark=triangle*, mark size=1.4pt, red] coordinates {(20,2.65) (22,3.06) (24,2.88) (26,3.31) (28,4.49) (30,4.74) (32,5.45) (34,5.6) (36,5.44) (38,6.42)};
+                    \addplot[blue_theme, thick, domain=10:28] {1.1724+0.0705*x};
+                    \addplot[red, thick, domain=20:38] {-1.8231+0.2147*x};
+                    \addplot[gray, dashed, domain=10:38] {-0.4479+0.1627*x};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \footnotesize A propensão marginal a poupar triplicou (0,07 $\to$ 0,21); uma regressão única esconderia isso.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo do livro: Chow na poupança dos EUA}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados da Seção 8.7}
+                \footnotesize
+                Quebra em 1982 (recessão). Somas de quadrados dos resíduos:\\[2pt]
+                Conjunta (1970--1995): SQR$_R=23.248{,}30$ (24 gl)\\
+                1970--1981: SQR$_1=1.785{,}03$ (10 gl)\\
+                1982--1995: SQR$_2=10.005{,}22$ (12 gl)
+            \end{exampleblock}
+            \begin{block}{Cálculo}
+                \footnotesize
+                SQR$_{NR}=1.785{,}03+10.005{,}22=11.790{,}25$
+                \[ F=\frac{(23.248{,}30-11.790{,}25)/2}{11.790{,}25/22}=\mathbf{10{,}69} \]
+                $F_{0{,}01;2,22}=5{,}72$ $\Rightarrow$ rejeita a estabilidade a 1\%.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação (livro)}
+                \footnotesize
+                \begin{itemize}
+                    \item A propensão marginal a poupar caiu de cerca de 0,08 para cerca de 0,02 entre os períodos.
+                    \item Uma única regressão para 1970--1995 seria enganosa.
+                    \item O teste supõe variâncias iguais nos dois períodos: verifique antes (Cap. 11).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Outros testes]{Previsão, RV-W-ML e MWD (8.8--8.10)}
+%% ===========================================================================
+
+\begin{frame}{Previsão com regressão múltipla (8.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                $\hat{Y}_0 = \hat{\beta}_1 + \hat{\beta}_2X_{20} + \hat{\beta}_3X_{30}$\\[3pt]
+                Como no Cap. 5: IC para a \textbf{média} $E(Y\mid X_0)$ e IC (mais largo) para um valor \textbf{individual}. As variâncias usam toda a matriz de covariâncias (Apêndice C).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 7}
+                \footnotesize
+                Educ $=16$, Exper $=10$:\\
+                $\hat{Y}_0=\mathbf{27{,}98}$ (ep da média $=0{,}217$)\\[3pt]
+                IC 95\% média: $[27{,}49;\ 28{,}47]$\\
+                IC 95\% individual: $[26{,}61;\ 29{,}34]$
+            \end{exampleblock}
+            \simplebox{\footnotesize Python: \texttt{m.get\_prediction(x0)}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A trinca: RV, Wald e ML (8.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Três formas de testar restrições}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Razão de verossimilhança (RV):} estima os dois modelos; $RV = 2(\ln L_{NR}-\ln L_R)\sim\chi^2_m$.
+                    \item \textbf{Wald (W):} estima só o não restrito e verifica se a restrição ``quase vale''.
+                    \item \textbf{Multiplicador de Lagrange (ML):} estima só o restrito e verifica se relaxá-lo melhoraria o ajuste.
+                \end{itemize}
+                Em amostras grandes os três são equivalentes; em amostras finitas, $W\ge RV\ge ML$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 8: RV}
+                \footnotesize
+                $RV = 2(\ln L_{NR}-\ln L_R) = \mathbf{0{,}057}$\\
+                $\chi^2_{0{,}05;1}=3{,}84$; \; $p=0{,}81$.\\[3pt]
+                Wald (forma $F$): $F=0{,}040$; $p=0{,}85$.\\[3pt]
+                Mesma conclusão: retornos constantes não são rejeitados.
+            \end{exampleblock}
+            \simplebox{\footnotesize Esses testes reaparecem em modelos não lineares (Caps. 14 e 15), onde o $F$ não se aplica.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Linear ou log-linear? Teste MWD (8.10)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Procedimento MWD}
+                \footnotesize
+                $H_0$: modelo linear; $H_1$: modelo log-linear.
+                \begin{enumerate}
+                    \item Estime o linear e obtenha $\hat{Y}$ (chame de $Yf$).
+                    \item Estime o log-linear e obtenha $\widehat{\ln Y}$ ($\ln f$).
+                    \item $Z_1 = \ln(Yf) - \ln f$.
+                    \item Regrida $Y$ em $X$ e $Z_1$: se $Z_1$ for significativo, rejeite $H_0$ (linear).
+                    \item $Z_2 = \exp(\ln f) - Yf$.
+                    \item Regrida $\ln Y$ em $\ln X$ e $Z_2$: se $Z_2$ for significativo, rejeite $H_1$ (log).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 9}
+                \footnotesize
+                Linear: $\hat{Y}=-0{,}24+2{,}99L+1{,}58K$.\\
+                Log: $\widehat{\ln Y}=1{,}48+0{,}527\ln L+0{,}474\ln K$.\\[3pt]
+                $t(Z_1)=-0{,}59$ ($p=0{,}58$); \; $t(Z_2)=0{,}27$ ($p=0{,}80$).
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize Nenhum modelo é rejeitado: os dados não discriminam (amplitude pequena de $L$ e $K$). A escolha deve vir da teoria: Cobb-Douglas $\Rightarrow$ log-log.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: os testes do capítulo}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+import statsmodels.formula.api as smf
+m = smf.ols("sal ~ educ + exper", w).fit()
+print(m.fvalue, m.f_pvalue)          # F geral
+print(m.t_test("educ - exper = 0"))  # igualdade
+s = smf.ols("sal ~ educ", w).fit()
+print(m.compare_f_test(s))           # F incremental
+
+u = smf.ols("np.log(Y) ~ np.log(L) + np.log(K)", cd).fit()
+r = smf.ols("np.log(Y/L) ~ np.log(K/L)", cd).fit()
+print(u.f_test("np.log(L) + np.log(K) = 1"))
+print(2 * (u.llf - r.llf))           # razao de verossim.
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                $F=611{,}2$; $p<0{,}001$\\
+                igualdade: $t=19{,}27$\\
+                incremental: $F=203{,}2$, $p<0{,}001$\\
+                restrição: $F=0{,}040$, $p=0{,}85$\\
+                RV $=0{,}057$
+            \end{block}
+            \simplebox{\footnotesize \texttt{compare\_f\_test} recebe o modelo restrito e retorna $(F, p, m)$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Quadro-resumo dos testes do capítulo}
+    \centering\scriptsize
+    \begin{tabular}{@{}p{3.0cm}p{3.1cm}p{3.6cm}p{2.3cm}@{}}
+        \toprule
+        \textbf{Pergunta} & \textbf{$H_0$} & \textbf{Estatística} & \textbf{Distribuição}\\
+        \midrule
+        Um regressor importa? & $\beta_j=0$ & $\hat{\beta}_j/\operatorname{ep}(\hat{\beta}_j)$ & $t_{n-k}$\\
+        O modelo explica algo? & $\beta_2=\dots=\beta_k=0$ & $\frac{R^2/(k-1)}{(1-R^2)/(n-k)}$ & $F_{k-1,\,n-k}$\\
+        Novos regressores importam? & coef. novos $=0$ & $F$ incremental & $F_{m,\,n-k}$\\
+        Dois efeitos iguais? & $\beta_2=\beta_3$ & $t$ com covariância & $t_{n-k}$\\
+        Restrição da teoria? & ex.: $\beta_2+\beta_3=1$ & $F$ com SQR$_R$ e SQR$_{NR}$ & $F_{m,\,n-k}$\\
+        Relação estável? & mesmos coef. & Chow & $F_{k,\,n_1+n_2-2k}$\\
+        Linear ou log? & linear (ou log) & MWD ($t$ de $Z_1$, $Z_2$) & $t$\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Todos supõem as hipóteses do MCRLN. Se houver heterocedasticidade ou autocorrelação, os testes precisam de ajustes (Caps. 11 e 12).}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 10: lendo testes conjuntos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda por energia em 30 regiões: $\ln Q$ em $\ln P$, $\ln R$, $\ln T$ (temperatura) e $\ln N$ (número de domicílios). $R^2_{NR}=0{,}84$.\\
+                Sem $\ln T$ e $\ln N$: $R^2_R=0{,}78$.\\
+                (a) Teste a significância geral. (b) Teste se $T$ e $N$ juntos são relevantes.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 10: lendo testes conjuntos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda por energia em 30 regiões: $\ln Q$ em $\ln P$, $\ln R$, $\ln T$ (temperatura) e $\ln N$ (número de domicílios). $R^2_{NR}=0{,}84$.\\
+                Sem $\ln T$ e $\ln N$: $R^2_R=0{,}78$.\\
+                (a) Teste a significância geral. (b) Teste se $T$ e $N$ juntos são relevantes.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                $n=30$; $k=5$; gl $=25$.\\[3pt]
+                \textbf{(a)} $F=\dfrac{0{,}84/4}{0{,}16/25}=\mathbf{32{,}8}>F_{0{,}05;4,25}=2{,}76$ $\Rightarrow$ rejeita.\\[3pt]
+                \textbf{(b)} $m=2$: $F=\dfrac{(0{,}84-0{,}78)/2}{0{,}16/25}=\mathbf{4{,}69}>F_{0{,}05;2,25}=3{,}39$ $\Rightarrow$ $T$ e $N$ são conjuntamente significativos.
+            \end{block}
+            \alertbox{\footnotesize Mesmo que nenhum dos dois $t$ fosse significativo, o $F$ conjunto pode ser.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estatísticas}
+                \footnotesize
+                \[ t = \frac{\hat{\beta}_j-\beta_j^{*}}{\operatorname{ep}(\hat{\beta}_j)}\sim t_{n-k} \]
+                \[ F = \frac{R^2/(k-1)}{(1-R^2)/(n-k)} \]
+                \[ F = \frac{(\text{SQR}_R-\text{SQR}_{NR})/m}{\text{SQR}_{NR}/(n-k)} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ideias}
+                \footnotesize
+                \begin{itemize}
+                    \item Testes individuais $\neq$ teste conjunto.
+                    \item Para igualdade de coeficientes, use a covariância.
+                    \item MQ restritos testam restrições da teoria.
+                    \item Chow testa estabilidade, supondo variâncias iguais.
+                    \item RV, Wald e ML: equivalentes em amostras grandes.
+                    \item MWD: linear $\times$ log-linear.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 8.4: teste $F$, relação com $R^2$ e contribuição incremental.
+                    \item Seção 8.6: mínimos quadrados restritos.
+                    \item Seção 8.7: teste de Chow e suas hipóteses.
+                    \item Seção 8.10: teste MWD.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com a série de consumo e renda do Brasil (IBGE), aplique o teste de Chow com quebra em 2015 (recessão). Discuta se a hipótese de variâncias iguais é plausível.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 9: variáveis binárias (dummies), ANOVA, ANCOVA, interação e sazonalidade.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

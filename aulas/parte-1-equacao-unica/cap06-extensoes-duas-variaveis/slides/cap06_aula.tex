@@ -1,0 +1,863 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 6 (aula de 2h)
+%% Extensões do modelo de regressão linear de duas variáveis
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 6]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 6 -- Extensões do modelo de regressão linear de duas variáveis}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 6:} Extensões do modelo de regressão linear de duas variáveis.
+                    \item \textbf{Seções:} 6.1 a 6.9.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Como medir uma \textbf{elasticidade}, uma \textbf{taxa de crescimento} ou um efeito que \textbf{se esgota}, usando ainda um modelo linear nos parâmetros?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Regressão pela origem
+                    \item Escalas e unidades de medida
+                    \item Variáveis padronizadas
+                    \item Modelo log-log (elasticidade)
+                    \item Modelos semilog: log-lin e lin-log
+                    \item Modelos recíprocos
+                    \item Escolha da forma funcional e o termo de erro
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Estimar} e \textbf{avaliar} uma regressão pela origem e o $r^2$ bruto.
+            \item \textbf{Prever} o efeito de mudanças de unidade sobre coeficientes, erros padrão, $t$ e $r^2$.
+            \item \textbf{Interpretar} coeficientes padronizados (coeficientes beta).
+            \item \textbf{Interpretar} $\beta_2$ nos modelos log-log, log-lin, lin-log e recíproco.
+            \item \textbf{Calcular} elasticidades e taxas de crescimento (instantânea e composta).
+            \item \textbf{Escolher} uma forma funcional com base na teoria e nos dados.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 3 a 5; logaritmo natural, $\ln(1+g)\approx g$ para $g$ pequeno; derivada $d\ln Y = dY/Y$; elasticidade $\varepsilon = (dY/Y)/(dX/X)$.}
+\end{frame}
+
+%% ===========================================================================
+\section[Origem]{Regressão pela origem (6.1)}
+%% ===========================================================================
+
+\begin{frame}{Modelo sem intercepto}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo e estimadores}
+                \footnotesize
+                \[ Y_i = \beta_2X_i + u_i \tag{6.1.1} \]
+                Minimizando $\sum(Y_i-\hat{\beta}_2X_i)^2$:
+                \[ \hat{\beta}_2 = \frac{\sum X_iY_i}{\sum X_i^2}, \quad \operatorname{var}(\hat{\beta}_2) = \frac{\sigma^2}{\sum X_i^2} \tag{6.1.6--7} \]
+                \[ \hat{\sigma}^2 = \frac{\sum\hat{u}_i^2}{n-1} \]
+                Somas de quadrados \textbf{brutos}, não em desvios; gl $=n-1$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Diferenças importantes}
+                \footnotesize
+                \begin{itemize}
+                    \item $\sum\hat{u}_i$ \textbf{não} é necessariamente zero.
+                    \item O $r^2$ usual pode ser negativo: usa-se o \textbf{$r^2$ bruto}
+                \end{itemize}
+                \[ r^2_{\text{bruto}} = \frac{(\sum X_iY_i)^2}{\sum X_i^2\sum Y_i^2} \]
+                \begin{itemize}
+                    \item Não é comparável com o $r^2$ de modelos com intercepto.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Quando usar? O CAPM}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo de precificação de ativos}
+                \footnotesize
+                \[ (ER_i - r_f) = \beta_i(ER_m - r_f) \tag{6.1.2} \]
+                \begin{itemize}
+                    \item $ER_i-r_f$: prêmio de risco do ativo $i$.
+                    \item $ER_m-r_f$: prêmio de risco do mercado.
+                    \item $\beta_i$: \textbf{coeficiente beta}, risco sistemático.
+                \end{itemize}
+                A teoria impõe intercepto zero.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Recomendação do livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Use o modelo sem intercepto só se houver forte razão teórica.
+                    \item Prática prudente: estime \textbf{com} intercepto e teste $H_0:\beta_1=0$.
+                    \item Omitir um intercepto relevante gera \textbf{viés de especificação}.
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Outros exemplos: teoria da renda permanente de Friedman; custos variáveis proporcionais à produção.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: o beta de uma ação}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Dados didáticos (prêmios mensais, \%)}
+                \scriptsize
+                Mercado: 2,0; $-1{,}5$; 3,2; 0,8; $-2{,}4$; 4,1; 1,5; $-0{,}7$; 2,8; $-3{,}0$\\
+                Ação: \; 2,9; $-1{,}6$; 4,3; 1,2; $-3{,}1$; 5,4; 1,7; $-0{,}6$; 3,9; $-3{,}9$
+            \end{exampleblock}
+            \begin{block}{Resultados}
+                \footnotesize
+                \textbf{Sem intercepto:} $\hat{\beta} = \underset{(0{,}030)}{1{,}317}$; \; $r^2_{\text{bruto}} = 0{,}995$\\[3pt]
+                \textbf{Com intercepto:}\\
+                $\hat{Y} = \underset{(0{,}064)}{0{,}135} + \underset{(0{,}026)}{1{,}302}X$; \; $r^2 = 0{,}997$\\
+                $t$ do intercepto $=2{,}10$; $p = 0{,}069$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item $\beta\approx1{,}3$: ação \textbf{agressiva}; se o prêmio de mercado sobe 1 p.p., o da ação sobe cerca de 1,3 p.p.
+                    \item O intercepto (``alfa de Jensen'') não é significativo a 5\%: compatível com o CAPM.
+                    \item As duas estimativas de $\beta$ quase coincidem porque o intercepto é pequeno.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize Não compare 0,995 (bruto) com 0,997 (usual): as medidas têm bases diferentes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Escalas]{Escalas e padronização (6.2--6.3)}
+%% ===========================================================================
+
+\begin{frame}{Escalas e unidades de medida (6.2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Mudança de escala}
+                \footnotesize
+                Seja $Y_i^{*} = w_1Y_i$ e $X_i^{*} = w_2X_i$. Então:
+                \[ \hat{\beta}_2^{*} = \frac{w_1}{w_2}\hat{\beta}_2, \qquad \hat{\beta}_1^{*} = w_1\hat{\beta}_1 \tag{6.2.15--20} \]
+                \[ \hat{\sigma}^{*2} = w_1^2\hat{\sigma}^2, \quad \operatorname{ep}(\hat{\beta}_2^{*}) = \frac{w_1}{w_2}\operatorname{ep}(\hat{\beta}_2) \]
+                $t$, $F$, $p$ e $r^2$ \textbf{não mudam}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Casos particulares}
+                \footnotesize
+                \begin{itemize}
+                    \item Só $Y$ muda ($w_2=1$): $\hat{\beta}_1$ e $\hat{\beta}_2$ multiplicados por $w_1$.
+                    \item Só $X$ muda ($w_1=1$): $\hat{\beta}_2$ dividido por $w_2$; $\hat{\beta}_1$ não muda.
+                    \item Ambos com o mesmo fator: $\hat{\beta}_2$ não muda.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize As unidades mudam a \textbf{leitura} dos coeficientes, não a evidência estatística.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: mudando as unidades do salário}
+    \centering\footnotesize
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        \textbf{Unidades} & $w_1$ & $w_2$ & $\hat{\beta}_1$ & $\hat{\beta}_2$ & ep$(\hat{\beta}_2)$ & $t$ / $r^2$\\
+        \midrule
+        US\$/h e anos (original) & 1 & 1 & $-0{,}0145$ & 0,7241 & 0,0696 & 10,41 / 0,908\\
+        centavos/h e anos & 100 & 1 & $-1{,}45$ & 72,41 & 6,958 & 10,41 / 0,908\\
+        US\$/h e meses de estudo & 1 & 12 & $-0{,}0145$ & 0,0603 & 0,0058 & 10,41 / 0,908\\
+        US\$/ano (2.080 h) e anos & 2.080 & 1 & $-30{,}06$ & 1.506,1 & 144,7 & 10,41 / 0,908\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Conferência}
+                \footnotesize Meses: $\hat{\beta}_2^{*} = 0{,}7241/12 = 0{,}0603$ por mês de estudo. Anual: $0{,}7241\times2.080 = 1.506$ dólares/ano por ano de estudo.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize Escolha unidades que deixem os coeficientes com poucos dígitos e fáceis de comunicar.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regressão com variáveis padronizadas (6.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Padronização}
+                \footnotesize
+                \[ Y_i^{*} = \frac{Y_i-\bar{Y}}{S_Y}, \qquad X_i^{*} = \frac{X_i-\bar{X}}{S_X} \]
+                Média 0 e desvio padrão 1. Regressão:
+                \[ Y_i^{*} = \beta_2^{*}X_i^{*} + u_i^{*} \tag{6.3.5} \]
+                Intercepto sempre zero. Relação: $\hat{\beta}_2^{*} = \hat{\beta}_2\,\dfrac{S_X}{S_Y}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                $\beta_2^{*}$ (\textbf{coeficiente beta}): variação de $Y$, em desvios padrão, quando $X$ aumenta 1 desvio padrão.\\[3pt]
+                Útil para \textbf{comparar} a importância de regressores medidos em unidades diferentes (regressão múltipla).
+            \end{exampleblock}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                Salário: $\hat{\beta}_2^{*} = 0{,}953$ (ep 0,088).\\
+                +1 dp na escolaridade (3,9 anos) $\Rightarrow$ +0,95 dp no salário médio. Na regressão simples, $\hat{\beta}_2^{*} = r$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Log-log]{Formas funcionais: log-log (6.4--6.5)}
+%% ===========================================================================
+
+\begin{frame}{Formas funcionais lineares nos parâmetros (6.4)}
+    \centering\footnotesize
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Modelo} & \textbf{Equação} & \textbf{Inclinação} $dY/dX$ & \textbf{Elasticidade}\\
+        \midrule
+        Linear & $Y=\beta_1+\beta_2X$ & $\beta_2$ & $\beta_2(X/Y)$\\
+        Log-log & $\ln Y=\beta_1+\beta_2\ln X$ & $\beta_2(Y/X)$ & $\beta_2$\\
+        Log-lin & $\ln Y=\beta_1+\beta_2X$ & $\beta_2Y$ & $\beta_2X$\\
+        Lin-log & $Y=\beta_1+\beta_2\ln X$ & $\beta_2(1/X)$ & $\beta_2(1/Y)$\\
+        Recíproco & $Y=\beta_1+\beta_2(1/X)$ & $-\beta_2(1/X^2)$ & $-\beta_2/(XY)$\\
+        Log-recíproco & $\ln Y=\beta_1-\beta_2(1/X)$ & $\beta_2(Y/X^2)$ & $\beta_2(1/X)$\\
+        \bottomrule
+    \end{tabular}\\
+    {\tiny Tabela 6.6 do livro. Quando a elasticidade depende de $X$ e $Y$, avalia-se em $\bar{X}$ e $\bar{Y}$.}
+    \vspace{0.2cm}
+    \alertbox{\footnotesize Todos são \textbf{lineares nos parâmetros}: estimam-se por MQO após transformar as variáveis.}
+\end{frame}
+
+\begin{frame}{O modelo log-log (6.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Da forma exponencial à linear}
+                \footnotesize
+                \[ Y_i = \beta_1X_i^{\beta_2}e^{u_i} \tag{6.5.1} \]
+                \[ \ln Y_i = \ln\beta_1 + \beta_2\ln X_i + u_i \tag{6.5.2} \]
+                Com $\alpha = \ln\beta_1$: \; $\ln Y_i = \alpha + \beta_2\ln X_i + u_i$.
+            \end{block}
+            \begin{exampleblock}{Por que $\beta_2$ é elasticidade?}
+                \footnotesize
+                \[ \beta_2 = \frac{d\ln Y}{d\ln X} = \frac{dY/Y}{dX/X} \]
+                Variação \textbf{percentual} de $Y$ por 1\% de variação em $X$, constante ao longo da curva.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.6cm, xmin=0.5, xmax=6.5, ymin=0, ymax=130, axis lines=left,
+                    xlabel={\tiny Preço}, ylabel={\tiny Quantidade}, tick label style={font=\tiny}, samples=60]
+                    \addplot[blue_theme, thick, domain=0.6:6.5] {121.67*x^(-0.7028)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Demanda de elasticidade constante: curva em $(X,Y)$, reta em $(\ln X,\ln Y)$.}
+            \alertbox{\footnotesize Aplicações: demanda (elasticidade-preço), Cobb-Douglas, gravidade no comércio.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: elasticidade-preço da demanda}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados didáticos}
+                \footnotesize
+                \begin{tabular}{@{}lcccccc@{}}
+                    $P$ (R\$) & 1 & 2 & 3 & 4 & 5 & 6\\
+                    $Q$ (un.) & 120 & 75 & 58 & 46 & 39 & 34\\
+                \end{tabular}
+            \end{exampleblock}
+            \begin{block}{Resultados}
+                \footnotesize
+                \textbf{Log-log:}
+                \[ \widehat{\ln Q} = \underset{(0{,}016)}{4{,}801} - \underset{(0{,}013)}{0{,}703}\ln P, \quad r^2 = 0{,}999 \]
+                \textbf{Linear:} $\hat{Q} = 117{,}0 - 15{,}71P$, \; $r^2 = 0{,}844$.\\
+                Elasticidade na média: $-15{,}71\times\frac{3{,}5}{62} = -0{,}89$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item +1\% no preço $\Rightarrow$ \textbf{$-0{,}70\%$} na quantidade: demanda \textbf{inelástica} ($|\varepsilon|<1$).
+                    \item Aumentar o preço eleva a receita: $1 + \varepsilon = 0{,}30 > 0$.
+                    \item IC 95\% (gl $=4$, $t=2{,}776$): $-0{,}703\pm0{,}036 = [-0{,}739;\ -0{,}667]$.
+                    \item O linear impõe elasticidade variável e ajusta pior a curvatura.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Semilog]{Modelos semilogarítmicos (6.6)}
+%% ===========================================================================
+
+\begin{frame}{Log-lin: medindo a taxa de crescimento}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Juros compostos}
+                \footnotesize
+                \[ Y_t = Y_0(1+r)^t \tag{6.6.1} \]
+                \[ \ln Y_t = \ln Y_0 + t\ln(1+r) \]
+                \[ \ln Y_t = \beta_1 + \beta_2t + u_t \tag{6.6.5} \]
+                com $\beta_1=\ln Y_0$ e $\beta_2=\ln(1+r)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Interpretação de $\beta_2$}
+                \footnotesize
+                \[ \beta_2 = \frac{d\ln Y}{dt} = \frac{dY/Y}{dt} \]
+                \begin{itemize}
+                    \item $100\beta_2$: taxa de crescimento \textbf{instantânea} (\%).
+                    \item $r = e^{\beta_2}-1$: taxa \textbf{composta} por período.
+                \end{itemize}
+            \end{exampleblock}
+            \begin{alertblock}{Modelo de tendência linear}
+                \footnotesize $Y_t=\beta_1+\beta_2t$: crescimento \textbf{absoluto} constante (não percentual).
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 5: crescimento da receita}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados didáticos (R\$ mil)}
+                \footnotesize
+                $t = 1,\dots,8$:\\
+                $Y_t$ = 200; 212; 223; 238; 251; 265; 282; 297.
+            \end{exampleblock}
+            \begin{block}{Estimação}
+                \footnotesize
+                \[ \widehat{\ln Y_t} = \underset{(0{,}0024)}{5{,}2416} + \underset{(0{,}00047)}{0{,}05673}\,t \]
+                $r^2 = 0{,}9996$.\\
+                \textbf{Instantânea:} 5,67\% por período.\\
+                \textbf{Composta:} $e^{0{,}05673}-1 = \mathbf{5{,}84\%}$.\\
+                \textbf{Receita inicial estimada:} $e^{5{,}2416} = 189{,}0$ (em $t=0$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.4cm, xmin=0.5, xmax=8.5, ymin=180, ymax=310,
+                    xlabel={\tiny $t$}, ylabel={\tiny Receita}, tick label style={font=\tiny}]
+                    \addplot[only marks, mark=*, mark size=1.3pt, blue_theme] coordinates {(1,200) (2,212) (3,223) (4,238) (5,251) (6,265) (7,282) (8,297)};
+                    \addplot[red, thick, domain=1:8, samples=40] {exp(5.2416+0.05673*x)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \footnotesize A receita cresce cerca de 5,8\% por período. Projeção para $t=10$: $e^{5{,}2416+0{,}5673}=333$ mil, válida se a tendência persistir.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido: tendência linear $\times$ log-lin}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para a receita do exemplo anterior, a tendência linear estimada é $\hat{Y}_t = 183{,}43 + 13{,}90\,t$. Compare as previsões para $t=8$ e $t=20$ com as do log-lin e comente.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido: tendência linear $\times$ log-lin}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para a receita do exemplo anterior, a tendência linear estimada é $\hat{Y}_t = 183{,}43 + 13{,}90\,t$. Compare as previsões para $t=8$ e $t=20$ com as do log-lin e comente.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \begin{tabular}{@{}lcc@{}}
+                    \toprule
+                    & $t=8$ & $t=20$\\
+                    \midrule
+                    Linear & 294,7 & 461,5\\
+                    Log-lin & 297,5 & 587,7\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Log-lin: $e^{5{,}2416+0{,}05673\times20} = 587{,}7$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Dentro da amostra, os dois modelos praticamente coincidem.
+                    \item Fora dela, divergem muito: o linear supõe +R\$ 13,9 mil por período; o log-lin, +5,8\% por período (acréscimos cada vez maiores).
+                    \item A escolha depende da teoria sobre o processo: crescimento percentual constante é mais plausível para receitas e PIB.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Extrapolar 12 períodos além da amostra é arriscado em qualquer modelo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Lin-log: efeitos decrescentes}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[ Y_i = \beta_1 + \beta_2\ln X_i + u_i \tag{6.6.11} \]
+                \[ \beta_2 = \frac{dY}{d\ln X} = \frac{dY}{dX/X} \]
+                Variação \textbf{absoluta} de $Y$ por variação \textbf{relativa} de $X$:
+                \begin{itemize}
+                    \item +1\% em $X$ $\Rightarrow$ $\Delta Y = 0{,}01\beta_2$.
+                    \item Dobrar $X$ $\Rightarrow$ $\Delta Y = \beta_2\ln 2 = 0{,}693\beta_2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Aplicação típica: curva de Engel}
+                \footnotesize
+                A despesa com alimentação cresce com a despesa total, mas cada real adicional vai menos para comida (lei de Engel). O livro estima esse modelo com os dados da Índia (Exemplo 6.5).
+            \end{exampleblock}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.2cm, height=2.8cm, xmin=0, xmax=16, ymin=0.3, ymax=1.6, axis lines=left,
+                    xlabel={\tiny Despesa total}, ylabel={\tiny Alimentação}, tick label style={font=\tiny}, samples=60]
+                    \addplot[blue_theme, thick, domain=1:16] {0.4026+0.3934*ln(x)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 6: curva de Engel}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados didáticos (R\$ mil/mês)}
+                \scriptsize
+                Total: 1,5; 2; 3; 4; 5; 6; 8; 10; 12; 15\\
+                Alim.: 0,55; 0,68; 0,84; 0,95; 1,05; 1,10; 1,22; 1,31; 1,37; 1,47
+            \end{exampleblock}
+            \begin{block}{Estimação}
+                \footnotesize
+                \[ \widehat{\text{Alim}}_i = \underset{(0{,}0066)}{0{,}4026} + \underset{(0{,}0037)}{0{,}3934}\ln\text{Total}_i \]
+                $r^2=0{,}999$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item +1\% na despesa total $\Rightarrow$ +R\$ 3,93 (0,01 $\times$ 393,4) na alimentação.
+                    \item Dobrar a despesa total $\Rightarrow$ $+0{,}693\times393 = $ \textbf{R\$ 273}.
+                    \item Efeito marginal $dY/dX = 0{,}3934/X$: R\$ 0,26 por real em $X=1{,}5$ mil; R\$ 0,03 em $X=15$ mil.
+                    \item Elasticidade na média ($\bar{X}=6{,}65$; $\bar{Y}=1{,}054$): $0{,}3934/1{,}054 = 0{,}37$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Recíprocos]{Modelos recíprocos (6.7)}
+%% ===========================================================================
+
+\begin{frame}{Modelos recíprocos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[ Y_i = \beta_1 + \beta_2\left(\frac{1}{X_i}\right) + u_i \tag{6.7.1} \]
+                \begin{itemize}
+                    \item Quando $X\to\infty$, $Y\to\beta_1$: \textbf{assíntota}.
+                    \item Linear nos parâmetros, não linear em $X$.
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Aplicações}
+                \footnotesize
+                \begin{itemize}
+                    \item Custo fixo médio $\times$ produção.
+                    \item Curva de Phillips: salários $\times$ desemprego.
+                    \item Mortalidade infantil $\times$ PIB per capita.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.6cm, xmin=2, xmax=11, ymin=0, ymax=9, axis lines=left,
+                    xlabel={\tiny Desemprego $U$ (\%)}, ylabel={\tiny Inflação salarial (\%)}, tick label style={font=\tiny}, samples=60]
+                    \addplot[gray, dashed, domain=2:11] {-0.81};
+                    \addplot[blue_theme, thick, domain=2.5:11] {-0.8107+24.4757/x};
+                    \addplot[only marks, mark=*, mark size=1.2pt, red] coordinates {(3.0,7.6) (3.5,6.1) (4.0,5.3) (4.5,4.4) (5.0,4.0) (6.0,3.2) (7.0,2.6) (8.0,2.3) (9.0,2.0) (10.0,1.8)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Curva de Phillips recíproca (dados didáticos).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 7: curva de Phillips}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados didáticos}
+                \scriptsize
+                $U$ (\%): 3,0; 3,5; 4,0; 4,5; 5,0; 6,0; 7,0; 8,0; 9,0; 10,0\\
+                $W$ (\%): 7,6; 6,1; 5,3; 4,4; 4,0; 3,2; 2,6; 2,3; 2,0; 1,8
+            \end{exampleblock}
+            \begin{block}{Estimação}
+                \footnotesize
+                \[ \hat{W}_t = \underset{(0{,}132)}{-0{,}811} + \underset{(0{,}635)}{24{,}476}\,\frac{1}{U_t},\quad r^2=0{,}995 \]
+                Linear: $\hat{W} = 8{,}37 - 0{,}74U$, \; $r^2 = 0{,}858$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Assíntota: com desemprego muito alto, a inflação salarial tende a $-0{,}81\%$ ao ano.
+                    \item Efeito marginal $dW/dU = -24{,}48/U^2$:\\
+                    em $U=4$: $-1{,}53$ p.p.; em $U=8$: $-0{,}38$ p.p.
+                    \item O \textit{trade-off} é forte com desemprego baixo e fraco com desemprego alto.
+                    \item O linear força um efeito constante ($-0{,}74$) e ajusta pior.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Log-recíproco e resumo visual}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Modelo log-recíproco}
+                \footnotesize
+                \[ \ln Y_i = \beta_1 - \beta_2\left(\frac{1}{X_i}\right) + u_i \tag{6.7.8} \]
+                $Y$ cresce primeiro a taxas crescentes e depois decrescentes, com assíntota $e^{\beta_1}$: útil para funções de produção de curto prazo.
+            \end{block}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=3.6cm, height=2.9cm, title={\tiny log-log ($\beta_2<0$)}, ticks=none, xmin=0.2, xmax=5, ymin=0, ymax=5, samples=40]
+                    \addplot[blue_theme, thick, domain=0.25:5] {1.5*x^(-0.7)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=3.6cm, height=2.9cm, title={\tiny log-lin ($\beta_2>0$)}, ticks=none, xmin=0, xmax=5, ymin=0, ymax=8, samples=40]
+                    \addplot[blue_theme, thick, domain=0:5] {exp(0.4*x)};
+                \end{axis}
+            \end{tikzpicture}\\
+            \begin{tikzpicture}
+                \begin{axis}[width=3.6cm, height=2.9cm, title={\tiny lin-log ($\beta_2>0$)}, ticks=none, xmin=0, xmax=5, ymin=-1, ymax=3, samples=40]
+                    \addplot[blue_theme, thick, domain=0.1:5] {1+0.8*ln(x)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=3.6cm, height=2.9cm, title={\tiny log-recíproco}, ticks=none, xmin=0, xmax=5, ymin=0, ymax=3, samples=60]
+                    \addplot[blue_theme, thick, domain=0.15:5] {exp(1-1.2/x)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Escolha]{Escolha da forma funcional (6.8--6.9)}
+%% ===========================================================================
+
+\begin{frame}{Como escolher a forma funcional? (6.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Orientações do livro}
+                \footnotesize
+                \begin{enumerate}
+                    \item A \textbf{teoria} pode sugerir a forma (ex.: Phillips $\Rightarrow$ recíproco).
+                    \item Calcule a inclinação e a elasticidade de cada modelo e veja se fazem sentido.
+                    \item Os coeficientes devem ter os \textbf{sinais} esperados.
+                    \item Com o mesmo $Y$, compare $r^2$ e $\bar{R}^2$ entre especificações.
+                    \item Não se apoie só no $r^2$: veja resíduos, teoria e sinais.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{$r^2$ com variáveis dependentes diferentes}
+                \footnotesize
+                $r^2$ de $Y$ e de $\ln Y$ \textbf{não são comparáveis}: medem frações da variação de variáveis diferentes. Para comparar, use testes próprios (MWD, Cap. 8) ou converta as previsões.
+            \end{alertblock}
+            \simplebox{\footnotesize Gráfico de dispersão primeiro: a curvatura dos dados é a pista mais barata.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O termo de erro: aditivo ou multiplicativo? (6.9)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Três versões de um modelo exponencial}
+                \footnotesize
+                \[ Y_i = \beta_1X_i^{\beta_2}e^{u_i} \tag{6.9.1} \]
+                \[ Y_i = \beta_1X_i^{\beta_2}u_i \tag{6.9.2} \]
+                \[ Y_i = \beta_1X_i^{\beta_2} + u_i \tag{6.9.3} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Consequências}
+                \footnotesize
+                \begin{itemize}
+                    \item (6.9.1): $\ln Y = \ln\beta_1+\beta_2\ln X + u$; MQO sobre os logs, com $u\sim N(0,\sigma^2)$.
+                    \item (6.9.2): também linearizável, mas $\ln u_i$ precisa ter média zero.
+                    \item (6.9.3): erro aditivo; \textbf{não} há transformação que linearize: é intrinsecamente não linear (Cap. 14).
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize A forma como o erro entra é uma hipótese do modelo, tão importante quanto a parte sistemática.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: estimando formas funcionais}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, pandas as pd
+import statsmodels.formula.api as smf
+
+d = pd.DataFrame({"P": [1, 2, 3, 4, 5, 6],
+                  "Q": [120, 75, 58, 46, 39, 34]})
+loglog = smf.ols("np.log(Q) ~ np.log(P)", d).fit()
+linear = smf.ols("Q ~ P", d).fit()
+print(loglog.params, loglog.conf_int())
+ph = pd.DataFrame({"U": [3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10],
+  "W": [7.6, 6.1, 5.3, 4.4, 4.0, 3.2, 2.6, 2.3, 2.0, 1.8]})
+recip = smf.ols("W ~ I(1/U)", ph).fit()
+print(recip.params, recip.rsquared)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                log-log: $4{,}801$; $-0{,}703$ (ep 0,013)\\
+                IC 95\%: $[-0{,}739;\ -0{,}667]$\\[3pt]
+                recíproco: $-0{,}811$; $24{,}476$; $r^2=0{,}995$
+            \end{block}
+            \begin{block}{Dicas}
+                \footnotesize
+                \begin{itemize}
+                    \item \texttt{np.log()} transforma dentro da fórmula.
+                    \item \texttt{I(1/U)}: conta aritmética literal.
+                    \item Sem intercepto: \texttt{"y \textasciitilde{} x - 1"}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 8: escolha e interpretação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Interprete $\hat{\beta}_2$ em cada caso:\\
+                (a) $\widehat{\ln\text{Sal}} = 1{,}2 + 0{,}08\,\text{Educ}$\\
+                (b) $\widehat{\text{Vendas}} = 50 + 12\ln\text{Publicidade}$\\
+                (c) $\widehat{\ln\text{Import}} = 2{,}1 + 1{,}4\ln\text{PIB}$\\
+                (d) $\widehat{\text{Custo médio}} = 4 + 200(1/Q)$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 8: escolha e interpretação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Interprete $\hat{\beta}_2$ em cada caso:\\
+                (a) $\widehat{\ln\text{Sal}} = 1{,}2 + 0{,}08\,\text{Educ}$\\
+                (b) $\widehat{\text{Vendas}} = 50 + 12\ln\text{Publicidade}$\\
+                (c) $\widehat{\ln\text{Import}} = 2{,}1 + 1{,}4\ln\text{PIB}$\\
+                (d) $\widehat{\text{Custo médio}} = 4 + 200(1/Q)$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} +1 ano de estudo $\Rightarrow$ salário +8\% (instantâneo); exato: $e^{0{,}08}-1 = 8{,}3\%$.\\[2pt]
+                \textbf{(b)} +1\% em publicidade $\Rightarrow$ vendas $+0{,}12$; dobrar a publicidade $\Rightarrow$ $+8{,}3$.\\[2pt]
+                \textbf{(c)} Elasticidade-renda das importações $=1{,}4$: +1\% no PIB $\Rightarrow$ +1,4\% nas importações.\\[2pt]
+                \textbf{(d)} Custo médio tende a 4 quando $Q$ cresce; o custo fixo total é 200.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Extensões}
+                \footnotesize
+                \begin{itemize}
+                    \item Pela origem: só com forte razão teórica; $r^2$ bruto; gl $=n-1$.
+                    \item Escalas mudam coeficientes e ep, não $t$ nem $r^2$.
+                    \item Coeficiente padronizado: efeito em desvios padrão.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Formas funcionais}
+                \footnotesize
+                \begin{itemize}
+                    \item Log-log: $\beta_2$ = elasticidade constante.
+                    \item Log-lin: $100\beta_2$ = crescimento \% por unidade de $X$.
+                    \item Lin-log: $0{,}01\beta_2$ = $\Delta Y$ por 1\% em $X$.
+                    \item Recíproco: efeito que se esgota; assíntota $\beta_1$.
+                    \item Não compare $r^2$ com dependentes diferentes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 6.1: CAPM e o $r^2$ bruto.
+                    \item Seção 6.2: Equações (6.2.15) a (6.2.20).
+                    \item Seções 6.5 a 6.7 e Tabela 6.6: inclinações e elasticidades.
+                    \item Seção 6.9: termo de erro aditivo $\times$ multiplicativo.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                \begin{itemize}
+                    \item Com o PIB real do Brasil (IBGE), estime a taxa de crescimento anual por log-lin (2000--2023).
+                    \item Compare a taxa composta com a média das variações anuais.
+                    \item Discuta: a tendência é estável em todo o período?
+                \end{itemize}
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 7: regressão múltipla, coeficientes parciais e $\bar{R}^2$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

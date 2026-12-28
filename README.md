@@ -7,7 +7,7 @@ Professor: Me. Júlio Peixoto · <julio.peixoto@unifor.br>
 
 Material didático, slides, códigos em Python, bases de dados e laboratórios interativos da disciplina Econometria, baseada em Gujarati e Porter, *Econometria Básica* (5ª ed.).
 
-> **Situação do repositório:** em construção, por fases. Esta versão corresponde à **Fase 1 (estruturação)**. Os itens marcados como "em desenvolvimento" ainda não existem e não têm link. Veja o [CHANGELOG](CHANGELOG.md).
+> **Situação do repositório:** em construção, por fases. Concluídas: **Fase 1 (estruturação)** e **Fase 2 (migração)** — 22 aulas, 22 exemplos em Python com notebooks, 33 bases de dados e testes de reprodutibilidade. Os laboratórios e o portal (Fase 3) aparecem como "em desenvolvimento", sem link. Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Sumário
 
@@ -66,28 +66,28 @@ Cada número de capítulo leva ao README do capítulo (ementa, objetivos, equaç
 <!-- TABELA-CAPITULOS:INICIO -->
 | Cap. | Conteúdo | Slides | Python | Laboratório |
 |---|---|---|---|---|
-| [01](aulas/parte-1-equacao-unica/cap01-natureza-regressao/README.md) | Natureza da análise de regressão | em desenvolvimento | em desenvolvimento | — |
-| [02](aulas/parte-1-equacao-unica/cap02-duas-variaveis-ideias/README.md) | Regressão com duas variáveis: ideias básicas | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [03](aulas/parte-1-equacao-unica/cap03-estimacao-mqo/README.md) | Estimação por MQO | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [04](aulas/parte-1-equacao-unica/cap04-mcrln/README.md) | Modelo clássico de regressão linear normal | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [05](aulas/parte-1-equacao-unica/cap05-intervalos-testes/README.md) | Estimação de intervalo e teste de hipóteses | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [06](aulas/parte-1-equacao-unica/cap06-extensoes-duas-variaveis/README.md) | Extensões do modelo de duas variáveis | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [07](aulas/parte-1-equacao-unica/cap07-multipla-estimacao/README.md) | Regressão múltipla: estimação | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [08](aulas/parte-1-equacao-unica/cap08-multipla-inferencia/README.md) | Regressão múltipla: inferência | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [09](aulas/parte-1-equacao-unica/cap09-variaveis-binarias/README.md) | Variáveis binárias (dummies) | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [10](aulas/parte-2-relaxamento-hipoteses/cap10-multicolinearidade/README.md) | Multicolinearidade | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [11](aulas/parte-2-relaxamento-hipoteses/cap11-heterocedasticidade/README.md) | Heterocedasticidade | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [12](aulas/parte-2-relaxamento-hipoteses/cap12-autocorrelacao/README.md) | Autocorrelação | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [13](aulas/parte-2-relaxamento-hipoteses/cap13-especificacao-diagnostico/README.md) | Especificação e diagnóstico | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [14](aulas/parte-3-topicos/cap14-regressao-nao-linear/README.md) | Regressão não linear | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [15](aulas/parte-3-topicos/cap15-resposta-qualitativa/README.md) | Resposta qualitativa (logit e probit) | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [16](aulas/parte-3-topicos/cap16-dados-painel/README.md) | Dados em painel | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [17](aulas/parte-3-topicos/cap17-modelos-dinamicos/README.md) | Modelos dinâmicos | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [18](aulas/parte-4-simultaneas-series/cap18-equacoes-simultaneas/README.md) | Equações simultâneas | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [19](aulas/parte-4-simultaneas-series/cap19-identificacao/README.md) | O problema da identificação | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [20](aulas/parte-4-simultaneas-series/cap20-metodos-eq-simultaneas/README.md) | Métodos de equações simultâneas | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [21](aulas/parte-4-simultaneas-series/cap21-series-temporais-conceitos/README.md) | Séries temporais: conceitos | em desenvolvimento | em desenvolvimento | em desenvolvimento |
-| [22](aulas/parte-4-simultaneas-series/cap22-series-temporais-previsao/README.md) | Séries temporais: previsão | em desenvolvimento | em desenvolvimento | em desenvolvimento |
+| [01](aulas/parte-1-equacao-unica/cap01-natureza-regressao/README.md) | Natureza da análise de regressão | [PDF](aulas/parte-1-equacao-unica/cap01-natureza-regressao/slides/cap01_aula.pdf) | [Notebook](python/capitulos/cap01/exemplo.ipynb) | — |
+| [02](aulas/parte-1-equacao-unica/cap02-duas-variaveis-ideias/README.md) | Regressão com duas variáveis: ideias básicas | [PDF](aulas/parte-1-equacao-unica/cap02-duas-variaveis-ideias/slides/cap02_aula.pdf) | [Notebook](python/capitulos/cap02/exemplo.ipynb) | em desenvolvimento |
+| [03](aulas/parte-1-equacao-unica/cap03-estimacao-mqo/README.md) | Estimação por MQO | [PDF](aulas/parte-1-equacao-unica/cap03-estimacao-mqo/slides/cap03_aula.pdf) | [Notebook](python/capitulos/cap03/exemplo.ipynb) | em desenvolvimento |
+| [04](aulas/parte-1-equacao-unica/cap04-mcrln/README.md) | Modelo clássico de regressão linear normal | [PDF](aulas/parte-1-equacao-unica/cap04-mcrln/slides/cap04_aula.pdf) | [Notebook](python/capitulos/cap04/exemplo.ipynb) | em desenvolvimento |
+| [05](aulas/parte-1-equacao-unica/cap05-intervalos-testes/README.md) | Estimação de intervalo e teste de hipóteses | [PDF](aulas/parte-1-equacao-unica/cap05-intervalos-testes/slides/cap05_aula.pdf) | [Notebook](python/capitulos/cap05/exemplo.ipynb) | em desenvolvimento |
+| [06](aulas/parte-1-equacao-unica/cap06-extensoes-duas-variaveis/README.md) | Extensões do modelo de duas variáveis | [PDF](aulas/parte-1-equacao-unica/cap06-extensoes-duas-variaveis/slides/cap06_aula.pdf) | [Notebook](python/capitulos/cap06/exemplo.ipynb) | em desenvolvimento |
+| [07](aulas/parte-1-equacao-unica/cap07-multipla-estimacao/README.md) | Regressão múltipla: estimação | [PDF](aulas/parte-1-equacao-unica/cap07-multipla-estimacao/slides/cap07_aula.pdf) | [Notebook](python/capitulos/cap07/exemplo.ipynb) | em desenvolvimento |
+| [08](aulas/parte-1-equacao-unica/cap08-multipla-inferencia/README.md) | Regressão múltipla: inferência | [PDF](aulas/parte-1-equacao-unica/cap08-multipla-inferencia/slides/cap08_aula.pdf) | [Notebook](python/capitulos/cap08/exemplo.ipynb) | em desenvolvimento |
+| [09](aulas/parte-1-equacao-unica/cap09-variaveis-binarias/README.md) | Variáveis binárias (dummies) | [PDF](aulas/parte-1-equacao-unica/cap09-variaveis-binarias/slides/cap09_aula.pdf) | [Notebook](python/capitulos/cap09/exemplo.ipynb) | em desenvolvimento |
+| [10](aulas/parte-2-relaxamento-hipoteses/cap10-multicolinearidade/README.md) | Multicolinearidade | [PDF](aulas/parte-2-relaxamento-hipoteses/cap10-multicolinearidade/slides/cap10_aula.pdf) | [Notebook](python/capitulos/cap10/exemplo.ipynb) | em desenvolvimento |
+| [11](aulas/parte-2-relaxamento-hipoteses/cap11-heterocedasticidade/README.md) | Heterocedasticidade | [PDF](aulas/parte-2-relaxamento-hipoteses/cap11-heterocedasticidade/slides/cap11_aula.pdf) | [Notebook](python/capitulos/cap11/exemplo.ipynb) | em desenvolvimento |
+| [12](aulas/parte-2-relaxamento-hipoteses/cap12-autocorrelacao/README.md) | Autocorrelação | [PDF](aulas/parte-2-relaxamento-hipoteses/cap12-autocorrelacao/slides/cap12_aula.pdf) | [Notebook](python/capitulos/cap12/exemplo.ipynb) | em desenvolvimento |
+| [13](aulas/parte-2-relaxamento-hipoteses/cap13-especificacao-diagnostico/README.md) | Especificação e diagnóstico | [PDF](aulas/parte-2-relaxamento-hipoteses/cap13-especificacao-diagnostico/slides/cap13_aula.pdf) | [Notebook](python/capitulos/cap13/exemplo.ipynb) | em desenvolvimento |
+| [14](aulas/parte-3-topicos/cap14-regressao-nao-linear/README.md) | Regressão não linear | [PDF](aulas/parte-3-topicos/cap14-regressao-nao-linear/slides/cap14_aula.pdf) | [Notebook](python/capitulos/cap14/exemplo.ipynb) | em desenvolvimento |
+| [15](aulas/parte-3-topicos/cap15-resposta-qualitativa/README.md) | Resposta qualitativa (logit e probit) | [PDF](aulas/parte-3-topicos/cap15-resposta-qualitativa/slides/cap15_aula.pdf) | [Notebook](python/capitulos/cap15/exemplo.ipynb) | em desenvolvimento |
+| [16](aulas/parte-3-topicos/cap16-dados-painel/README.md) | Dados em painel | [PDF](aulas/parte-3-topicos/cap16-dados-painel/slides/cap16_aula.pdf) | [Notebook](python/capitulos/cap16/exemplo.ipynb) | em desenvolvimento |
+| [17](aulas/parte-3-topicos/cap17-modelos-dinamicos/README.md) | Modelos dinâmicos | [PDF](aulas/parte-3-topicos/cap17-modelos-dinamicos/slides/cap17_aula.pdf) | [Notebook](python/capitulos/cap17/exemplo.ipynb) | em desenvolvimento |
+| [18](aulas/parte-4-simultaneas-series/cap18-equacoes-simultaneas/README.md) | Equações simultâneas | [PDF](aulas/parte-4-simultaneas-series/cap18-equacoes-simultaneas/slides/cap18_aula.pdf) | [Notebook](python/capitulos/cap18/exemplo.ipynb) | em desenvolvimento |
+| [19](aulas/parte-4-simultaneas-series/cap19-identificacao/README.md) | O problema da identificação | [PDF](aulas/parte-4-simultaneas-series/cap19-identificacao/slides/cap19_aula.pdf) | [Notebook](python/capitulos/cap19/exemplo.ipynb) | em desenvolvimento |
+| [20](aulas/parte-4-simultaneas-series/cap20-metodos-eq-simultaneas/README.md) | Métodos de equações simultâneas | [PDF](aulas/parte-4-simultaneas-series/cap20-metodos-eq-simultaneas/slides/cap20_aula.pdf) | [Notebook](python/capitulos/cap20/exemplo.ipynb) | em desenvolvimento |
+| [21](aulas/parte-4-simultaneas-series/cap21-series-temporais-conceitos/README.md) | Séries temporais: conceitos | [PDF](aulas/parte-4-simultaneas-series/cap21-series-temporais-conceitos/slides/cap21_aula.pdf) | [Notebook](python/capitulos/cap21/exemplo.ipynb) | em desenvolvimento |
+| [22](aulas/parte-4-simultaneas-series/cap22-series-temporais-previsao/README.md) | Séries temporais: previsão | [PDF](aulas/parte-4-simultaneas-series/cap22-series-temporais-previsao/slides/cap22_aula.pdf) | [Notebook](python/capitulos/cap22/exemplo.ipynb) | em desenvolvimento |
 <!-- TABELA-CAPITULOS:FIM -->
 
 ## Tecnologias
@@ -110,7 +110,7 @@ Cada número de capítulo leva ao README do capítulo (ementa, objetivos, equaç
 ```
 econometria-basica/
 ├── aulas/            # 22 capítulos em 4 partes: README, slides, notas, exercícios
-├── slides/           # decks completo e de síntese; libs/ com o template UNIFOR
+├── slides/           # decks completo (2 slides/cap.) e de síntese (1 slide/cap.); libs/
 ├── python/           # pacote econometria/, exemplos por capítulo, notebooks
 ├── dados/            # didaticos/, livro/ (somente referências), publicos/
 ├── laboratorios/     # laboratórios interativos em HTML/JS
@@ -157,20 +157,24 @@ ruff check .
 pytest
 ```
 
-Os exemplos de cada capítulo serão executados com `python python/capitulos/capNN/exemplo.py` (disponíveis a partir da Fase 2).
+Para executar um exemplo:
+
+```bash
+python python/capitulos/cap03/exemplo.py
+```
+
+Os 22 exemplos estão indexados em [python/capitulos/README.md](python/capitulos/README.md). Cada um tem a função `resultados()`, que devolve os números exibidos nos slides; `pytest -m reprodutibilidade` confere esses números.
 
 ## Compilação dos slides
 
-Requer uma distribuição TeX com `pdflatex`, `biber`, `babel` (português), `beamer`, `beamerposter`, `tikz` e `pgfplots`. Os arquivos do template ficam em `slides/libs/`. Sequência de compilação de uma aula:
+Requer uma distribuição TeX com `pdflatex`, `biber`, `babel` (português), `beamer`, `beamerposter`, `tikz` e `pgfplots`. Os PDFs já compilados estão versionados ao lado de cada `.tex`.
 
 ```bash
-pdflatex capNN_aula.tex
-biber capNN_aula
-pdflatex capNN_aula.tex
-pdflatex capNN_aula.tex
+python scripts/compilar_beamer.py          # 22 aulas e 2 decks
+python scripts/compilar_beamer.py cap05    # só uma aula
 ```
 
-O script `scripts/compilar-beamer.sh` automatiza essa sequência (Fase 2).
+O script compila numa pasta temporária com o template de `slides/libs/` (`pdflatex → biber → pdflatex → pdflatex`) e acusa erros e conteúdo que excede o slide. Detalhes em [slides/README.md](slides/README.md).
 
 ## Laboratórios interativos
 
@@ -189,4 +193,4 @@ Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDU
 
 - **Código** (Python, JavaScript, scripts): licença MIT — ver [LICENSE](LICENSE).
 - **Material didático autoral** (notas, slides, exercícios, textos dos laboratórios): CC BY-NC-SA 4.0 — ver [LICENSE-CONTEUDO.md](LICENSE-CONTEUDO.md).
-- **Materiais de terceiros** (o livro, suas tabelas e figuras, a marca UNIFOR): **não** são cobertos por essas licenças. O livro não é distribuído aqui; consulte [dados/livro/README.md](dados/livro/README.md).
+- **Materiais de terceiros** (o livro, as quatro tabelas do livro em `dados/livro/`, a marca UNIFOR): **não** são cobertos por essas licenças. O livro não é distribuído aqui; as tabelas foram incluídas com citação (ver [dados/livro/README.md](dados/livro/README.md)).

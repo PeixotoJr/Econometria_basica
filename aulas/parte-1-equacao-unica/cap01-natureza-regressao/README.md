@@ -67,12 +67,12 @@ $$
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap01_aula.pdf](slides/cap01_aula.pdf) |
+| Fonte LaTeX | [cap01_aula.tex](slides/cap01_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap01/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap01/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | não previsto |
 
 ## Roteiro de estudo

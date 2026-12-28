@@ -32,7 +32,7 @@ def test_base_inexistente(raiz_temporaria):
 
 
 def test_tabela_do_livro_ausente(raiz_temporaria):
-    with pytest.raises(FileNotFoundError, match="não são distribuídas"):
+    with pytest.raises(FileNotFoundError, match="dados/livro/README.md"):
         dados.carregar("tabela_3_2", colecao="livro")
 
 

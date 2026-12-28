@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -191,6 +192,39 @@ def tabela_principal() -> str:
     return "\n".join(L)
 
 
+def indice_exemplos() -> str:
+    """python/capitulos/README.md: um exemplo por capítulo, com as bases usadas."""
+    base = RAIZ / "python" / "capitulos"
+    L = [
+        "# Exemplos por capítulo",
+        "",
+        "Cada pasta `capNN/` tem `exemplo.py` (fonte única), `exemplo.ipynb` e `README.md`, "
+        "os dois últimos gerados por `scripts/gerar_exemplos.py`. Executar:",
+        "",
+        "```bash",
+        "python python/capitulos/cap03/exemplo.py",
+        "```",
+        "",
+        "| Cap. | Exemplo | Bases de dados |",
+        "|---|---|---|",
+    ]
+    for k in META["capitulos"]:
+        script = base / f"cap{k}" / "exemplo.py"
+        if not script.exists():
+            L.append(f"| {k} | {EM_DESENV} | — |")
+            continue
+        fonte = script.read_text(encoding="utf-8")
+        titulo = fonte.splitlines()[1].lstrip("# ").split("—", 1)[-1].strip()
+        bases = sorted(set(re.findall(r'carregar\("([\w]+)"', fonte)))
+        L.append(
+            f"| {k} | [{titulo}](cap{k}/README.md) · [notebook](cap{k}/exemplo.ipynb) | "
+            + (", ".join(f"`{b}`" for b in bases) or "simulação no próprio script")
+            + " |"
+        )
+    L += ["", "O pacote auxiliar está em [`../econometria/`](../econometria/__init__.py).", ""]
+    return "\n".join(L)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="apenas verifica")
@@ -200,6 +234,7 @@ def main() -> int:
         n = int(k)
         d = dir_capitulo(n)
         alvos[d / "README.md"] = readme_capitulo(n)
+    alvos[RAIZ / "python" / "capitulos" / "README.md"] = indice_exemplos()
     leia = RAIZ / "README.md"
     txt = leia.read_text(encoding="utf-8")
     i, f = txt.index(INI) + len(INI), txt.index(FIM)

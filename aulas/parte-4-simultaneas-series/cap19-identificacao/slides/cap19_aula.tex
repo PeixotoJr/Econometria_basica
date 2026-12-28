@@ -1,0 +1,613 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 19 (aula de 2h)
+%% O problema da identificação
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 19]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 19 -- O problema da identificação}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 19:} O problema da identificação.
+                    \item \textbf{Seções:} 19.1 a 19.5.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Observamos apenas preços e quantidades de equilíbrio. Com esses pontos, conseguimos estimar a curva de \textbf{demanda}, a de \textbf{oferta}, ambas ou nenhuma?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Notação e definições
+                    \item Subidentificação
+                    \item Identificação exata e superidentificação
+                    \item Condições de ordem e de posto
+                    \item Teste de simultaneidade (Hausman)
+                    \item Teste de exogeneidade e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Explicar} o problema da identificação a partir da forma reduzida.
+            \item \textbf{Classificar} equações em subidentificadas, exatamente identificadas e superidentificadas.
+            \item \textbf{Aplicar} as condições de ordem e de posto.
+            \item \textbf{Conduzir} o teste de Hausman para simultaneidade.
+            \item \textbf{Testar} a exogeneidade de um regressor.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 18 (forma estrutural e reduzida, viés de simultaneidade); determinantes e posto de matrizes $2\times2$.}
+\end{frame}
+
+%% ===========================================================================
+\section[Notação]{Notação e definições (19.1)}
+%% ===========================================================================
+
+\begin{frame}{Notação do livro (19.1)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sistema de $M$ equações}
+                \footnotesize
+                \[ Y_{1t}=\beta_{12}Y_{2t}+\dots+\beta_{1M}Y_{Mt}+\gamma_{11}X_{1t}+\dots+\gamma_{1K}X_{Kt}+u_{1t} \]
+                \centering $\vdots$
+                \begin{itemize}
+                    \item $Y$: $M$ variáveis \textbf{endógenas}; $X$: $K$ \textbf{predeterminadas}.
+                    \item $\beta$: coeficientes das endógenas; $\gamma$: das predeterminadas.
+                    \item $m$, $k$: endógenas e predeterminadas \textbf{incluídas} numa equação.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{O problema}
+                \footnotesize
+                A forma reduzida sempre pode ser estimada (MQO é consistente). A questão é: dos coeficientes $\Pi$ da forma reduzida, é possível obter \textbf{univocamente} os parâmetros estruturais?
+            \end{exampleblock}
+            \alertbox{\footnotesize Identificação é questão de \textbf{especificação} do modelo, não de tamanho da amostra: vem antes da estimação.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Subidentificação]{Subidentificação (19.2)}
+%% ===========================================================================
+
+\begin{frame}{Oferta e demanda só com o preço}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \text{Demanda: } Q_t&=\alpha_0+\alpha_1P_t+u_{1t}\\
+                    \text{Oferta: } Q_t&=\beta_0+\beta_1P_t+u_{2t}
+                \end{aligned}
+                \]
+                Forma reduzida:
+                \[ P_t=\Pi_0+v_t,\qquad Q_t=\Pi_1+w_t \]
+                \[ \Pi_0=\frac{\beta_0-\alpha_0}{\alpha_1-\beta_1},\quad \Pi_1=\frac{\alpha_1\beta_0-\alpha_0\beta_1}{\alpha_1-\beta_1} \]
+                Dois coeficientes reduzidos para \textbf{quatro} estruturais: impossível recuperá-los.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.8cm, xmin=0, xmax=10, ymin=0, ymax=10, ticks=none,
+                    xlabel={\tiny $Q$}, ylabel={\tiny $P$}]
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(4.6,5.2) (5.3,4.7) (5.0,5.6) (5.6,5.1) (4.8,4.6) (5.2,5.3) (4.4,4.9) (5.5,4.4)};
+                    \addplot[gray, dashed, domain=1:9] {9-0.8*x};
+                    \addplot[gray, dashed, domain=1:9] {1+0.8*x};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Nuvem de equilíbrios: nem a demanda nem a oferta aparecem nos dados.}
+            \alertbox{\footnotesize Equações com a mesma forma estatística: ``\textbf{equivalência observacional}''.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Deslocadores: a chave da identificação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Renda na demanda}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \text{Demanda: } Q_t&=\alpha_0+\alpha_1P_t+\alpha_2R_t+u_{1t}\\
+                    \text{Oferta: } Q_t&=\beta_0+\beta_1P_t+u_{2t}
+                \end{aligned}
+                \]
+                A renda desloca \textbf{só a demanda}: os equilíbrios se movem \textbf{ao longo da oferta}, que fica identificada. A demanda continua subidentificada.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.8cm, xmin=0, xmax=10, ymin=0, ymax=10, ticks=none,
+                    xlabel={\tiny $Q$}, ylabel={\tiny $P$}]
+                    \addplot[red, thick, domain=0.5:9.5] {1+0.8*x} node[pos=0.95, above, font=\tiny] {$S$};
+                    \addplot[blue_theme, dashed, domain=0.5:6] {6.5-0.8*x};
+                    \addplot[blue_theme, dashed, domain=1.5:8] {8.1-0.8*x};
+                    \addplot[blue_theme, dashed, domain=2.5:9.5] {9.7-0.8*x};
+                    \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(3.44,3.75) (4.44,4.55) (5.44,5.35)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Demandas se deslocam; os pontos ``traçam'' a oferta.}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize Regra intuitiva: para identificar uma equação, é preciso uma variável que \textbf{falte nela} e \textbf{apareça nas outras}.}
+\end{frame}
+
+%% ===========================================================================
+\section[Exata e super]{Identificação exata e superidentificação (19.2)}
+%% ===========================================================================
+
+\begin{frame}{Identificação exata}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \text{Demanda: } Q_t&=\alpha_0+\alpha_1P_t+\alpha_2R_t+u_{1t}\\
+                    \text{Oferta: } Q_t&=\beta_0+\beta_1P_t+\beta_2C_t+u_{2t}
+                \end{aligned}
+                \]
+                ($R$: renda; $C$: custo de um insumo, ou chuva.)\\[3pt]
+                Forma reduzida com 6 coeficientes $\Pi$ e 6 parâmetros estruturais: solução \textbf{única}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Recuperando parâmetros}
+                \footnotesize
+                Com $P_t=\Pi_0+\Pi_1R_t+\Pi_2C_t+v_t$ e $Q_t=\Pi_3+\Pi_4R_t+\Pi_5C_t+w_t$:
+                \[ \beta_1=\frac{\Pi_4}{\Pi_1},\qquad \alpha_1=\frac{\Pi_5}{\Pi_2} \]
+                A renda identifica a oferta; o custo identifica a demanda.
+            \end{exampleblock}
+            \simplebox{\footnotesize Esse é o princípio dos mínimos quadrados indiretos (Cap. 20).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Superidentificação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \text{Demanda: } Q_t&=\alpha_0+\alpha_1P_t+\alpha_2R_t+\alpha_3W_t+u_{1t}\\
+                    \text{Oferta: } Q_t&=\beta_0+\beta_1P_t+\beta_2C_t+u_{2t}
+                \end{aligned}
+                \]
+                ($W$: riqueza.) Agora há duas variáveis excluídas da oferta ($R$ e $W$):
+                \[ \beta_1=\frac{\Pi_{QR}}{\Pi_{PR}}\quad\text{e}\quad\beta_1=\frac{\Pi_{QW}}{\Pi_{PW}} \]
+                Duas estimativas \textbf{diferentes} de $\beta_1$ na amostra.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Consequência}
+                \footnotesize
+                ``Informação demais'': a forma reduzida impõe restrições que não são usadas de modo único. O MQI não dá resposta única; usa-se \textbf{MQ2E}, que combina a informação de forma eficiente (Cap. 20).
+            \end{alertblock}
+            \simplebox{\footnotesize Superidentificação não é defeito: permite testar as restrições de exclusão.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Regras]{Regras de identificação (19.3)}
+%% ===========================================================================
+
+\begin{frame}{Condição de ordem}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição (condição necessária)}
+                \footnotesize
+                Em um modelo de $M$ equações, para que uma equação seja identificada, o número de predeterminadas \textbf{excluídas} dela deve ser pelo menos o número de endógenas incluídas menos 1:
+                \[ K-k\ \ge\ m-1 \]
+                \begin{itemize}
+                    \item $K-k=m-1$: exatamente identificada.
+                    \item $K-k>m-1$: superidentificada.
+                    \item $K-k<m-1$: subidentificada.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1}
+                \footnotesize
+                Modelo superidentificado anterior: $M=2$ ($Q$, $P$); $K=3$ ($R$, $W$, $C$).\\[3pt]
+                \begin{tabular}{@{}lcccl@{}}
+                    \toprule
+                    Eq. & $m$ & $k$ & $K-k$ & Diagn.\\
+                    \midrule
+                    Demanda & 2 & 2 & $1=1$ & exata\\
+                    Oferta & 2 & 1 & $2>1$ & super\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+            \alertbox{\footnotesize Necessária, mas \textbf{não suficiente}: pode ser satisfeita e a equação continuar não identificada.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Condição de posto}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição (necessária e suficiente)}
+                \footnotesize
+                Uma equação é identificada se e somente se for possível construir pelo menos um determinante não nulo de ordem $(M-1)\times(M-1)$ com os coeficientes das variáveis (endógenas e predeterminadas) \textbf{excluídas} dessa equação, mas \textbf{incluídas} nas demais.
+            \end{block}
+            \begin{block}{Procedimento}
+                \footnotesize
+                \begin{enumerate}
+                    \item Escreva o sistema em tabela (variáveis nas colunas).
+                    \item Risque a linha da equação analisada.
+                    \item Risque as colunas das variáveis presentes nela.
+                    \item Verifique se a matriz restante tem posto $M-1$.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Princípios gerais do livro}
+                \footnotesize
+                \begin{itemize}
+                    \item $K-k>m-1$ e posto $M-1$: superidentificada.
+                    \item $K-k=m-1$ e posto $M-1$: exatamente identificada.
+                    \item $K-k\ge m-1$ e posto $<M-1$: subidentificada.
+                    \item $K-k<m-1$: subidentificada.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: modelo de três equações}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sistema}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    Y_1-\beta_{12}Y_2-\gamma_{11}X_1&=u_1\\
+                    Y_2-\beta_{21}Y_1-\beta_{23}Y_3-\gamma_{22}X_2&=u_2\\
+                    Y_3-\beta_{31}Y_1-\gamma_{33}X_3&=u_3
+                \end{aligned}
+                \]
+            \end{block}
+            \centering\scriptsize
+            \begin{tabular}{@{}lcccccc@{}}
+                \toprule
+                Eq. & $Y_1$ & $Y_2$ & $Y_3$ & $X_1$ & $X_2$ & $X_3$\\
+                \midrule
+                1 & 1 & $-\beta_{12}$ & 0 & $-\gamma_{11}$ & 0 & 0\\
+                2 & $-\beta_{21}$ & 1 & $-\beta_{23}$ & 0 & $-\gamma_{22}$ & 0\\
+                3 & $-\beta_{31}$ & 0 & 1 & 0 & 0 & $-\gamma_{33}$\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny $M=3$, $K=3$ (interceptos omitidos).}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Ordem}
+                \footnotesize
+                Eq. 1: $K-k=2>m-1=1$: super.\\
+                Eq. 2: $K-k=2=m-1=2$: exata.\\
+                Eq. 3: $K-k=2>m-1=1$: super.
+            \end{exampleblock}
+            \begin{exampleblock}{Posto da Eq. 2}
+                \footnotesize
+                Excluídas: $X_1$, $X_3$. Nas Eqs. 1 e 3:
+                \[ \begin{vmatrix}-\gamma_{11}&0\\0&-\gamma_{33}\end{vmatrix}=\gamma_{11}\gamma_{33}\neq0 \]
+                Posto $2=M-1$ $\Rightarrow$ \textbf{exatamente identificada}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: ordem satisfeita, posto não}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sistema}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    Y_1&=\beta_{12}Y_2+\beta_{13}Y_3+\gamma_{11}X_1+u_1\\
+                    Y_2&=\beta_{21}Y_1+\gamma_{21}X_1+u_2\\
+                    Y_3&=\beta_{31}Y_1+\gamma_{32}X_2+\gamma_{33}X_3+u_3
+                \end{aligned}
+                \]
+                \textbf{Eq. 1}: $m=3$, $k=1$, $K=3$: $K-k=2=m-1$. A ordem diz ``exatamente identificada''.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Posto da Eq. 1}
+                \footnotesize
+                Excluídas da Eq. 1: $X_2$, $X_3$. Seus coeficientes nas Eqs. 2 e 3:
+                \[ \begin{bmatrix}0&0\\-\gamma_{32}&-\gamma_{33}\end{bmatrix} \]
+                Determinante $=0$: posto $1<M-1=2$.
+            \end{exampleblock}
+            \alertbox{\footnotesize Eq. 1 é \textbf{subidentificada}: $X_2$ e $X_3$ só deslocam a Eq. 3, não fornecem variação independente para separar $\beta_{12}$ e $\beta_{13}$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: modelo de café}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado (Cap. 18)}
+                \footnotesize
+                $Q_t=\alpha_0+\alpha_1P_t+\alpha_2R_t+\alpha_3P_t^{chá}+u_{1t}$\\
+                $Q_t=\beta_0+\beta_1P_t+\beta_2C_t+\beta_3Q_{t-1}+u_{2t}$\\[3pt]
+                Analise ordem e posto.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: modelo de café}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado (Cap. 18)}
+                \footnotesize
+                $Q_t=\alpha_0+\alpha_1P_t+\alpha_2R_t+\alpha_3P_t^{chá}+u_{1t}$\\
+                $Q_t=\beta_0+\beta_1P_t+\beta_2C_t+\beta_3Q_{t-1}+u_{2t}$\\[3pt]
+                Analise ordem e posto.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                $M=2$; predeterminadas: $R$, $P^{chá}$, $C$, $Q_{t-1}$ $\Rightarrow K=4$.\\[3pt]
+                \textbf{Demanda:} $k=2$; $K-k=2>m-1=1$: \textbf{super}. Posto: $C$ e $Q_{t-1}$ estão na oferta com $\beta_2,\beta_3$; basta um deles não nulo.\\[3pt]
+                \textbf{Oferta:} $k=2$; $K-k=2>1$: \textbf{super}. Posto: $R$, $P^{chá}$ na demanda; basta $\alpha_2\neq0$ ou $\alpha_3\neq0$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Hausman]{Testes de simultaneidade e exogeneidade (19.4--19.5)}
+%% ===========================================================================
+
+\begin{frame}{Teste de especificação de Hausman (19.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                Se não há simultaneidade, MQO e MQ2E/VI são consistentes e próximos; se há, só os últimos são consistentes.
+            \end{block}
+            \begin{block}{Versão por regressão (para a oferta)}
+                \footnotesize
+                \begin{enumerate}
+                    \item Regrida a endógena explicativa $P_t$ em \textbf{todas} as predeterminadas ($R_t$, $C_t$) e guarde o resíduo $\hat{v}_t$.
+                    \item Estime $Q_t=\beta_0+\beta_1P_t+\beta_2C_t+\gamma\hat{v}_t+e_t$.
+                    \item Teste $H_0:\gamma=0$ com $t$. Rejeitar $\Rightarrow$ há simultaneidade.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5 (simulado, $n=100$)}
+                \footnotesize
+                Verdadeiro: oferta $Q=10+3P-4C+u_2$.\\[3pt]
+                Passo 1: $\hat{P}=17{,}59+0{,}206R+0{,}801C$.\\
+                Passo 2: coeficiente de $\hat{v}$: $-2{,}84$; $t=\mathbf{-10{,}3}$ $\Rightarrow$ rejeita $H_0$.\\[3pt]
+                MQO na oferta: $\hat{\beta}_1=2{,}23$ (ep 0,17), longe de 3.\\
+                Com $\hat{v}$ (equivale a VI): $\hat{\beta}_1=2{,}87$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste de exogeneidade (19.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Questão}
+                \footnotesize
+                Uma variável tratada como exógena (ex.: $P^{chá}$, ou a renda em um modelo de consumo) é de fato exógena?\\[3pt]
+                \textbf{Procedimento}: o mesmo raciocínio de Hausman.
+                \begin{enumerate}
+                    \item Regrida a variável suspeita em instrumentos reconhecidamente exógenos.
+                    \item Inclua o resíduo (ou o valor ajustado) na equação.
+                    \item Coeficiente significativo $\Rightarrow$ a variável é endógena.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Cuidados}
+                \footnotesize
+                \begin{itemize}
+                    \item O teste depende de instrumentos válidos: é preciso algo de fora do modelo.
+                    \item Com instrumentos fracos, o teste perde poder.
+                    \item ``Exogeneidade'' é antes uma afirmação teórica; o teste só confere sua coerência com os dados.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: teste de Hausman por regressão}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, statsmodels.api as sm
+rng = np.random.default_rng(19); n = 100
+R = rng.normal(50, 10, n); C = rng.normal(20, 5, n)
+u1, u2 = rng.normal(0, 4, n), rng.normal(0, 4, n)
+P = (90 + R + 4*C + u1 - u2) / 5      # equilibrio
+Q = 100 - 2*P + R + u1                # demanda
+est1 = sm.OLS(P, sm.add_constant(np.column_stack([R, C]))).fit()
+v = est1.resid
+haus = sm.OLS(Q, sm.add_constant(
+          np.column_stack([P, C, v]))).fit()
+print(haus.tvalues[-1], haus.pvalues[-1])
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saída}
+                \footnotesize
+                $t(\hat{v})=-10{,}3$; $p<0{,}001$
+            \end{block}
+            \simplebox{\footnotesize O sistema é gerado a partir das duas curvas: demanda $Q=100-2P+R+u_1$ e oferta $Q=10+3P-4C+u_2$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Identificação}
+                \footnotesize
+                \begin{itemize}
+                    \item Recuperar parâmetros estruturais a partir da forma reduzida.
+                    \item Subidentificada, exata, superidentificada.
+                    \item Deslocador de uma curva identifica a \textbf{outra}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Regras e testes}
+                \footnotesize
+                \begin{itemize}
+                    \item Ordem: $K-k\ge m-1$ (necessária).
+                    \item Posto: determinante $(M-1)$ não nulo (necessária e suficiente).
+                    \item Hausman: resíduo da forma reduzida na equação estrutural.
+                    \item Exogeneidade testada da mesma forma.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 19.2: os exemplos de subidentificação, identificação exata e superidentificação.
+                    \item Seção 19.3: condições de ordem e de posto e os princípios gerais.
+                    \item Seções 19.4 e 19.5: testes de Hausman e de exogeneidade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade}
+                \footnotesize
+                Escreva um modelo de oferta e demanda de um produto agrícola do Ceará (ex.: caju). Proponha deslocadores para cada curva, verifique ordem e posto e discuta se eles são realmente exógenos.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 20: métodos de equações simultâneas (MQI e MQ2E).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

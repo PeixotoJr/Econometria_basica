@@ -1,20 +1,26 @@
 # Tabelas do livro
 
-As tabelas de dados de GUJARATI e PORTER, *Econometria básica*, 5. ed. (AMGH, 2011), são material protegido por direitos autorais. **Não as distribuímos neste repositório.** O `.gitignore` impede que arquivos `.csv`, `.xls` e `.xlsx` desta pasta sejam versionados.
+Esta pasta contém **apenas** as tabelas de GUJARATI e PORTER, *Econometria básica*, 5. ed. (Porto Alegre: AMGH, 2011), usadas nos exemplos das aulas:
 
-## Como usar uma tabela do livro
+| Arquivo | Tabela do livro | Usada em |
+|---|---|---|
+| `tabela_2_1_renda_consumo.csv` | Tabela 2.1 | ECO-CH02 |
+| `tabela_2_4_amostra.csv` | Tabela 2.4 | ECO-CH02 |
+| `tabela_3_2_salario_educacao.csv` | Tabela 3.2 | ECO-CH03 a ECO-CH06, ECO-CH13 |
+| `tabela_10_5_consumo_renda_riqueza.csv` | Tabela 10.5 | ECO-CH10 |
 
-1. Obtenha os dados por um meio legítimo: o material de apoio da editora para quem possui o livro, a biblioteca da UNIFOR ou a digitação a partir do exemplar.
-2. Salve o arquivo nesta pasta como CSV em UTF-8, com o nome indicado no exemplo do capítulo (por exemplo, `tabela_3_2.csv`).
-3. Carregue com:
+## Direitos
+
+- As tabelas foram incluídas **com citação da fonte**, por decisão do professor responsável, para que os exemplos e os testes de reprodutibilidade rodem sem passos manuais.
+- Elas **não** estão cobertas pelas licenças MIT ou CC BY-NC-SA deste repositório: permanecem sob os direitos da editora.
+- Se a editora ou a UNIFOR solicitarem a remoção, apague os arquivos desta pasta e acrescente-os ao `.gitignore`. Os exemplos passarão a exigir que o aluno salve o CSV aqui, com o mesmo nome, a partir do livro.
+- Não acrescente outras tabelas, PDFs ou digitalizações do livro sem a mesma decisão registrada no `CHANGELOG.md`.
+
+## Uso
 
 ```python
 from econometria import dados
-df = dados.carregar("tabela_3_2", colecao="livro")
+df = dados.carregar("tabela_3_2_salario_educacao", colecao="livro")
 ```
 
-Se o arquivo não existir, a função informa que ele precisa ser obtido pelo aluno.
-
-## Tabelas referenciadas nos exemplos
-
-A lista com tabela, página e colunas esperadas será preenchida na Fase 2, à medida que os exemplos dos capítulos forem migrados.
+O dicionário de cada tabela está em [../README.md](../README.md#bases-disponíveis).

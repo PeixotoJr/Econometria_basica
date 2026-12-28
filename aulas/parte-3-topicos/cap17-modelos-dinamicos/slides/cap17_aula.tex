@@ -1,0 +1,715 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 17 (aula de 2h)
+%% Modelos econométricos dinâmicos: modelos autorregressivos e com defasagens distribuídas
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 17]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 17 -- Modelos econométricos dinâmicos: modelos autorregressivos e com defasagens distribuídas}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 17:} Modelos econométricos dinâmicos: modelos autorregressivos e com defasagens distribuídas.
+                    \item \textbf{Seções:} 17.1 a 17.14.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Uma campanha de publicidade afeta as vendas só no mês em que é veiculada, ou o efeito se espalha pelos meses seguintes? Qual o efeito total?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item O papel do tempo e das defasagens
+                    \item Estimação \textit{ad hoc} e Koyck
+                    \item Expectativas adaptativas e ajustamento parcial
+                    \item Estimação: variáveis instrumentais
+                    \item Teste $h$ de Durbin
+                    \item Almon e causalidade de Granger
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Distinguir} modelos de defasagens distribuídas e autorregressivos.
+            \item \textbf{Calcular} multiplicadores de curto e longo prazo, defasagem média e mediana.
+            \item \textbf{Derivar} o modelo de Koyck e suas justificativas econômicas.
+            \item \textbf{Explicar} por que MQO é inconsistente e como usar variáveis instrumentais.
+            \item \textbf{Aplicar} o teste $h$ de Durbin e o teste de causalidade de Granger.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 12 (autocorrelação, $d$), Cap. 13 (regressor correlacionado com o erro), séries geométricas: $\sum_{k=0}^{\infty}\lambda^k=1/(1-\lambda)$.}
+\end{frame}
+
+%% ===========================================================================
+\section[Defasagens]{O papel do tempo (17.1--17.2)}
+%% ===========================================================================
+
+\begin{frame}{Defasagens distribuídas e modelos autorregressivos (17.1)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo de defasagens distribuídas}
+                \footnotesize
+                \[ Y_t=\alpha+\beta_0X_t+\beta_1X_{t-1}+\beta_2X_{t-2}+\dots+u_t \tag{17.1.2} \]
+                \begin{itemize}
+                    \item $\beta_0$: \textbf{multiplicador de curto prazo} (impacto).
+                    \item $\sum_{i=0}^{k}\beta_i$: multiplicador intermediário.
+                    \item $\beta=\sum_{i=0}^{\infty}\beta_i$: \textbf{multiplicador de longo prazo}.
+                    \item $\beta_i^{*}=\beta_i/\sum\beta_i$: proporção do efeito no período $i$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Modelo autorregressivo}
+                \footnotesize
+                \[ Y_t=\alpha+\beta X_t+\gamma Y_{t-1}+u_t \]
+                Inclui o valor defasado da \textbf{própria} variável dependente.
+            \end{block}
+            \begin{exampleblock}{Exemplo: consumo e renda}
+                \footnotesize Aumento permanente de R\$ 1.000 na renda: R\$ 400 de consumo no 1º ano, R\$ 300 no 2º e R\$ 200 no 3º. Longo prazo: $0{,}4+0{,}3+0{,}2=$ \textbf{0,9}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que existem defasagens? (17.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Razões}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Psicológicas}: hábito e inércia; as pessoas não mudam de comportamento de imediato.
+                    \item \textbf{Tecnológicas}: substituir capital leva tempo; incerteza sobre a permanência de mudanças de preço.
+                    \item \textbf{Institucionais}: contratos, compromissos de longo prazo.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[ybar, width=5.6cm, height=3.6cm, bar width=0.25cm, xmin=-0.6, xmax=5.6, ymin=0, ymax=0.45,
+                    xlabel={\tiny Defasagem $i$}, ylabel={\tiny $\beta_i$}, tick label style={font=\tiny}, xtick={0,...,5}]
+                    \addplot[fill=blue_theme!60, draw=blue_theme] coordinates {(0,0.4) (1,0.24) (2,0.144) (3,0.0864) (4,0.0518) (5,0.0311)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Defasagem geométrica: $\beta_i=0{,}4(0{,}6)^i$.}
+            \simplebox{\footnotesize Em economia, ``o longo prazo'' é a soma de muitos ``curtos prazos''.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 0: multiplicadores}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Exportações ($Y$) e câmbio real ($X$), dados trimestrais:
+                \[ \hat{Y}_t=5+0{,}20X_t+0{,}35X_{t-1}+0{,}25X_{t-2}+0{,}10X_{t-3} \]
+                (a) Multiplicador de impacto. (b) Intermediário após 2 trimestres. (c) Longo prazo. (d) Proporção do efeito no 1º trimestre após o choque. (e) Defasagem média.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 0: multiplicadores}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Exportações ($Y$) e câmbio real ($X$), dados trimestrais:
+                \[ \hat{Y}_t=5+0{,}20X_t+0{,}35X_{t-1}+0{,}25X_{t-2}+0{,}10X_{t-3} \]
+                (a) Multiplicador de impacto. (b) Intermediário após 2 trimestres. (c) Longo prazo. (d) Proporção do efeito no 1º trimestre após o choque. (e) Defasagem média.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $\beta_0=\mathbf{0{,}20}$.\\[2pt]
+                \textbf{(b)} $0{,}20+0{,}35+0{,}25=\mathbf{0{,}80}$.\\[2pt]
+                \textbf{(c)} $0{,}20+0{,}35+0{,}25+0{,}10=\mathbf{0{,}90}$.\\[2pt]
+                \textbf{(d)} $\beta_1^{*}=0{,}35/0{,}90=\mathbf{39\%}$.\\[2pt]
+                \textbf{(e)} $\dfrac{\sum i\beta_i}{\sum\beta_i}=\dfrac{0+0{,}35+0{,}50+0{,}30}{0{,}90}=\mathbf{1{,}28}$ trimestre.
+            \end{block}
+            \simplebox{\footnotesize O efeito máximo ocorre um trimestre após a desvalorização.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Koyck]{Estimação e Koyck (17.3--17.4)}
+%% ===========================================================================
+
+\begin{frame}{Estimação \textit{ad hoc} (17.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Procedimento de Alt e Tinbergen}
+                \footnotesize
+                Acrescentar defasagens uma a uma: $Y_t$ em $X_t$; depois em $X_t$, $X_{t-1}$; e assim por diante, até que os coeficientes deixem de ser significativos ou mudem de sinal.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Problemas}
+                \footnotesize
+                \begin{itemize}
+                    \item Não há guia sobre o comprimento máximo.
+                    \item Cada defasagem consome um grau de liberdade.
+                    \item $X_t, X_{t-1},\dots$ são muito correlacionados: \textbf{multicolinearidade}.
+                    \item Busca sequencial: \textit{data mining}.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \simplebox{\footnotesize Solução: impor uma \textbf{estrutura} aos $\beta_i$, como a geométrica (Koyck) ou a polinomial (Almon).}
+\end{frame}
+
+\begin{frame}{A abordagem de Koyck (17.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Hipótese: declínio geométrico}
+                \footnotesize
+                \[ \beta_k=\beta_0\lambda^k,\qquad 0<\lambda<1 \tag{17.4.1} \]
+                $\lambda$: taxa de declínio; $1-\lambda$: velocidade de ajustamento.
+            \end{block}
+            \begin{block}{Transformação de Koyck}
+                \footnotesize
+                $Y_t=\alpha+\beta_0X_t+\beta_0\lambda X_{t-1}+\beta_0\lambda^2X_{t-2}+\dots+u_t$\\
+                Defasando, multiplicando por $\lambda$ e subtraindo:
+                \[ Y_t=\alpha(1-\lambda)+\beta_0X_t+\lambda Y_{t-1}+v_t \tag{17.4.7} \]
+                com $v_t=u_t-\lambda u_{t-1}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Medidas derivadas}
+                \footnotesize
+                \[ \text{Longo prazo: }\sum_{k=0}^{\infty}\beta_k=\frac{\beta_0}{1-\lambda} \tag{17.4.3} \]
+                \[ \text{Defasagem média: }\frac{\lambda}{1-\lambda} \]
+                \[ \text{Defasagem mediana: }-\frac{\ln2}{\ln\lambda} \]
+            \end{exampleblock}
+            \alertbox{\footnotesize Infinitos parâmetros viram três ($\alpha$, $\beta_0$, $\lambda$), mas surge $Y_{t-1}$ como regressor e um erro MA(1).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: propaganda e vendas}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Estimativa didática}
+                \footnotesize
+                $\hat{V}_t=15+0{,}3\,A_t+0{,}7\,V_{t-1}$ \quad ($V$: vendas; $A$: propaganda)\\[3pt]
+                $\hat{\beta}_0=0{,}3$; \; $\hat{\lambda}=0{,}7$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: propaganda e vendas}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Estimativa didática}
+                \footnotesize
+                $\hat{V}_t=15+0{,}3\,A_t+0{,}7\,V_{t-1}$ \quad ($V$: vendas; $A$: propaganda)\\[3pt]
+                $\hat{\beta}_0=0{,}3$; \; $\hat{\lambda}=0{,}7$.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{Pesos:} $\beta_1=0{,}3(0{,}7)=0{,}21$; $\beta_2=0{,}147$; $\beta_3=0{,}103$\dots\\[2pt]
+                \textbf{Longo prazo:} $0{,}3/(1-0{,}7)=\mathbf{1{,}0}$\\[2pt]
+                \textbf{Defasagem média:} $0{,}7/0{,}3=\mathbf{2{,}33}$ períodos\\[2pt]
+                \textbf{Mediana:} $-\ln2/\ln0{,}7=\mathbf{1{,}94}$ período\\[2pt]
+                \textbf{Intercepto original:} $\alpha=15/(1-0{,}7)=50$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item R\$ 1 de propaganda gera R\$ 0,30 de vendas no mesmo mês e R\$ 1,00 no total.
+                    \item Só 30\% do efeito ocorre no período da campanha.
+                    \item Metade do efeito total se realiza em menos de 2 períodos.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Avaliar campanhas só pelo efeito imediato subestima seu retorno em mais de três vezes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Racionalização]{Expectativas e ajustamento (17.5--17.7)}
+%% ===========================================================================
+
+\begin{frame}{Expectativas adaptativas (17.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                $Y$ depende do valor \textbf{esperado} de $X$: $Y_t=\beta_0+\beta_1X_t^{*}+u_t$.\\[3pt]
+                Expectativas revistas com base no erro (aprendizado):
+                \[ X_t^{*}-X_{t-1}^{*}=\gamma(X_t-X_{t-1}^{*}),\quad 0<\gamma\le1 \tag{17.5.2} \]
+                Substituindo:
+                \[ Y_t=\gamma\beta_0+\gamma\beta_1X_t+(1-\gamma)Y_{t-1}+v_t \tag{17.5.5} \]
+                $v_t=u_t-(1-\gamma)u_{t-1}$: mesma forma de Koyck.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item $\gamma$: \textbf{coeficiente de expectativa}.
+                    \item $\gamma=1$: expectativas se ajustam totalmente (estáticas, $X^{*}=X$).
+                    \item $\gamma$ pequeno: aprendizado lento.
+                \end{itemize}
+            \end{exampleblock}
+            \simplebox{\footnotesize Exemplo: demanda por moeda depende da taxa de juros ``normal'' esperada (Cagan, Friedman).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Ajustamento parcial (17.6)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo de Nerlove}
+                \footnotesize
+                Estoque desejado de capital: $Y_t^{*}=\beta_0+\beta_1X_t+u_t$.\\[3pt]
+                Ajuste parcial em direção ao desejado (custos de ajustamento):
+                \[ Y_t-Y_{t-1}=\delta(Y_t^{*}-Y_{t-1}),\quad 0<\delta\le1 \tag{17.6.2} \]
+                \[ Y_t=\delta\beta_0+\delta\beta_1X_t+(1-\delta)Y_{t-1}+\delta u_t \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Diferença em relação a Koyck}
+                \footnotesize
+                O erro $\delta u_t$ é \textbf{bem-comportado}: se $u_t$ é clássico, MQO é consistente (em amostras grandes).\\[3pt]
+                $\delta$: \textbf{coeficiente de ajustamento}. Longo prazo: $\beta_1$.
+            \end{exampleblock}
+            \begin{alertblock}{Combinação (17.7)}
+                \footnotesize Expectativas adaptativas + ajustamento parcial: modelo com $Y_{t-1}$ e $Y_{t-2}$, cujos parâmetros nem sempre são identificáveis separadamente.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 2: ajustamento parcial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Estoque de capital de uma indústria:\\
+                $\hat{K}_t=12+0{,}15\,Q_t+0{,}75\,K_{t-1}$ \quad ($Q$: produção).\\
+                (a) Velocidade de ajustamento. (b) Relação de longo prazo entre $K^{*}$ e $Q$. (c) Em quantos períodos se fecha metade do hiato?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 2: ajustamento parcial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Estoque de capital de uma indústria:\\
+                $\hat{K}_t=12+0{,}15\,Q_t+0{,}75\,K_{t-1}$ \quad ($Q$: produção).\\
+                (a) Velocidade de ajustamento. (b) Relação de longo prazo entre $K^{*}$ e $Q$. (c) Em quantos períodos se fecha metade do hiato?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $1-\hat{\delta}=0{,}75\Rightarrow\hat{\delta}=\mathbf{0{,}25}$: 25\% do hiato é fechado a cada período.\\[3pt]
+                \textbf{(b)} $\hat{\beta}_1=0{,}15/0{,}25=\mathbf{0{,}60}$; $\hat{\beta}_0=12/0{,}25=48$:\\
+                $K^{*}=48+0{,}60\,Q$.\\[3pt]
+                \textbf{(c)} Resta $0{,}75^n$ do hiato: $0{,}75^n=0{,}5\Rightarrow n=\ln0{,}5/\ln0{,}75=\mathbf{2{,}4}$ períodos.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Estimação]{Estimação e teste $h$ (17.8--17.10)}
+%% ===========================================================================
+
+\begin{frame}{Estimação dos modelos autorregressivos (17.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Problemas do MQO}
+                \footnotesize
+                \begin{enumerate}
+                    \item $Y_{t-1}$ é \textbf{estocástico}.
+                    \item No Koyck e nas expectativas adaptativas, $v_t=u_t-\lambda u_{t-1}$ é MA(1).
+                    \item Como $Y_{t-1}$ depende de $u_{t-1}$, ele se correlaciona com $v_t$:
+                \end{enumerate}
+                \[ \operatorname{cov}(Y_{t-1},v_t)=-\lambda\sigma^2\neq0 \]
+                MQO é \textbf{viesado e inconsistente}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Resumo}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}lc@{}}
+                    \toprule
+                    Modelo & MQO consistente?\\
+                    \midrule
+                    Koyck & não\\
+                    Expectativas adaptativas & não\\
+                    Ajustamento parcial & sim (assintótico)\\
+                    \bottomrule
+                \end{tabular}
+            \end{alertblock}
+            \simplebox{\footnotesize Remédio: encontrar uma variável correlacionada com $Y_{t-1}$, mas não com $v_t$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Variáveis instrumentais (17.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                Um \textbf{instrumento} $Z_t$ para $Y_{t-1}$ deve ser:
+                \begin{itemize}
+                    \item \textbf{relevante}: correlacionado com $Y_{t-1}$;
+                    \item \textbf{exógeno}: não correlacionado com $v_t$.
+                \end{itemize}
+                Liviatan: usar $X_{t-1}$ como instrumento de $Y_{t-1}$ (ele ``explica'' $Y_{t-1}$ e não depende de $u$).
+            \end{block}
+            \begin{block}{Estimador VI (forma simples)}
+                \footnotesize Resolve as ``equações normais'' trocando $Y_{t-1}$ por $X_{t-1}$ nos produtos cruzados; equivale a MQ2E (Cap. 20).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3 (simulado, $T=198$)}
+                \footnotesize
+                Verdadeiro: $\beta_0=0{,}4$; $\lambda=0{,}6$; longo prazo $=1{,}0$.\\[3pt]
+                \begin{tabular}{@{}lccc@{}}
+                    \toprule
+                    & $\hat{\beta}_0$ & $\hat{\lambda}$ & L. prazo\\
+                    \midrule
+                    MQO & 0,512 & 0,476 & 0,98\\
+                    VI ($X_{t-1}$) & 0,453 & 0,569 & 1,05\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                ep de $\hat{\lambda}$: 0,037 (MQO) e 0,059 (VI).
+            \end{exampleblock}
+            \alertbox{\footnotesize MQO subestima $\lambda$ e a defasagem média (0,91 $\times$ verdadeira 1,5); VI chega mais perto, com mais variância.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Teste $h$ de Durbin (17.10)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Por que não o $d$?}
+                \footnotesize
+                Com $Y_{t-1}$ entre os regressores, o $d$ é viesado em direção a 2: tende a não detectar autocorrelação.
+            \end{block}
+            \begin{block}{Estatística $h$}
+                \footnotesize
+                \[ h=\hat{\rho}\sqrt{\frac{n}{1-n\,[\operatorname{var}(\hat{\alpha}_2)]}} \tag{17.10.1} \]
+                $\hat{\alpha}_2$: coeficiente de $Y_{t-1}$; $\hat{\rho}\approx1-d/2$.\\
+                Em amostras grandes, $h\sim N(0,1)$ sob $H_0:\rho=0$.\\
+                Não se aplica se $n\operatorname{var}(\hat{\alpha}_2)\ge1$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                \textbf{(a) Didático:} $n=60$; $d=1{,}70$; ep$(\hat{\alpha}_2)=0{,}06$:\\
+                $\hat{\rho}=0{,}15$; \; $h=0{,}15\sqrt{60/(1-60\times0{,}0036)}=\mathbf{1{,}31}$\\
+                $|h|<1{,}96$: não rejeita.\\[3pt]
+                \textbf{(b) Koyck simulado:} $n=198$; $d=2{,}76$; ep$(\hat{\lambda})=0{,}037$:\\
+                $\hat{\rho}=-0{,}38$; \; $h=\mathbf{-6{,}21}$\\
+                Rejeita: autocorrelação \textbf{negativa}, como prevê $v_t=u_t-\lambda u_{t-1}$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Almon e Granger]{Exemplos, Almon e Granger (17.11--17.14)}
+%% ===========================================================================
+
+\begin{frame}{Exemplos do livro (17.11--17.12)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Demanda por moeda no Canadá (17.11)}
+                \footnotesize
+                Dados trimestrais (1979--1988): demanda por moeda em função da renda e dos juros, com ajustamento parcial. O livro calcula elasticidades de curto e longo prazo e o coeficiente de ajustamento.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplos ilustrativos (17.12)}
+                \footnotesize
+                Aplicações a consumo, investimento e preços, em que se comparam o modelo de Koyck, as expectativas adaptativas e o ajustamento parcial, e se verifica a autocorrelação com o $h$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{block}{Leitura dos resultados de um modelo dinâmico}
+        \footnotesize
+        \begin{enumerate}
+            \item Coeficiente de $Y_{t-1}$ entre 0 e 1? (estabilidade)
+            \item Efeito de curto prazo $=$ coeficiente de $X_t$; longo prazo $=$ dividido por $1-\hat{\lambda}$.
+            \item Teste $h$ ou Breusch-Godfrey para os resíduos.
+            \item Se houver autocorrelação no Koyck, estime por VI.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\begin{frame}{A defasagem polinomial de Almon (17.13)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                Os $\beta_i$ seguem um \textbf{polinômio} de baixo grau na defasagem $i$:
+                \[ \beta_i=a_0+a_1i+a_2i^2 \tag{17.13.2} \]
+                Substituindo em $Y_t=\alpha+\sum_{i=0}^{k}\beta_iX_{t-i}+u_t$:
+                \[ Y_t=\alpha+a_0Z_{0t}+a_1Z_{1t}+a_2Z_{2t}+u_t \]
+                com $Z_{0t}=\sum_iX_{t-i}$, $Z_{1t}=\sum_i iX_{t-i}$, $Z_{2t}=\sum_i i^2X_{t-i}$.\\
+                Estima-se $a_0,a_1,a_2$ por MQO e recuperam-se os $\beta_i$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Vantagens e cuidados}
+                \footnotesize
+                \begin{itemize}
+                    \item Formatos flexíveis (crescente e depois decrescente).
+                    \item Poucos parâmetros; sem $Y_{t-1}$, MQO é adequado.
+                    \item Exige escolher o comprimento $k$ e o grau do polinômio.
+                    \item Os $Z$ podem ser colineares.
+                \end{itemize}
+            \end{exampleblock}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[ybar, width=5.0cm, height=2.6cm, bar width=0.22cm, xmin=-0.6, xmax=6.6, ymin=0, ymax=0.35, tick label style={font=\tiny}, xtick={0,...,6}]
+                    \addplot[fill=green_ufc!60, draw=green_ufc] coordinates {(0,0.08) (1,0.2) (2,0.27) (3,0.29) (4,0.26) (5,0.18) (6,0.05)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Pesos em ``U invertido'' (quadrático).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Causalidade em economia: teste de Granger (17.14)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                $X$ ``Granger-causa'' $Y$ se valores passados de $X$ ajudam a prever $Y$ além do que o passado de $Y$ já explica.
+                \[ Y_t=\sum_{i=1}^{m}\alpha_iX_{t-i}+\sum_{j=1}^{m}\beta_jY_{t-j}+u_{1t} \tag{17.14.1} \]
+                \textbf{Teste $F$}: $H_0:\alpha_1=\dots=\alpha_m=0$, comparando com a regressão só com $Y$ defasado.\\[3pt]
+                Resultados: $X\to Y$; $Y\to X$; bilateral; independência.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \alertbox{\footnotesize Granger $=$ \textbf{precedência temporal}, não causalidade usual. Exige estacionariedade (Cap. 21).}
+            \begin{exampleblock}{Exemplo resolvido 5 (simulado, $T=120$)}
+                \footnotesize
+                Gerado com $Y_t=0{,}4Y_{t-1}+0{,}3X_{t-1}+0{,}2X_{t-2}+e_t$.\\
+                2 defasagens:\\
+                $X\to Y$: $F=\mathbf{6{,}25}$; $p=0{,}003$ $\Rightarrow$ rejeita $H_0$.\\
+                $Y\to X$: $F=0{,}27$; $p=0{,}77$ $\Rightarrow$ não rejeita.\\
+                Conclusão: causalidade \textbf{unidirecional} $X\to Y$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: Koyck, VI e Granger}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, statsmodels.formula.api as smf
+import statsmodels.api as sm
+from linearmodels.iv import IV2SLS
+from statsmodels.tsa.stattools import grangercausalitytests
+# d: DataFrame com V, A e defasagens V1, A1
+k = smf.ols("V ~ A + V1", d).fit()
+lam = k.params["V1"]
+print(k.params["A"] / (1 - lam), lam / (1 - lam))
+d["c"] = 1
+iv = IV2SLS(d.V, d[["c", "A"]], d.V1, d.A1).fit()
+print(iv.params)            # V1 instrumentado por A1
+res = grangercausalitytests(g[["y", "x"]], maxlag=2)
+print(res[2][0]["ssr_ftest"])   # (F, p, gl2, gl1)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                MQO: longo prazo 0,98; defasagem média 0,91\\
+                VI: $\hat{\lambda}=0{,}569$\\
+                Granger $X\to Y$: $F=6{,}25$; $p=0{,}003$
+            \end{block}
+            \simplebox{\footnotesize \texttt{grangercausalitytests} testa se a \textbf{2ª coluna} causa a 1ª.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelos}
+                \footnotesize
+                \begin{itemize}
+                    \item Defasagens distribuídas: curto prazo $\beta_0$, longo prazo $\sum\beta_i$.
+                    \item Koyck: $\beta_k=\beta_0\lambda^k$ $\Rightarrow$ $Y_t=\alpha(1-\lambda)+\beta_0X_t+\lambda Y_{t-1}+v_t$.
+                    \item Longo prazo $\beta_0/(1-\lambda)$; defasagem média $\lambda/(1-\lambda)$.
+                    \item Expectativas adaptativas e ajustamento parcial dão a mesma forma.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Estimação e testes}
+                \footnotesize
+                \begin{itemize}
+                    \item $Y_{t-1}$ correlacionado com $v_t$: MQO inconsistente (exceto ajustamento parcial).
+                    \item VI: $X_{t-1}$ como instrumento.
+                    \item $h$ de Durbin no lugar do $d$.
+                    \item Almon: pesos polinomiais.
+                    \item Granger: precedência temporal.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 17.4: transformação de Koyck e medidas de defasagem.
+                    \item Seções 17.5 a 17.7: racionalizações.
+                    \item Seções 17.8 a 17.10: VI e teste $h$.
+                    \item Seção 17.11: demanda por moeda no Canadá.
+                    \item Seção 17.14: Granger.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com dados mensais do BCB, estime um modelo de ajustamento parcial para o saldo de crédito em função da Selic. Calcule a elasticidade de curto e de longo prazo e teste Granger entre Selic e inflação (IPCA).
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 18: modelos de equações simultâneas.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

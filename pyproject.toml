@@ -28,7 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 painel = ["linearmodels>=6.0"]
-dev = ["pytest>=8", "nbmake>=1.5", "ruff>=0.6"]
+dev = ["pytest>=8", "nbclient>=0.10", "nbformat>=5.9", "ipykernel>=6", "ruff>=0.6"]
 
 [tool.setuptools]
 package-dir = { "" = "python" }
@@ -58,11 +58,13 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "scripts/**" = ["D103"]
+"python/capitulos/**" = ["E402", "D100", "D103", "N816", "E741"]
+"templates/**" = ["E402", "D100", "D103"]
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not lento'"
 markers = [
     "reprodutibilidade: compara números dos slides com a saída do código",
     "lento: testes demorados (notebooks completos)",

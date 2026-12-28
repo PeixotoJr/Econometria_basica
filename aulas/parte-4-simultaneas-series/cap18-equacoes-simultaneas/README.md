@@ -52,12 +52,12 @@ Cap. 3 (hipótese de $X$ não correlacionado com $u$), Cap. 13 (regressores esto
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap18_aula.pdf](slides/cap18_aula.pdf) |
+| Fonte LaTeX | [cap18_aula.tex](slides/cap18_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap18/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap18/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

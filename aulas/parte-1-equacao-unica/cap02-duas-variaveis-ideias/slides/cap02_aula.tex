@@ -1,0 +1,977 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 2 (aula de 2h)
+%% Análise de regressão com duas variáveis: algumas ideias básicas
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 2]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 2 -- Análise de regressão com duas variáveis: algumas ideias básicas}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 2:} Análise de regressão com duas variáveis: algumas ideias básicas.
+                    \item \textbf{Seções:} 2.1 a 2.7.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Se conhecêssemos \textbf{toda} a população, como descreveríamos a relação entre renda e consumo? E o que muda quando temos só uma \textbf{amostra}?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Um exemplo hipotético (população)
+                    \item Função de regressão populacional
+                    \item O significado de ``linear''
+                    \item Especificação estocástica e erro
+                    \item Função de regressão amostral
+                    \item Exemplos ilustrativos e Python
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \small
+        \begin{enumerate}
+            \item \textbf{Calcular} médias condicionais $E(Y\mid X_i)$ a partir de uma tabela populacional.
+            \item \textbf{Explicar} o conceito de função de regressão populacional (FRP).
+            \item \textbf{Distinguir} linearidade nas variáveis de linearidade nos parâmetros.
+            \item \textbf{Interpretar} o termo de erro estocástico $u_i$ e as razões de sua existência.
+            \item \textbf{Diferenciar} FRP e função de regressão amostral (FRA); erro e resíduo; parâmetro e estimador.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} valor esperado $E(Y)=\sum Y_j\,p(Y_j)$; probabilidade condicional; noção de amostra aleatória; Cap. 1 (média condicional).}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplo]{Um exemplo hipotético (2.1)}
+%% ===========================================================================
+
+\begin{frame}{O problema: renda e consumo semanal}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Contexto (Tabela 2.1 do livro)}
+                \footnotesize
+                \begin{itemize}
+                    \item População hipotética de \textbf{60 famílias}.
+                    \item $X$: renda semanal (US\$ 80 a 260).
+                    \item $Y$: despesa semanal de consumo (US\$).
+                    \item Famílias agrupadas em 10 classes de renda.
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Pergunta de pesquisa}
+                \footnotesize Como a despesa \textbf{média} de consumo varia com a renda da família?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Duas formas de prever o consumo}
+                \footnotesize
+                \textbf{Sem saber a renda:} usar a média incondicional
+                \[ E(Y) = \frac{7.272}{60} = 121{,}20. \]
+                \textbf{Sabendo a renda:} usar a média \textbf{condicional}. Ex.: renda de US\$ 140 $\Rightarrow$ $E(Y\mid X=140) = 101$.
+            \end{block}
+            \alertbox{\footnotesize Conhecer $X$ melhora a previsão de $Y$: essa é a essência da regressão.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A população da Tabela 2.1}
+    \centering\scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}l|cccccccccc@{}}
+        \toprule
+        $X$ (US\$) & 80 & 100 & 120 & 140 & 160 & 180 & 200 & 220 & 240 & 260\\
+        \midrule
+        & 55 & 65 & 79 & 80 & 102 & 110 & 120 & 135 & 137 & 150\\
+        & 60 & 70 & 84 & 93 & 107 & 115 & 136 & 137 & 145 & 152\\
+        Despesas & 65 & 74 & 90 & 95 & 110 & 120 & 140 & 140 & 155 & 175\\
+        de consumo & 70 & 80 & 94 & 103 & 116 & 130 & 144 & 152 & 165 & 178\\
+        $Y$ (US\$) & 75 & 85 & 98 & 108 & 118 & 135 & 145 & 157 & 175 & 180\\
+        & -- & 88 & -- & 113 & 125 & 140 & -- & 160 & 189 & 185\\
+        & -- & -- & -- & 115 & -- & -- & -- & 162 & -- & 191\\
+        \midrule
+        Total & 325 & 462 & 445 & 707 & 678 & 750 & 685 & 1043 & 966 & 1211\\
+        Nº famílias & 5 & 6 & 5 & 7 & 6 & 6 & 5 & 7 & 6 & 7\\
+        \midrule
+        $E(Y\mid X)$ & \textbf{65} & \textbf{77} & \textbf{89} & \textbf{101} & \textbf{113} & \textbf{125} & \textbf{137} & \textbf{149} & \textbf{161} & \textbf{173}\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Em cada coluna, famílias com a \textbf{mesma} renda têm consumos \textbf{diferentes}. As médias condicionais crescem 12 a cada US\$ 20 de renda.}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: médias condicionais}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Probabilidades (Tabela 2.2)}
+                \footnotesize
+                Cada família de uma classe tem a mesma chance de ser sorteada:
+                \[ p(Y\mid X=80) = \tfrac{1}{5}, \qquad p(Y\mid X=140) = \tfrac{1}{7}. \]
+            \end{exampleblock}
+            \begin{exampleblock}{Cálculo de $E(Y\mid X=80)$}
+                \footnotesize
+                \[ E(Y\mid X=80) = \sum_j Y_j\, p(Y_j\mid X=80) \]
+                \[ = \tfrac15(55 + 60 + 65 + 70 + 75) = \tfrac{325}{5} = \mathbf{65}. \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Cálculo de $E(Y\mid X=140)$}
+                \footnotesize
+                Soma das 7 famílias: $80+93+95+103+108+113+115 = 707$.
+                \[ E(Y\mid X=140) = \frac{707}{7} = \mathbf{101}. \]
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item 65 é o consumo \textbf{médio} das famílias com renda de US\$ 80.
+                    \item Média incondicional (121,20) ignora a renda e erra mais.
+                    \item Entre US\$ 80 e 140, o consumo médio sobe $101-65 = 36$, ou seja, 0,6 por dólar.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 2: da média condicional à incondicional}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Mostre que a média incondicional $E(Y)=121{,}20$ pode ser obtida das médias condicionais, ponderadas pela probabilidade de cada classe de renda.
+            \end{exampleblock}
+            \begin{block}{Lei das expectativas iteradas}
+                \footnotesize
+                \[ E(Y) = \sum_{i} E(Y\mid X_i)\,p(X_i) \]
+                com $p(X_i) = n_i/60$ (fração das famílias na classe $i$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 2: da média condicional à incondicional}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Mostre que a média incondicional $E(Y)=121{,}20$ pode ser obtida das médias condicionais, ponderadas pela probabilidade de cada classe de renda.
+            \end{exampleblock}
+            \begin{block}{Lei das expectativas iteradas}
+                \footnotesize
+                \[ E(Y) = \sum_{i} E(Y\mid X_i)\,p(X_i) \]
+                com $p(X_i) = n_i/60$ (fração das famílias na classe $i$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    E(Y) &= \tfrac{1}{60}\big[5(65)+6(77)+5(89)+7(101)\\
+                    &\quad +6(113)+6(125)+5(137)\\
+                    &\quad +7(149)+6(161)+7(173)\big]\\
+                    &= \tfrac{7.272}{60} = \mathbf{121{,}20}.
+                \end{aligned}
+                \]
+            \end{block}
+            \alertbox{\footnotesize A média geral é uma média ponderada das médias condicionais: a regressão ``abre'' a média geral por classe de $X$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Distribuição condicional e reta das médias}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=7.2cm, height=5.0cm, xmin=60, xmax=280, ymin=40, ymax=200,
+                    xlabel={\scriptsize Renda semanal $X$ (US\$)}, ylabel={\scriptsize Consumo semanal $Y$ (US\$)},
+                    tick label style={font=\tiny}, xtick={80,120,160,200,240}]
+                    \addplot[only marks, mark=*, mark size=0.9pt, blue_theme] coordinates {
+                        (80,55) (80,60) (80,65) (80,70) (80,75)
+                        (100,65) (100,70) (100,74) (100,80) (100,85) (100,88)
+                        (120,79) (120,84) (120,90) (120,94) (120,98)
+                        (140,80) (140,93) (140,95) (140,103) (140,108) (140,113) (140,115)
+                        (160,102) (160,107) (160,110) (160,116) (160,118) (160,125)
+                        (180,110) (180,115) (180,120) (180,130) (180,135) (180,140)
+                        (200,120) (200,136) (200,140) (200,144) (200,145)
+                        (220,135) (220,137) (220,140) (220,152) (220,157) (220,160) (220,162)
+                        (240,137) (240,145) (240,155) (240,165) (240,175) (240,189)
+                        (260,150) (260,152) (260,175) (260,178) (260,180) (260,185) (260,191)};
+                    \addplot[red, thick, mark=square*, mark size=1.5pt] coordinates {(80,65) (100,77) (120,89) (140,101) (160,113) (180,125) (200,137) (220,149) (240,161) (260,173)};
+                    \node[font=\tiny, red] at (axis cs:235,185) {$E(Y\mid X_i)$};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{O que o gráfico mostra}
+                \footnotesize
+                \begin{itemize}
+                    \item Para cada renda há uma \textbf{nuvem} de consumos.
+                    \item As médias condicionais ficam exatamente sobre uma reta.
+                    \item A dispersão aumenta com a renda: famílias mais ricas têm consumo mais variável (tema do Cap. 11).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[FRP]{Função de regressão populacional (2.2)}
+%% ===========================================================================
+
+\begin{frame}{Função de regressão populacional (FRP)}
+    \begin{block}{Definição}
+        \footnotesize
+        O lugar geométrico das médias condicionais de $Y$ para os valores fixados de $X$ é a \textbf{curva de regressão populacional}. Em geral:
+        \[ E(Y\mid X_i) = f(X_i) \tag{2.2.1} \]
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Hipótese de trabalho: FRP linear}
+                \footnotesize
+                \[ E(Y\mid X_i) = \beta_1 + \beta_2 X_i \tag{2.2.2} \]
+                $\beta_1$: \textbf{intercepto}; \; $\beta_2$: \textbf{coeficiente angular}.\\
+                São os \textbf{coeficientes de regressão}: parâmetros fixos e, na prática, desconhecidos.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Na Tabela 2.1}
+                \footnotesize
+                Duas médias determinam a reta:\\
+                $\beta_2 = \dfrac{173-65}{260-80} = \dfrac{108}{180} = 0{,}6$\\[3pt]
+                $\beta_1 = 65 - 0{,}6(80) = 17$\\[3pt]
+                $E(Y\mid X_i) = 17 + 0{,}6X_i$
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Interpretando os parâmetros da FRP}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Coeficiente angular $\beta_2 = 0{,}6$}
+                \footnotesize
+                \[ \beta_2 = \frac{\Delta E(Y\mid X)}{\Delta X} \]
+                Cada US\$ 1 a mais de renda semanal eleva o consumo \textbf{médio} em US\$ 0,60. É a propensão marginal a consumir da população.
+            \end{block}
+            \begin{block}{Intercepto $\beta_1 = 17$}
+                \footnotesize
+                Consumo médio quando $X = 0$. Como não há famílias com renda zero na população, $\beta_1$ é apenas um ponto de ancoragem da reta, sem interpretação econômica direta.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Atenção}
+                \footnotesize
+                \begin{itemize}
+                    \item A FRP descreve a \textbf{média} da população, não cada família.
+                    \item Em aplicações reais a FRP é \textbf{desconhecida}: o objetivo é estimá-la.
+                    \item A forma funcional (linear ou não) é uma questão empírica, guiada pela teoria.
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Teoria keynesiana: $0<\beta_2<1$. Na população hipotética, $\beta_2=0{,}6$ satisfaz a teoria.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Linearidade]{O significado do termo linear (2.3)}
+%% ===========================================================================
+
+\begin{frame}{Duas interpretações de ``linear''}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Linearidade nas variáveis}
+                \footnotesize
+                $E(Y\mid X_i)$ é função linear de $X_i$: $X$ aparece com potência 1, sem multiplicar ou dividir outras variáveis.\\[3pt]
+                Ex.: $E(Y\mid X_i)=\beta_1+\beta_2X_i^2$ \textbf{não} é linear em $X$: a inclinação $dE(Y)/dX = 2\beta_2X_i$ depende de $X$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Linearidade nos parâmetros}
+                \footnotesize
+                $E(Y\mid X_i)$ é função linear dos $\beta$: cada parâmetro aparece com potência 1 e não é multiplicado nem dividido por outro parâmetro.\\[3pt]
+                Ex.: $E(Y\mid X_i)=\beta_1+\beta_2X_i^2$ \textbf{é} linear nos parâmetros.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \alertbox{\footnotesize Em todo o curso, ``modelo de regressão \textbf{linear}'' significa \textbf{linear nos parâmetros}. Pode ou não ser linear nas variáveis.}
+\end{frame}
+
+\begin{frame}{Exemplos de funções lineares e não lineares}
+    \centering\footnotesize
+    \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Modelo} & \textbf{Linear nos parâmetros?} & \textbf{Linear nas variáveis?}\\
+        \midrule
+        $E(Y\mid X_i)=\beta_1+\beta_2X_i$ & sim & sim\\
+        $E(Y\mid X_i)=\beta_1+\beta_2X_i^2$ & sim & não\\
+        $E(Y\mid X_i)=\beta_1+\beta_2(1/X_i)$ & sim & não\\
+        $\ln E(Y\mid X_i)=\beta_1+\beta_2\ln X_i$ & sim & não\\
+        $E(Y\mid X_i)=\beta_1+\beta_2^2X_i$ & não & sim\\
+        $E(Y\mid X_i)=\beta_1+\sqrt{\beta_2}\,X_i$ & não & sim\\
+        $E(Y\mid X_i)=\beta_1+\beta_1\beta_2X_i$ & não & sim\\
+        $E(Y\mid X_i)=\beta_1 e^{\beta_2X_i}$ & não (ver Cap. 14) & não\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Modelos lineares nos parâmetros são estimados por MQO (Cap. 3). Alguns modelos não lineares podem ser linearizados por transformação, como o log-log (Cap. 6).}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: classifique os modelos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Diga se cada modelo é um modelo de regressão linear (MRL):
+                \begin{enumerate}
+                    \item[(a)] $Y_i=\beta_1+\beta_2\ln X_i+u_i$
+                    \item[(b)] $\ln Y_i=\beta_1+\beta_2X_i+u_i$
+                    \item[(c)] $Y_i=\beta_1+(0{,}75-\beta_1)e^{-\beta_2(X_i-2)}+u_i$
+                    \item[(d)] $Y_i=\beta_1+\beta_2^3X_i+u_i$
+                    \item[(e)] $Y_i=\beta_1+\beta_2X_i+\beta_3X_i^2+u_i$
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: classifique os modelos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Diga se cada modelo é um modelo de regressão linear (MRL):
+                \begin{enumerate}
+                    \item[(a)] $Y_i=\beta_1+\beta_2\ln X_i+u_i$
+                    \item[(b)] $\ln Y_i=\beta_1+\beta_2X_i+u_i$
+                    \item[(c)] $Y_i=\beta_1+(0{,}75-\beta_1)e^{-\beta_2(X_i-2)}+u_i$
+                    \item[(d)] $Y_i=\beta_1+\beta_2^3X_i+u_i$
+                    \item[(e)] $Y_i=\beta_1+\beta_2X_i+\beta_3X_i^2+u_i$
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} MRL: defina $Z_i=\ln X_i$; fica linear em $\beta_1,\beta_2$.\\[2pt]
+                \textbf{(b)} MRL: a variável dependente é $\ln Y$; parâmetros com potência 1.\\[2pt]
+                \textbf{(c)} Não: $\beta_2$ está no expoente e $\beta_1$ multiplica a exponencial.\\[2pt]
+                \textbf{(d)} Não nos parâmetros ($\beta_2^3$). Mas se $\alpha=\beta_2^3$, estima-se $\alpha$ e recupera-se $\beta_2=\alpha^{1/3}$.\\[2pt]
+                \textbf{(e)} MRL: quadrático em $X$, linear nos $\beta$ (regressão polinomial, Cap. 7).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Erro]{Especificação estocástica e erro (2.4--2.5)}
+%% ===========================================================================
+
+\begin{frame}{Especificação estocástica da FRP (2.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{O desvio de cada família}
+                \footnotesize
+                \[ u_i = Y_i - E(Y\mid X_i) \]
+                \[ \Rightarrow\; Y_i = \underbrace{E(Y\mid X_i)}_{\text{sistemático}} + \underbrace{u_i}_{\text{não sistemático}} \tag{2.4.1} \]
+                Com a FRP linear:
+                \[ Y_i = \beta_1 + \beta_2X_i + u_i \tag{2.4.2} \]
+                $u_i$: \textbf{erro estocástico} ou \textbf{termo de perturbação} (\textit{stochastic error term}).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Propriedade fundamental}
+                \footnotesize
+                Tomando o valor esperado condicional de (2.4.1):
+                \[ E(Y_i\mid X_i) = E(Y\mid X_i) + E(u_i\mid X_i) \]
+                Como $E(Y_i\mid X_i)=E(Y\mid X_i)$:
+                \[ E(u_i\mid X_i) = 0 \tag{2.4.5} \]
+            \end{block}
+            \alertbox{\footnotesize Se a FRP passa pelas médias condicionais, os desvios têm média zero em cada valor de $X$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: decompondo o consumo}
+    \begin{exampleblock}{Enunciado}
+        \footnotesize
+        Na Tabela 2.1, as 7 famílias com renda semanal de US\$ 140 consomem: 80, 93, 95, 103, 108, 113 e 115.\\[3pt]
+        (a) Usando a FRP $E(Y\mid X_i)=17+0{,}6X_i$, calcule $E(Y\mid X=140)$.\\
+        (b) Calcule o erro $u_i=Y_i-E(Y\mid X_i)$ de cada família.\\
+        (c) Verifique quanto vale a soma dos erros e interprete.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: decompondo o consumo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Famílias com renda de US\$ 140}
+                \footnotesize
+                $E(Y\mid X=140) = 17 + 0{,}6(140) = 101$.
+                \begin{center}
+                    \begin{tabular}{ccc}
+                        \toprule
+                        $Y_i$ & $E(Y\mid X)$ & $u_i = Y_i - 101$\\
+                        \midrule
+                        80 & 101 & $-21$\\
+                        93 & 101 & $-8$\\
+                        95 & 101 & $-6$\\
+                        103 & 101 & $+2$\\
+                        108 & 101 & $+7$\\
+                        113 & 101 & $+12$\\
+                        115 & 101 & $+14$\\
+                        \midrule
+                        \multicolumn{2}{r}{Soma:} & $\mathbf{0}$\\
+                        \bottomrule
+                    \end{tabular}
+                \end{center}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item A primeira família consome US\$ 21 \textbf{abaixo} da média de sua classe: talvez poupe para comprar uma casa ou tenha poucos filhos.
+                    \item A última consome US\$ 14 \textbf{acima}: talvez tenha mais dependentes.
+                    \item Os desvios somam zero: $E(u\mid X=140)=0$, como em (2.4.5).
+                \end{itemize}
+            \end{block}
+            \simplebox{\footnotesize $u_i$ resume tudo o que afeta o consumo da família além da renda.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que incluir o erro estocástico? (2.5)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Razões (parte 1)}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Teoria vaga}: não sabemos com certeza todas as variáveis que afetam $Y$.
+                    \item \textbf{Dados indisponíveis}: ex., riqueza das famílias raramente é observada.
+                    \item \textbf{Variáveis essenciais $\times$ periféricas}: número de filhos, religião, região têm efeito pequeno e não sistemático em conjunto.
+                    \item \textbf{Aleatoriedade intrínseca} do comportamento humano.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Razões (parte 2)}
+                \footnotesize
+                \begin{enumerate}
+                    \setcounter{enumi}{4}
+                    \item \textbf{Variáveis \textit{proxy} imperfeitas}: ex., renda corrente no lugar da renda permanente de Friedman.
+                    \item \textbf{Parcimônia} (navalha de Occam): o modelo deve ser o mais simples possível.
+                    \item \textbf{Forma funcional} errada: a relação verdadeira pode não ser linear.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \alertbox{\footnotesize O erro não é um ``defeito'': é o reconhecimento explícito de que o modelo é uma simplificação.}
+\end{frame}
+
+\begin{frame}{Quando $E(u_i\mid X_i)=0$ pode falhar}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Variável relevante dentro do erro}
+                \footnotesize
+                Suponha que o consumo dependa da renda \textbf{e} da riqueza:
+                \[ Y_i = \beta_1 + \beta_2X_i + \underbrace{\beta_3W_i + v_i}_{u_i} \]
+                Se a riqueza $W$ é maior, em média, nas famílias de renda alta, então $E(u_i\mid X_i)$ \textbf{cresce} com $X_i$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Consequência}
+                \footnotesize
+                \begin{itemize}
+                    \item A reta de $Y$ em $X$ passa a captar parte do efeito da riqueza.
+                    \item A inclinação estimada não mede só o efeito da renda: \textbf{viés de variável omitida} (Caps. 7 e 13).
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize O erro pode conter fatores omitidos, desde que eles \textbf{não} estejam sistematicamente relacionados com $X$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[FRA]{Função de regressão amostral (2.6)}
+%% ===========================================================================
+
+\begin{frame}{Da população à amostra}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \centering\footnotesize
+            \textbf{Duas amostras aleatórias da Tabela 2.1}\\[3pt]
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $X$ & $Y$ (Tab. 2.4) & $Y$ (Tab. 2.5)\\
+                \midrule
+                80 & 70 & 55\\
+                100 & 65 & 88\\
+                120 & 90 & 90\\
+                140 & 95 & 80\\
+                160 & 110 & 118\\
+                180 & 115 & 120\\
+                200 & 120 & 145\\
+                220 & 140 & 135\\
+                240 & 155 & 145\\
+                260 & 150 & 175\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \begin{block}{O problema prático}
+                \footnotesize
+                \begin{itemize}
+                    \item Em geral só temos \textbf{uma amostra}, com um único $Y$ para cada $X$.
+                    \item Cada $Y$ foi sorteado de sua coluna na Tabela 2.1.
+                    \item É possível estimar a FRP a partir da amostra? Sim, mas com \textbf{erro amostral}.
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Retas ajustadas (método do Cap. 3)}
+                \footnotesize
+                Amostra 1: \; $\hat{Y}_i = 24{,}45 + 0{,}509X_i$\\
+                Amostra 2: \; $\hat{Y}_i = 17{,}17 + 0{,}576X_i$\\
+                FRP verdadeira: $E(Y\mid X_i)= 17 + 0{,}6X_i$
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{FRP versus FRAs: visualização}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=7.2cm, height=5.0cm, xmin=60, xmax=280, ymin=40, ymax=200,
+                    xlabel={\scriptsize Renda semanal $X$ (US\$)}, ylabel={\scriptsize Consumo $Y$ (US\$)},
+                    tick label style={font=\tiny}, xtick={80,120,160,200,240},
+                    legend style={font=\tiny, at={(0.02,0.98)}, anchor=north west, draw=none, fill=white}]
+                    \addplot[black, thick, domain=70:270] {17+0.6*x};
+                    \addplot[blue_theme, dashed, thick, domain=70:270] {24.4545+0.5091*x};
+                    \addplot[red, densely dotted, thick, domain=70:270] {17.1697+0.5761*x};
+                    \addplot[only marks, mark=*, mark size=1.1pt, blue_theme] coordinates {(80,70) (100,65) (120,90) (140,95) (160,110) (180,115) (200,120) (220,140) (240,155) (260,150)};
+                    \addplot[only marks, mark=triangle*, mark size=1.4pt, red] coordinates {(80,55) (100,88) (120,90) (140,80) (160,118) (180,120) (200,145) (220,135) (240,145) (260,175)};
+                    \legend{FRP, FRA 1, FRA 2}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item Cada amostra gera uma FRA \textbf{diferente}.
+                    \item Nenhuma coincide com a FRP.
+                    \item Qual está mais perto? Sem conhecer a população, não sabemos.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Precisamos de um método de estimação com boas propriedades \textbf{em média}, sobre muitas amostras (Caps. 3 e 4).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Simulação: muitas amostras, muitas FRAs}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+rng = np.random.default_rng(2)
+# pop: dicionario renda -> lista de consumos
+# (as 60 familias da Tabela 2.1)
+X = np.array(list(pop.keys()), float)
+x = X - X.mean()
+b2 = []
+for r in range(5000):   # 5000 amostras
+    Y = np.array([rng.choice(v) for v in pop.values()])
+    b2.append((x*(Y - Y.mean())).sum() / (x**2).sum())
+b2 = np.array(b2)
+print(b2.mean(), b2.std(), np.percentile(b2, [2.5, 97.5]))
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Resultado}
+                \footnotesize
+                Média das 5.000 inclinações: \textbf{0,600}\\
+                Desvio padrão: 0,066\\
+                95\% delas entre 0,468 e 0,722
+            \end{block}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Uma amostra isolada pode errar bastante (0,509 na amostra 1).
+                    \item \textbf{Em média}, a inclinação amostral acerta o $\beta_2=0{,}6$ da população.
+                    \item Essa propriedade (não viés) é formalizada no Cap. 3.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A função de regressão amostral (FRA)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Forma determinística e estocástica}
+                \footnotesize
+                \[ \hat{Y}_i = \hat{\beta}_1 + \hat{\beta}_2X_i \tag{2.6.1} \]
+                \[ Y_i = \hat{\beta}_1 + \hat{\beta}_2X_i + \hat{u}_i \tag{2.6.2} \]
+                $\hat{Y}_i$: estimador de $E(Y\mid X_i)$;\\
+                $\hat{\beta}_1, \hat{\beta}_2$: estimadores de $\beta_1, \beta_2$;\\
+                $\hat{u}_i$: \textbf{resíduo}, que estima o erro $u_i$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Estimador $\times$ estimativa}
+                \footnotesize
+                \textbf{Estimador}: regra ou fórmula que diz como calcular o parâmetro a partir da amostra.\\
+                \textbf{Estimativa}: o valor numérico obtido ao aplicar a regra a uma amostra concreta (ex.: 0,509).
+            \end{block}
+            \begin{block}{Objetivo central}
+                \footnotesize
+                Estimar a FRP
+                \[ Y_i = \beta_1 + \beta_2X_i + u_i \]
+                com base na FRA
+                \[ Y_i = \hat{\beta}_1 + \hat{\beta}_2X_i + \hat{u}_i. \]
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Erro $u_i$ versus resíduo $\hat{u}_i$}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=4.8cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick={6}, xticklabels={$X_i$}, ytick=\empty,
+                    xlabel={\scriptsize $X$}, ylabel={\scriptsize $Y$}, tick label style={font=\scriptsize}]
+                    \addplot[black, thick, domain=0.5:9.5] {1+0.8*x} node[pos=0.95, above left, font=\tiny] {FRP};
+                    \addplot[blue_theme, dashed, thick, domain=0.5:9.5] {2.4+0.55*x} node[pos=0.97, below, font=\tiny] {FRA};
+                    \addplot[only marks, mark=*, mark size=1.8pt, red] coordinates {(6,8.6)};
+                    \draw[red, thick, -{Stealth[length=1.5mm]}] (axis cs:6.25,5.7) -- (axis cs:6.25,8.5);
+                    \node[font=\tiny, red, right] at (axis cs:6.3,7.2) {$\hat{u}_i$};
+                    \draw[black, thick, -{Stealth[length=1.5mm]}] (axis cs:5.75,5.8) -- (axis cs:5.75,8.5);
+                    \node[font=\tiny, left] at (axis cs:5.7,7.2) {$u_i$};
+                    \node[font=\tiny, right] at (axis cs:6.1,8.9) {$Y_i$};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração: em $X_i$, a FRP e a FRA dão valores diferentes.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Diferenças}
+                \footnotesize
+                \begin{itemize}
+                    \item $u_i = Y_i - E(Y\mid X_i)$: desvio em relação à reta \textbf{populacional}; não observável.
+                    \item $\hat{u}_i = Y_i - \hat{Y}_i$: desvio em relação à reta \textbf{amostral}; calculável.
+                    \item $\hat{Y}_i$ superestima ou subestima $E(Y\mid X_i)$ por causa da amostragem.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Notação: população $\times$ amostra}
+    \centering\footnotesize
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Conceito} & \textbf{População (FRP)} & \textbf{Amostra (FRA)}\\
+        \midrule
+        Média condicional & $E(Y\mid X_i)=\beta_1+\beta_2X_i$ & $\hat{Y}_i=\hat{\beta}_1+\hat{\beta}_2X_i$\\
+        Intercepto & $\beta_1$ (parâmetro fixo) & $\hat{\beta}_1$ (varia entre amostras)\\
+        Inclinação & $\beta_2$ (parâmetro fixo) & $\hat{\beta}_2$ (varia entre amostras)\\
+        Desvio & erro $u_i$ (não observável) & resíduo $\hat{u}_i$ (observável)\\
+        Forma estocástica & $Y_i=\beta_1+\beta_2X_i+u_i$ & $Y_i=\hat{\beta}_1+\hat{\beta}_2X_i+\hat{u}_i$\\
+        Exemplo (Tab. 2.1 / 2.4) & $17 + 0{,}6X_i$ & $24{,}45 + 0{,}509X_i$\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.3cm}
+    \alertbox{\footnotesize O ``chapéu'' ($\hat{\ }$) sempre indica algo \textbf{calculado com a amostra}. Sem chapéu: grandeza populacional.}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplos]{Exemplos ilustrativos (2.7)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo 2.1 do livro: salário e escolaridade}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering\scriptsize
+            \textbf{Tabela 2.6} (EUA, 1985; $n=528$)\\[2pt]
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                Anos & Salário médio & Pessoas\\
+                \midrule
+                6 & 4,4567 & 3\\
+                8 & 5,9787 & 15\\
+                10 & 7,3182 & 17\\
+                12 & 7,8182 & 218\\
+                14 & 11,0223 & 56\\
+                16 & 10,8361 & 70\\
+                18 & 13,5310 & 31\\
+                \bottomrule
+            \end{tabular}\\[2pt]
+            {\tiny Seleção de linhas; o livro tem 13 níveis (6 a 18).}
+        \end{column}
+        \begin{column}{0.57\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.2cm, height=3.6cm, xmin=5, xmax=19, ymin=3, ymax=15,
+                    xlabel={\tiny Anos de estudo}, ylabel={\tiny Salário-hora médio (US\$)},
+                    tick label style={font=\tiny}]
+                    \addplot[only marks, mark=*, mark size=1.3pt, blue_theme] coordinates {(6,4.4567) (7,5.77) (8,5.9787) (9,7.3317) (10,7.3182) (11,6.5844) (12,7.8182) (13,7.8351) (14,11.0223) (15,10.6738) (16,10.8361) (17,13.615) (18,13.531)};
+                    \addplot[red, thick, domain=5.5:18.5] {-0.0145+0.7241*x};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \footnotesize
+                Cada ponto é uma \textbf{média condicional}: o salário médio cresce com a escolaridade, aproximadamente de forma linear. A reta (estimada no Cap. 3) tem inclinação de cerca de US\$ 0,72 por ano de estudo.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: médias condicionais e FRA}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pandas as pd
+import statsmodels.api as sm
+
+# populacao da Tabela 2.1 (formato longo)
+pop = pd.DataFrame({
+  "renda": [80]*5 + [140]*7,
+  "consumo": [55, 60, 65, 70, 75,
+              80, 93, 95, 103, 108, 113, 115]})
+print(pop.groupby("renda")["consumo"].mean())
+
+# amostra da Tabela 2.4
+X = list(range(80, 261, 20))
+Y = [70, 65, 90, 95, 110, 115, 120, 140, 155, 150]
+fra = sm.OLS(Y, sm.add_constant(X)).fit()
+print(fra.params, fra.resid.sum())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Saída}
+                \footnotesize
+                Médias: \texttt{80 -> 65.0}; \; \texttt{140 -> 101.0}\\[2pt]
+                FRA: const $= 24{,}4545$; \; inclinação $= 0{,}5091$\\[2pt]
+                Soma dos resíduos: $0{,}0$
+            \end{block}
+            \begin{block}{Comentários}
+                \footnotesize
+                \begin{itemize}
+                    \item \texttt{groupby(...).mean()} calcula $E(Y\mid X)$ quando há vários $Y$ por $X$.
+                    \item Com uma amostra, a FRA estima a FRP; os resíduos somam zero (propriedade vista no Cap. 3).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 5: amostra $\times$ população}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Use a FRA da amostra 1, $\hat{Y}_i = 24{,}45 + 0{,}509X_i$, e a FRP, $E(Y\mid X_i)=17+0{,}6X_i$.\\
+                (a) Preveja o consumo médio para $X=200$ pelas duas retas.\\
+                (b) Calcule o resíduo e o erro da família da amostra com $X=200$ e $Y=120$.\\
+                (c) Interprete a diferença.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 5: amostra $\times$ população}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Use a FRA da amostra 1, $\hat{Y}_i = 24{,}45 + 0{,}509X_i$, e a FRP, $E(Y\mid X_i)=17+0{,}6X_i$.\\
+                (a) Preveja o consumo médio para $X=200$ pelas duas retas.\\
+                (b) Calcule o resíduo e o erro da família da amostra com $X=200$ e $Y=120$.\\
+                (c) Interprete a diferença.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} FRA: $24{,}45+0{,}509(200)=\mathbf{126{,}27}$;\\
+                FRP: $17+0{,}6(200)=\mathbf{137}$.\\[3pt]
+                \textbf{(b)} Resíduo: $\hat{u}=120-126{,}27=\mathbf{-6{,}27}$;\\
+                erro: $u=120-137=\mathbf{-17}$.\\[3pt]
+                \textbf{(c)} A FRA subestima a média populacional em US\$ 10,73 nesse ponto: é o \textbf{erro amostral}. Na prática só o resíduo é observável; o erro exige conhecer a população.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{População}
+                \footnotesize
+                \begin{itemize}
+                    \item FRP: $E(Y\mid X_i)=\beta_1+\beta_2X_i$, o lugar das médias condicionais.
+                    \item Forma estocástica: $Y_i=\beta_1+\beta_2X_i+u_i$, com $E(u_i\mid X_i)=0$.
+                    \item ``Linear'' $=$ linear nos \textbf{parâmetros}.
+                    \item O erro capta teoria incompleta, dados faltantes, aleatoriedade, \textit{proxies} e forma funcional.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Amostra}
+                \footnotesize
+                \begin{itemize}
+                    \item FRA: $\hat{Y}_i=\hat{\beta}_1+\hat{\beta}_2X_i$.
+                    \item $Y_i=\hat{Y}_i+\hat{u}_i$: resíduo estima o erro.
+                    \item Cada amostra produz uma FRA diferente.
+                    \item Estimador (regra) $\neq$ estimativa (número).
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Problema central da econometria: inferir a FRP (desconhecida) a partir de uma FRA (observada).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Tabelas 2.1 e 2.2: médias e probabilidades condicionais.
+                    \item Equações (2.2.2), (2.4.2), (2.4.5), (2.6.1) e (2.6.2).
+                    \item Seção 2.5: as razões para o termo de erro.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Exercícios do Cap. 2}
+                \footnotesize
+                \begin{itemize}
+                    \item 2.2 a 2.5: questões conceituais (FRP, FRA, erro, linearidade).
+                    \item 2.6 e 2.7: linearidade nos parâmetros e nas variáveis.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com microdados da PNAD Contínua (ou uma amostra fornecida no AVA), agrupe os trabalhadores por anos de estudo e calcule o rendimento médio de cada grupo com \texttt{groupby}. As médias condicionais parecem lineares?
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 3: como obter $\hat{\beta}_1$ e $\hat{\beta}_2$ (mínimos quadrados ordinários) e por que esse método é bom.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

@@ -68,12 +68,12 @@ $$
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap08_aula.pdf](slides/cap08_aula.pdf) |
+| Fonte LaTeX | [cap08_aula.tex](slides/cap08_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap08/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap08/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

@@ -54,12 +54,12 @@ Caps. 3 a 11 (hipótese 5 do MCRL, MQG do Cap. 11); noções de séries temporai
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap12_aula.pdf](slides/cap12_aula.pdf) |
+| Fonte LaTeX | [cap12_aula.tex](slides/cap12_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap12/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap12/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

@@ -55,12 +55,12 @@ Cap. 12 (autocorrelação, $d$), Cap. 13 (regressor correlacionado com o erro), 
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap17_aula.pdf](slides/cap17_aula.pdf) |
+| Fonte LaTeX | [cap17_aula.tex](slides/cap17_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap17/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap17/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

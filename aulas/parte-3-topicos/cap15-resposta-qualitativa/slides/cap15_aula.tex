@@ -1,0 +1,722 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 15 (aula de 2h)
+%% Modelos de regressão de resposta qualitativa
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 15]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 15 -- Modelos de regressão de resposta qualitativa}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 15:} Modelos de regressão de resposta qualitativa.
+                    \item \textbf{Seções:} 15.1 a 15.13.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Qual a probabilidade de um candidato ser aprovado num processo seletivo, dada sua nota? Por que não usar simplesmente MQO com $Y\in\{0,1\}$?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Natureza dos modelos de resposta qualitativa
+                    \item Modelo de probabilidade linear (MPL)
+                    \item Logit: chances, estimação, interpretação
+                    \item Probit e comparação logit $\times$ probit
+                    \item Tobit e Poisson
+                    \item Outros modelos e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Identificar} situações com variável dependente binária, censurada ou de contagem.
+            \item \textbf{Explicar} as limitações do MPL.
+            \item \textbf{Estimar} e \textbf{interpretar} logit e probit: coeficientes, razão de chances e efeitos marginais.
+            \item \textbf{Avaliar} o ajuste: razão de verossimilhança, pseudo-$R^2$, taxa de acertos.
+            \item \textbf{Reconhecer} quando usar tobit e regressão de Poisson.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 4 (máxima verossimilhança), Cap. 9 (dummies como regressores), Cap. 11 (MQP) e Cap. 14 (estimação iterativa).}
+\end{frame}
+
+%% ===========================================================================
+\section[MPL]{Natureza e MPL (15.1--15.3)}
+%% ===========================================================================
+
+\begin{frame}{Quando $Y$ é qualitativa (15.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Exemplos}
+                \footnotesize
+                \begin{itemize}
+                    \item Participa ou não da força de trabalho.
+                    \item Compra ou não um imóvel; paga ou não o empréstimo.
+                    \item Vota no candidato A ou B.
+                    \item Número de visitas ao médico (contagem).
+                    \item Horas trabalhadas, com muitos zeros (censura).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{O que se modela}
+                \footnotesize
+                Com $Y\in\{0,1\}$, a regressão estima a \textbf{probabilidade} do evento:
+                \[ E(Y_i\mid X_i)=1\cdot P_i+0\cdot(1-P_i)=P_i \]
+                Modelos de \textbf{probabilidade}: MPL, logit, probit.
+            \end{exampleblock}
+            \simplebox{\footnotesize Exemplo da aula: 300 candidatos (simulados), nota de 4 a 10 e aprovação (1) ou não (0); 61\% aprovados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O modelo de probabilidade linear (15.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[ Y_i=\beta_1+\beta_2X_i+u_i,\qquad E(Y_i\mid X_i)=P_i=\beta_1+\beta_2X_i \tag{15.2.1--2} \]
+                $\beta_2$: variação da probabilidade por unidade de $X$, constante.
+            \end{block}
+            \begin{alertblock}{Problemas}
+                \footnotesize
+                \begin{enumerate}
+                    \item $u_i$ só assume dois valores: \textbf{não normal}.
+                    \item $\operatorname{var}(u_i)=P_i(1-P_i)$: \textbf{heterocedástico}.
+                    \item $\hat{P}_i$ pode sair de $[0,1]$.
+                    \item $R^2$ tende a ser baixo e pouco informativo.
+                    \item Efeito marginal constante: pouco plausível.
+                \end{enumerate}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1: MPL}
+                \footnotesize
+                \[ \hat{P}_i=\underset{(0{,}088)}{-0{,}646}+\underset{(0{,}011)}{0{,}175}\,\text{Nota}_i \]
+                (ep robustos de White); $R^2=0{,}345$.\\[3pt]
+                +1 ponto $\Rightarrow$ +17,5 p.p. na probabilidade.\\
+                $\hat{P}$ varia de 0,07 a \textbf{1,10}: 34 candidatos com $\hat{P}>1$!
+            \end{exampleblock}
+            \simplebox{\footnotesize Correções (MQP com $w=1/[\hat{P}(1-\hat{P})]$, truncar $\hat{P}$) remendam, mas não resolvem o problema de fundo (15.3).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Alternativas ao MPL (15.4)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que se deseja}
+                \footnotesize
+                \begin{itemize}
+                    \item $P_i=E(Y=1\mid X)$ sempre entre 0 e 1.
+                    \item Relação \textbf{não linear}: efeito de $X$ menor nos extremos.
+                \end{itemize}
+                Solução: usar uma \textbf{função de distribuição acumulada} (FDA):
+                \[ P_i=F(\beta_1+\beta_2X_i) \]
+                Logística $\Rightarrow$ \textbf{logit}; normal $\Rightarrow$ \textbf{probit}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=-6, xmax=6, ymin=-0.25, ymax=1.25, xtick=\empty,
+                    ytick={0,1}, tick label style={font=\tiny}, xlabel={\tiny $X$}, ylabel={\tiny $P$}, samples=60,
+                    legend style={font=\tiny, draw=none, at={(0.02,0.98)}, anchor=north west}]
+                    \addplot[blue_theme, thick, domain=-6:6] {1/(1+exp(-x))};
+                    \addplot[red, dashed, domain=-6:6] {0.5+0.12*x};
+                    \addplot[gray, densely dotted, domain=-6:6] {0};
+                    \addplot[gray, densely dotted, domain=-6:6] {1};
+                    \legend{FDA (logit), MPL}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny A curva em S respeita os limites 0 e 1.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Logit]{O modelo logit (15.5--15.8)}
+%% ===========================================================================
+
+\begin{frame}{O modelo logit (15.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Função logística}
+                \footnotesize
+                \[ P_i=\frac{1}{1+e^{-Z_i}}=\frac{e^{Z_i}}{1+e^{Z_i}},\quad Z_i=\beta_1+\beta_2X_i \tag{15.5.2--3} \]
+                \textbf{Razão de chances} (\textit{odds}):
+                \[ \frac{P_i}{1-P_i}=e^{Z_i} \tag{15.5.4} \]
+                \textbf{Logit} (log das chances):
+                \[ L_i=\ln\frac{P_i}{1-P_i}=\beta_1+\beta_2X_i \tag{15.5.5} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Propriedades}
+                \footnotesize
+                \begin{itemize}
+                    \item $P\in(0,1)$ enquanto $L\in(-\infty,\infty)$.
+                    \item $L$ é linear em $X$; $P$ não é.
+                    \item $\beta_2$: variação do \textbf{log das chances} por unidade de $X$.
+                    \item $e^{\beta_2}$: fator que multiplica as chances.
+                    \item Efeito marginal sobre $P$:
+                \end{itemize}
+                \[ \frac{\partial P_i}{\partial X_i}=\beta_2P_i(1-P_i) \]
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Estimação do logit (15.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dados individuais}
+                \footnotesize
+                $P_i$ não é observado ($Y_i$ é 0 ou 1): $\ln(1/0)$ não existe. Estima-se por \textbf{máxima verossimilhança}:
+                \[ \ln L=\sum_i\big[Y_i\ln P_i+(1-Y_i)\ln(1-P_i)\big] \]
+                maximizada iterativamente (Newton-Raphson, Cap. 14).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Dados agrupados (glogit)}
+                \footnotesize
+                Com $N_j$ observações por classe e $n_j$ ``sucessos'', $\hat{P}_j=n_j/N_j$ e
+                \[ \hat{L}_j=\ln\frac{\hat{P}_j}{1-\hat{P}_j} \]
+                Regressão de $\hat{L}_j$ em $X_j$ por \textbf{MQP}, com peso $w_j=N_j\hat{P}_j(1-\hat{P}_j)$, pois $\operatorname{var}(u_j)\approx1/[N_jP_j(1-P_j)]$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: logit agrupado (15.7)}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}lcccccc@{}}
+                \toprule
+                Classe de nota & $N_j$ & $n_j$ & $\bar{X}_j$ & $\hat{P}_j$ & $\hat{L}_j$ & $w_j$\\
+                \midrule
+                4--5 & 31 & 2 & 4,50 & 0,065 & $-2{,}67$ & 1,87\\
+                5--6 & 53 & 17 & 5,55 & 0,321 & $-0{,}75$ & 11,55\\
+                6--7 & 60 & 31 & 6,54 & 0,517 & 0,07 & 14,98\\
+                7--8 & 58 & 43 & 7,56 & 0,741 & 1,05 & 11,12\\
+                8--9 & 46 & 40 & 8,60 & 0,870 & 1,90 & 5,22\\
+                9--10 & 52 & 50 & 9,55 & 0,962 & 3,22 & 1,92\\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            {\tiny Ex.: $\hat{L}_3=\ln(0{,}517/0{,}483)=0{,}07$; $w_3=60(0{,}517)(0{,}483)=14{,}98$.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{MQP de $\hat{L}_j$ em $\bar{X}_j$}
+                \footnotesize
+                \[ \hat{L}_j=\underset{(0{,}528)}{-6{,}371}+\underset{(0{,}076)}{0{,}983}\bar{X}_j \]
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item +1 ponto eleva o log das chances em 0,98.
+                    \item Chances multiplicadas por $e^{0{,}983}=2{,}67$.
+                    \item Próximo do logit individual (adiante), que usa toda a informação.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: logit com dados individuais (15.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Estimação por MV ($n=300$)}
+                \footnotesize
+                \[ \hat{L}_i=\underset{(0{,}816)}{-6{,}611}+\underset{(0{,}119)}{1{,}017}\,\text{Nota}_i \]
+                $z$ da nota $=8{,}56$ (normal padrão, assintótico).\\[3pt]
+                $\ln L=-140{,}73$; \; $\ln L_0$ (só intercepto) $=-200{,}62$.
+            \end{exampleblock}
+            \begin{block}{Ajuste}
+                \footnotesize
+                \textbf{RV} $=2(-140{,}73+200{,}62)=\mathbf{119{,}8}\sim\chi^2_1$: rejeita $\beta_2=0$.\\
+                \textbf{Pseudo-$R^2$} (McFadden) $=1-\frac{-140{,}73}{-200{,}62}=\mathbf{0{,}30}$.\\
+                \textbf{Taxa de acertos} (corte 0,5): \textbf{78\%}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Razão de chances: $e^{1{,}017}=\mathbf{2{,}77}$. Cada ponto a mais quase \textbf{triplica} as chances de aprovação.
+                    \item Nota 6: $\hat{P}=1/(1+e^{-(-6{,}611+6{,}102)})=\mathbf{0{,}38}$.
+                    \item Nota 8: $\hat{P}=\mathbf{0{,}82}$.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Em logit, o $R^2$ usual não se aplica: reporte RV, pseudo-$R^2$ e a tabela de acertos.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Efeitos marginais e tabela de classificação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Efeito marginal na média}
+                \footnotesize
+                $\bar{X}=7{,}19$; $\hat{P}(\bar{X})=0{,}669$:
+                \[ \frac{\partial P}{\partial X}=1{,}017(0{,}669)(0{,}331)=\mathbf{0{,}225} \]
+                +1 ponto (na nota média) $\Rightarrow$ +22,5 p.p.\\[3pt]
+                \textbf{Efeito marginal médio} (média dos efeitos individuais): 0,156.
+            \end{block}
+            \begin{exampleblock}{Probabilidades previstas}
+                \footnotesize
+                \begin{tabular}{@{}lcccc@{}}
+                    Nota & 6 & 7 & 8 & 9\\
+                    \hline
+                    Logit & 0,38 & 0,63 & 0,82 & 0,93\\
+                    MPL & 0,40 & 0,58 & 0,75 & 0,93\\
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering\footnotesize
+            \textbf{Classificação (corte 0,5)}\\[3pt]
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                & Previsto 0 & Previsto 1\\
+                \midrule
+                Observado 0 & \textbf{79} & 38\\
+                Observado 1 & 28 & \textbf{155}\\
+                \bottomrule
+            \end{tabular}\\[3pt]
+            Acertos: $(79+155)/300=78\%$.
+            \vspace{0.15cm}
+            \alertbox{\footnotesize O efeito marginal depende de onde se avalia: maior perto de $P=0{,}5$, menor nos extremos.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Probit]{O modelo probit (15.9--15.10)}
+%% ===========================================================================
+
+\begin{frame}{O modelo probit (15.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo de índice latente}
+                \footnotesize
+                Índice não observado $I_i=\beta_1+\beta_2X_i$; o evento ocorre se $I_i$ superar um limiar $I_i^{*}\sim N(0,1)$:
+                \[ P_i=P(I_i^{*}\le I_i)=\Phi(\beta_1+\beta_2X_i) \]
+                $\Phi$: FDA da normal padrão.\\[3pt]
+                Efeito marginal: $\partial P/\partial X=\beta_2\,\phi(\beta_1+\beta_2X)$, com $\phi$ a densidade normal.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                \[ \hat{I}_i=\underset{(0{,}440)}{-3{,}867}+\underset{(0{,}063)}{0{,}593}\,\text{Nota}_i \]
+                Pseudo-$R^2=0{,}30$.\\
+                Nota 8: $\hat{P}=\Phi(-3{,}867+4{,}747)=\Phi(0{,}88)=\mathbf{0{,}81}$.\\
+                Efeito marginal na média: \textbf{0,219}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Logit $\times$ probit (15.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.8cm, height=4.0cm, xmin=-4, xmax=4, ymin=0, ymax=1, tick label style={font=\tiny},
+                    samples=80, legend style={font=\tiny, draw=none, at={(0.02,0.98)}, anchor=north west}]
+                    \addplot[blue_theme, thick, domain=-4:4] {1/(1+exp(-1.7*x))};
+                    \addplot[red, dashed, thick, domain=-4:4] {1/(1+exp(-1.5976*x-0.07056*x^3))};
+                    \legend{logit (escala ajustada), probit}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny As curvas são quase idênticas; o logit tem caudas um pouco mais pesadas.}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Comparação}
+                \footnotesize
+                \begin{itemize}
+                    \item Resultados muito parecidos na prática.
+                    \item Escalas diferentes: $\hat{\beta}_{\text{logit}}\approx1{,}6$ a $1{,}8\times\hat{\beta}_{\text{probit}}$ (Amemiya: 1,81).
+                    \item Aqui: $1{,}017/0{,}593=\mathbf{1{,}71}$.
+                    \item Compare \textbf{efeitos marginais}, não coeficientes: 0,225 (logit) $\times$ 0,219 (probit).
+                    \item Logit: interpretação por razão de chances.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo do livro: o método PSI (Tabela 15.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dados (Spector e Mazzeo)}
+                \footnotesize
+                32 alunos de microeconomia. $Y=1$ se conceito A.\\
+                GPA: média de notas; TUCE: nota em teste inicial; PSI $=1$ se teve o novo método de ensino.
+            \end{block}
+            \begin{exampleblock}{Logit (resultados do livro)}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \hat{L}_i=&\underset{(4{,}93)}{-13{,}021}+\underset{(1{,}263)}{2{,}826}\,\text{GPA}_i\\
+                    &+\underset{(0{,}142)}{0{,}095}\,\text{TUCE}_i+\underset{(1{,}065)}{2{,}379}\,\text{PSI}_i
+                \end{aligned}
+                \]
+                Pseudo-$R^2=0{,}374$; RV $=15{,}40$ ($\chi^2_3$).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item GPA e PSI significativos a 5\%; TUCE não ($z=0{,}67$).
+                    \item Razão de chances do PSI: $e^{2{,}379}=\mathbf{10{,}8}$: quem teve o método tem chances de conceito A cerca de 11 vezes maiores.
+                    \item Na média de GPA e TUCE: $\hat{P}=0{,}11$ sem PSI e $\hat{P}=0{,}56$ com PSI.
+                \end{itemize}
+            \end{block}
+            {\tiny Reproduzível com \texttt{statsmodels.datasets.spector}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{PSI: MPL, logit e probit lado a lado}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}lccc@{}}
+                \toprule
+                & MPL & Logit & Probit\\
+                \midrule
+                Constante & $-1{,}498$ & $-13{,}021$ & $-7{,}452$\\
+                GPA & 0,464 & 2,826 & 1,626\\
+                TUCE & 0,011 & 0,095 & 0,052\\
+                PSI & 0,379 & 2,379 & 1,426\\
+                \midrule
+                Ef. marginal PSI$^{\dagger}$ & 0,379 & 0,449 & --\\
+                Ef. marginal GPA$^{\dagger}$ & 0,464 & 0,534 & --\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny $^{\dagger}$Logit: avaliado na média dos regressores.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item Os coeficientes \textbf{não} são comparáveis diretamente: logit/probit $=1{,}74$ (GPA), MPL tem outra escala.
+                    \item Os efeitos marginais são da mesma ordem nos três modelos.
+                    \item Todos concluem que PSI eleva a probabilidade de conceito A em cerca de 40 p.p.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Tobit e Poisson]{Tobit e Poisson (15.11--15.12)}
+%% ===========================================================================
+
+\begin{frame}{O modelo tobit (15.11)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dados censurados}
+                \footnotesize
+                $Y$ observada só acima de um limite (muitos zeros): gasto com bens duráveis, horas trabalhadas.
+                \[ Y_i=\begin{cases}\beta_1+\beta_2X_i+u_i & \text{se } \beta_1+\beta_2X_i+u_i>0\\ 0 & \text{caso contrário}\end{cases} \tag{15.11.1} \]
+            \end{block}
+            \begin{alertblock}{Por que não MQO?}
+                \footnotesize
+                Usar só as observações positivas, ou todas tratando zeros como valores comuns, gera estimadores \textbf{viesados e inconsistentes}.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=0, xmax=10, ymin=-1, ymax=8, ticks=none,
+                    xlabel={\tiny Renda $X$}, ylabel={\tiny Gasto $Y$}]
+                    \addplot[gray] coordinates {(0,0) (10,0)};
+                    \addplot[only marks, mark=*, mark size=1pt, blue_theme] coordinates {(0.5,0) (1,0) (1.5,0) (2,0) (2.5,0) (3,0) (3.2,0.4) (3.8,0) (4,1.1) (4.5,0.6) (5,1.9) (5.5,1.4) (6,2.8) (6.5,2.2) (7,3.6) (7.5,3.9) (8,4.4) (8.5,5.2) (9,5.0) (9.5,6.1)};
+                    \addplot[red, thick, domain=2.5:10] {-2.6+0.9*x};
+                    \addplot[green_ufc, dashed, thick, domain=0:10] {-0.8+0.6*x};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Vermelho: relação latente; verde tracejado: MQO com zeros (achatado).}
+            \simplebox{\footnotesize Estimação por MV, combinando probit (ter ou não gasto) e regressão (quanto gastar).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regressão de Poisson para contagens (15.12)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                $Y_i\in\{0,1,2,\dots\}$: nº de patentes, visitas ao médico, acidentes.
+                \[ P(Y_i=y)=\frac{\mu_i^ye^{-\mu_i}}{y!},\qquad \mu_i=E(Y_i\mid X_i)=e^{\beta_1+\beta_2X_i} \]
+                Propriedade: média $=$ variância ($\mu_i$): \textbf{equidispersão}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 5 (simulado, $n=200$)}
+                \footnotesize
+                $Y$: nº de reclamações mensais de uma loja; $X$: nº de funcionários temporários (0 a 10).
+                \[ \hat{\mu}_i=\exp\big(\underset{(0{,}099)}{0{,}306}+\underset{(0{,}015)}{0{,}141}X_i\big) \]
+                $e^{0{,}141}=1{,}15$: cada temporário a mais eleva o número esperado de reclamações em \textbf{15\%}.
+            \end{exampleblock}
+            \alertbox{\footnotesize Se a variância supera a média (sobredispersão), use binomial negativa.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Outros modelos de escolha qualitativa (15.13)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{3.3cm}p{4.3cm}p{4.3cm}@{}}
+        \toprule
+        \textbf{Modelo} & \textbf{Quando usar} & \textbf{Exemplo}\\
+        \midrule
+        Logit/probit ordenado & categorias ordenadas & nível de satisfação, rating de crédito\\
+        Logit multinomial & categorias não ordenadas, atributos do indivíduo & escolha de curso, de profissão\\
+        Logit condicional & atributos das alternativas & escolha do meio de transporte\\
+        Modelos de duração & tempo até um evento & tempo até achar emprego, até a falência\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Todos são estimados por máxima verossimilhança e interpretados por probabilidades e efeitos marginais.}
+\end{frame}
+
+\begin{frame}[fragile]{Python: MPL, logit, probit e Poisson}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, pandas as pd
+import statsmodels.formula.api as smf
+import statsmodels.api as sm
+rng = np.random.default_rng(15); n = 300
+nota = np.round(rng.uniform(4, 10, n), 1)
+p = 1 / (1 + np.exp(-(-6 + 0.9*nota)))
+c = pd.DataFrame({"aprov": rng.binomial(1, p), "nota": nota})
+mpl = smf.ols("aprov ~ nota", c).fit(cov_type="HC1")
+lg = smf.logit("aprov ~ nota", c).fit(disp=0)
+pb = smf.probit("aprov ~ nota", c).fit(disp=0)
+print(lg.summary2(), np.exp(lg.params))
+print(lg.get_margeff(at="mean").summary())
+print(lg.pred_table(threshold=0.5))
+# Poisson: sm.GLM(y, X, family=sm.families.Poisson())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                Logit: $-6{,}611$; $1{,}017$\\
+                Razão de chances: 2,77\\
+                Efeito marginal: 0,225\\
+                Pseudo-$R^2$: 0,30; LR: 119,8\\
+                Probit: $-3{,}867$; $0{,}593$
+            \end{block}
+            \simplebox{\footnotesize \texttt{pred\_table} gera a tabela de classificação.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 6: inadimplência}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Logit de inadimplência ($Y=1$) de clientes de um banco:
+                \[ \hat{L}=-1{,}2+0{,}04\,\text{Comprom}-0{,}5\,\text{Casa} \]
+                Comprom: \% da renda comprometida com dívidas; Casa $=1$ se tem casa própria.\\
+                (a) Interprete os coeficientes por razão de chances.\\
+                (b) Probabilidade para Comprom $=40$, sem casa.\\
+                (c) Efeito marginal de Comprom nesse ponto.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 6: inadimplência}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Logit de inadimplência ($Y=1$) de clientes de um banco:
+                \[ \hat{L}=-1{,}2+0{,}04\,\text{Comprom}-0{,}5\,\text{Casa} \]
+                Comprom: \% da renda comprometida com dívidas; Casa $=1$ se tem casa própria.\\
+                (a) Interprete os coeficientes por razão de chances.\\
+                (b) Probabilidade para Comprom $=40$, sem casa.\\
+                (c) Efeito marginal de Comprom nesse ponto.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $e^{0{,}04}=1{,}041$: +1 p.p. de comprometimento eleva as chances em 4,1\%. $e^{-0{,}5}=0{,}61$: ter casa reduz as chances em 39\%.\\[3pt]
+                \textbf{(b)} $L=-1{,}2+1{,}6=0{,}4$ $\Rightarrow$ $P=1/(1+e^{-0{,}4})=\mathbf{0{,}599}$.\\[3pt]
+                \textbf{(c)} $0{,}04\times0{,}599\times0{,}401=\mathbf{0{,}0096}$: +1 p.p. de comprometimento $\Rightarrow$ cerca de +1 p.p. na probabilidade.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelos binários}
+                \footnotesize
+                \begin{itemize}
+                    \item MPL: simples, mas $\hat{P}\notin[0,1]$, heterocedástico.
+                    \item Logit: $\ln[P/(1-P)]=\beta_1+\beta_2X$; $e^{\beta_2}$ = razão de chances.
+                    \item Probit: $P=\Phi(\beta_1+\beta_2X)$.
+                    \item Efeito marginal: $\beta_2P(1-P)$ (logit), $\beta_2\phi(\cdot)$ (probit).
+                    \item Estimação por MV; RV, pseudo-$R^2$, acertos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Outros}
+                \footnotesize
+                \begin{itemize}
+                    \item Agrupados: glogit por MQP.
+                    \item Censura: tobit.
+                    \item Contagens: Poisson ($e^{\beta}$ = efeito proporcional).
+                    \item Ordenados e multinomiais.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 15.2: os problemas do MPL.
+                    \item Seções 15.5 a 15.8: logit (agrupado e individual).
+                    \item Seções 15.9 e 15.10: probit e comparação.
+                    \item Seções 15.11 e 15.12: tobit e Poisson.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com a PNAD Contínua, estime um logit para a probabilidade de ter emprego formal em função de escolaridade, idade, sexo e região. Reporte razões de chances e efeitos marginais médios.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 16: modelos com dados em painel.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

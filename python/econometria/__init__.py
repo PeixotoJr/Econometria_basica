@@ -11,9 +11,11 @@ diagnostico
     Breusch-Pagan, White, Jarque-Bera).
 graficos
     Gráficos padronizados para as aulas.
+relatorio
+    Formatação de números com vírgula decimal para os relatórios.
 """
 
-from econometria import dados, diagnostico, estimacao, graficos
+from econometria import dados, diagnostico, estimacao, graficos, relatorio
 
-__all__ = ["dados", "diagnostico", "estimacao", "graficos", "__version__"]
+__all__ = ["dados", "diagnostico", "estimacao", "graficos", "relatorio", "__version__"]
 __version__ = "0.1.0"

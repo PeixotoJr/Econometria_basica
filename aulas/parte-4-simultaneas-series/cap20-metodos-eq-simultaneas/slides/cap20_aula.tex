@@ -1,0 +1,556 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 20 (aula de 2h)
+%% Métodos de equações simultâneas
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 20]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 20 -- Métodos de equações simultâneas}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 20:} Métodos de equações simultâneas.
+                    \item \textbf{Seções:} 20.1 a 20.6.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Sabemos que MQO é inconsistente na oferta e na demanda, e que as equações estão identificadas. Como, então, \textbf{estimar} seus parâmetros?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Abordagens de estimação
+                    \item Modelos recursivos e MQO
+                    \item Mínimos quadrados indiretos (MQI)
+                    \item Mínimos quadrados em dois estágios (MQ2E)
+                    \item Exemplos numéricos e Python
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Distinguir} métodos de equação única e de sistema.
+            \item \textbf{Reconhecer} modelos recursivos em que MQO é adequado.
+            \item \textbf{Aplicar} MQI a equações exatamente identificadas.
+            \item \textbf{Aplicar} MQ2E a equações exatas e superidentificadas, com erros padrão corretos.
+            \item \textbf{Avaliar} a qualidade dos instrumentos e testar restrições de sobreidentificação.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 18 e 19 (viés de simultaneidade, forma reduzida, identificação); Cap. 17 (variáveis instrumentais).}
+\end{frame}
+
+%% ===========================================================================
+\section[Abordagens]{Abordagens e modelos recursivos (20.1--20.2)}
+%% ===========================================================================
+
+\begin{frame}{Abordagens de estimação (20.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Métodos de equação única}
+                \footnotesize
+                (\textbf{informação limitada}): estimam cada equação separadamente, usando só as restrições daquela equação.
+                \begin{itemize}
+                    \item MQO (se o modelo for recursivo).
+                    \item MQI (mínimos quadrados indiretos).
+                    \item MQ2E (dois estágios).
+                    \item MVIL (máxima verossimilhança com informação limitada).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Métodos de sistema}
+                \footnotesize
+                (\textbf{informação completa}): estimam todas as equações juntas.
+                \begin{itemize}
+                    \item MQ3E (três estágios).
+                    \item MVIC (máxima verossimilhança com informação completa).
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Na prática, métodos de equação única são os mais usados: mais simples e menos sensíveis a erros de especificação em \textbf{outras} equações.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Modelos recursivos e MQO (20.2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sistema triangular}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    Y_{1t}&=\beta_{10}+\gamma_{11}X_{1t}+\gamma_{12}X_{2t}+u_{1t}\\
+                    Y_{2t}&=\beta_{20}+\beta_{21}Y_{1t}+\gamma_{21}X_{1t}+\gamma_{22}X_{2t}+u_{2t}\\
+                    Y_{3t}&=\beta_{30}+\beta_{31}Y_{1t}+\beta_{32}Y_{2t}+\gamma_{31}X_{1t}+u_{3t}
+                \end{aligned} \tag{20.2.1}
+                \]
+                Causalidade em \textbf{uma} direção: $Y_1\to Y_2\to Y_3$, sem retorno.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Quando MQO é consistente}
+                \footnotesize
+                Se $\operatorname{cov}(u_{1t},u_{2t})=\operatorname{cov}(u_{1t},u_{3t})=\operatorname{cov}(u_{2t},u_{3t})=0$ (mesmo período), cada endógena à direita é independente do erro da sua equação: MQO equação a equação é adequado.
+            \end{exampleblock}
+            \simplebox{\footnotesize Exemplo do livro: modelo recursivo de determinação de salários e preços (20.2).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQI]{Mínimos quadrados indiretos (20.3)}
+%% ===========================================================================
+
+\begin{frame}{O método MQI (20.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Passos}
+                \footnotesize
+                Para equação \textbf{exatamente identificada}:
+                \begin{enumerate}
+                    \item Obtenha a forma reduzida.
+                    \item Estime cada equação reduzida por MQO (consistente: só predeterminadas à direita).
+                    \item Resolva para os coeficientes estruturais a partir dos $\hat{\Pi}$.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Propriedades}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Consistente}; viesado em amostras pequenas.
+                    \item Só funciona com identificação \textbf{exata}: superidentificada dá mais de uma solução; subidentificada, nenhuma.
+                    \item Erros padrão estruturais não saem diretamente (funções não lineares dos $\hat{\Pi}$).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: MQI com dados simulados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo verdadeiro ($n=100$)}
+                \footnotesize
+                Demanda: $Q=100-2P+1\cdot R+u_1$\\
+                Oferta: $Q=10+3P-4C+u_2$
+            \end{block}
+            \begin{exampleblock}{Forma reduzida estimada}
+                \footnotesize
+                $\hat{P}=17{,}59+0{,}2063R+0{,}8012C$\\
+                $\hat{Q}=65{,}22+0{,}5919R-1{,}6397C$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Recuperando a estrutura}
+                \footnotesize
+                \textbf{Oferta} ($R$ excluída):\\
+                $\hat{\beta}_1=\dfrac{0{,}5919}{0{,}2063}=\mathbf{2{,}87}$;\\
+                $\hat{\beta}_2=-1{,}640-2{,}87(0{,}801)=\mathbf{-3{,}94}$;\\
+                $\hat{\beta}_0=65{,}22-2{,}87(17{,}59)=\mathbf{14{,}76}$.\\[3pt]
+                \textbf{Demanda} ($C$ excluída):\\
+                $\hat{\alpha}_1=\dfrac{-1{,}6397}{0{,}8012}=\mathbf{-2{,}05}$;\\
+                $\hat{\alpha}_2=0{,}592-(-2{,}05)(0{,}206)=\mathbf{1{,}01}$;\\
+                $\hat{\alpha}_0=65{,}22+2{,}05(17{,}59)=\mathbf{101{,}2}$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{MQI $\times$ MQO}
+    \centering\footnotesize
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Parâmetro & Verdadeiro & MQO & MQI\\
+        \midrule
+        Oferta: inclinação $\beta_1$ & 3 & 2,23 & \textbf{2,87}\\
+        Oferta: custo $\beta_2$ & $-4$ & $-3{,}48$ & \textbf{$-3{,}94$}\\
+        Demanda: preço $\alpha_1$ & $-2$ & $-1{,}86$ & \textbf{$-2{,}05$}\\
+        Demanda: renda $\alpha_2$ & 1 & 0,99 & 1,01\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize O MQO subestima a inclinação da oferta (2,23) e a da demanda em valor absoluto: o preço ``mistura'' choques de oferta e de demanda.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize O livro (20.3) ilustra o MQI com um exemplo de oferta e demanda e compara com MQO, chegando a conclusão semelhante.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQ2E]{Mínimos quadrados em dois estágios (20.4--20.5)}
+%% ===========================================================================
+
+\begin{frame}{O método MQ2E (20.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia (Theil e Basmann)}
+                \footnotesize
+                ``Limpar'' a endógena explicativa da parte correlacionada com o erro.\\[3pt]
+                \textbf{1º estágio}: regrida a endógena explicativa em \textbf{todas} as predeterminadas do sistema:
+                \[ P_t=\hat{\Pi}_0+\hat{\Pi}_1R_t+\hat{\Pi}_2C_t+\hat{v}_t \]
+                $\hat{P}_t$ é combinação de exógenas: não correlacionado com os erros.\\[3pt]
+                \textbf{2º estágio}: substitua $P_t$ por $\hat{P}_t$ e aplique MQO:
+                \[ Q_t=\beta_0+\beta_1\hat{P}_t+\beta_2C_t+u_t^{*} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Características (20.4)}
+                \footnotesize
+                \begin{itemize}
+                    \item Aplica-se a uma equação de cada vez.
+                    \item Serve para identificação exata \textbf{e} superidentificação.
+                    \item Na identificação exata, MQ2E $=$ MQI.
+                    \item Consistente; em amostras pequenas, viesado.
+                    \item É um estimador de variáveis instrumentais: $\hat{P}$ é o ``melhor'' instrumento.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Erros padrão no MQ2E}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{alertblock}{Armadilha}
+                \footnotesize
+                Fazer o 2º estágio ``à mão'' com MQO dá coeficientes corretos, mas \textbf{erros padrão errados}: o resíduo do 2º estágio usa $\hat{P}$, e não $P$.
+            \end{alertblock}
+            \begin{block}{Correção}
+                \footnotesize
+                Calcule $\hat{\sigma}^2$ com os resíduos da equação \textbf{original}:
+                \[ \hat{u}_t=Q_t-\hat{\beta}_0-\hat{\beta}_1P_t-\hat{\beta}_2C_t \]
+                e ajuste os ep pelo fator $\hat{\sigma}/\hat{\sigma}^{*}$. O software faz isso automaticamente.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2: oferta}
+                \footnotesize
+                \begin{tabular}{@{}lcc@{}}
+                    \toprule
+                    & $\hat{\beta}_1$ & ep\\
+                    \midrule
+                    MQO & 2,230 & 0,166\\
+                    2º estágio ``à mão'' & 2,869 & 0,130\\
+                    MQ2E (correto) & 2,869 & \textbf{0,200}\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Coeficientes iguais ao MQI (identificação exata). O ep ingênuo subestima a incerteza em 35\%.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: equação superidentificada}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                Demanda com renda \textbf{e} riqueza: $Q=100-2P+R+0{,}2W+u_1$.\\
+                Oferta: $Q=10+3P-4C+u_2$: excluídas $R$ e $W$ $\Rightarrow$ superidentificada.
+            \end{block}
+            \begin{exampleblock}{MQI dá duas respostas}
+                \footnotesize
+                Via $R$: $\hat{\beta}_1=2{,}749$\\
+                Via $W$: $\hat{\beta}_1=3{,}396$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{MQ2E combina as duas}
+                \footnotesize
+                1º estágio: $P$ em $R$, $W$ e $C$.\\
+                \[ \hat{Q}=15{,}92+\underset{(0{,}148)}{2{,}793}P-\underset{(0{,}129)}{3{,}792}C \]
+                \textbf{Teste de Sargan} (sobreidentificação): estatística $=1{,}545$; $p=0{,}21$ $\Rightarrow$ não se rejeita a validade dos instrumentos.
+            \end{exampleblock}
+            \alertbox{\footnotesize Com mais instrumentos que endógenas, é possível testar se os instrumentos ``concordam''.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Qualidade dos instrumentos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Requisitos}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Relevância}: o 1º estágio deve explicar bem a endógena. Regra prática: $F$ do 1º estágio $>10$.
+                    \item \textbf{Exogeneidade}: não correlação com o erro estrutural (teórica; testável parcialmente com Sargan na sobreidentificação).
+                \end{enumerate}
+            \end{block}
+            \begin{exampleblock}{No exemplo}
+                \footnotesize $F$ do 1º estágio $=571$: instrumentos fortes.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Instrumentos fracos}
+                \footnotesize
+                Com $R^2$ baixo no 1º estágio, $\hat{P}$ quase não varia: MQ2E fica muito impreciso e viesado em direção ao MQO, e os testes ficam distorcidos.
+            \end{alertblock}
+            \simplebox{\footnotesize O livro recomenda observar o $R^2$ do 1º estágio: se for muito baixo, o MQ2E pouco acrescenta ao MQO.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplos]{Exemplos do livro (20.5--20.6)}
+%% ===========================================================================
+
+\begin{frame}{Exemplos do livro (20.5--20.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{MQ2E: exemplo numérico (20.5)}
+                \footnotesize
+                Modelo renda-oferta de moeda (20.4.1): a equação de oferta de moeda, superidentificada, é estimada por MQ2E. 1º estágio: PIB em investimento privado e gastos do governo (Tabela 20.2).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplos ilustrativos (20.6)}
+                \footnotesize
+                Ex. 20.1: propaganda, concentração e margens; Ex. 20.2: modelo de Klein I; Ex. 20.3: modelo recursivo; Ex. 20.4: modelo St. Louis. Comparam MQO e MQ2E.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{block}{Padrão recorrente}
+        \footnotesize
+        \begin{itemize}
+            \item MQO e MQ2E às vezes diferem pouco: o viés depende da importância dos choques.
+            \item Quando diferem, a teoria (identificação) e o teste de Hausman orientam a escolha.
+            \item Em amostras pequenas, nenhum método garante bom desempenho: reporte ambos.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Python: MQ2E com \texttt{linearmodels}}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pandas as pd
+from linearmodels.iv import IV2SLS
+# d: DataFrame com Q, P, R, C e coluna const 'c'
+oferta = IV2SLS(dependent=d.Q, exog=d[["c", "C"]],
+                endog=d.P, instruments=d.R).fit(
+                cov_type="unadjusted")
+demanda = IV2SLS(d.Q, d[["c", "R"]], d.P, d.C).fit(
+                cov_type="unadjusted")
+print(oferta.params, oferta.std_errors)
+print(oferta.first_stage)    # F do 1o estagio
+# superidentificada: instruments=d[["R", "W"]]
+# depois: resultado.sargan
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                Oferta: $14{,}76$; $-3{,}94$ (C); $2{,}87$ (P)\\
+                ep de P: 0,200\\
+                Demanda: $101{,}2$; $1{,}01$ (R); $-2{,}05$ (P)
+            \end{block}
+            \simplebox{\footnotesize \texttt{endog}: regressor endógeno; \texttt{instruments}: exógenas excluídas da equação.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 4: escolhendo o método}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para cada caso, indique o método:\\
+                (a) Equação exatamente identificada em sistema simultâneo.\\
+                (b) Equação superidentificada.\\
+                (c) Modelo triangular com erros não correlacionados entre equações.\\
+                (d) Equação subidentificada.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: escolhendo o método}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para cada caso, indique o método:\\
+                (a) Equação exatamente identificada em sistema simultâneo.\\
+                (b) Equação superidentificada.\\
+                (c) Modelo triangular com erros não correlacionados entre equações.\\
+                (d) Equação subidentificada.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} MQI ou MQ2E (idênticos).\\[3pt]
+                \textbf{(b)} MQ2E (MQI não dá resposta única); teste de Sargan.\\[3pt]
+                \textbf{(c)} MQO equação a equação.\\[3pt]
+                \textbf{(d)} Nenhum método recupera os parâmetros: é preciso reespecificar (novas variáveis excluídas) ou impor restrições.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Métodos}
+                \footnotesize
+                \begin{itemize}
+                    \item Recursivo com erros independentes: MQO.
+                    \item MQI: forma reduzida $\to$ estrutura; só identificação exata.
+                    \item MQ2E: 1º estágio com todas as predeterminadas; 2º com $\hat{Y}$.
+                    \item MQ2E $=$ MQI na identificação exata.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Cuidados}
+                \footnotesize
+                \begin{itemize}
+                    \item Ep do 2º estágio ``à mão'' estão errados.
+                    \item Instrumentos devem ser relevantes ($F>10$) e exógenos.
+                    \item Sargan testa a sobreidentificação.
+                    \item Propriedades válidas em amostras grandes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 20.2: modelos recursivos.
+                    \item Seção 20.3: MQI.
+                    \item Seções 20.4 e 20.5: MQ2E e exemplo numérico.
+                    \item Seção 20.6: exemplos ilustrativos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Estime a demanda por gasolina no Brasil usando o preço do petróleo (Brent) como instrumento para o preço da gasolina. Compare MQO e MQ2E e verifique o $F$ do 1º estágio.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 21: séries temporais: estacionariedade, raiz unitária e cointegração.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

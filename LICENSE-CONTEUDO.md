@@ -22,8 +22,8 @@ Código Python, JavaScript, scripts e workflows: ver [LICENSE](LICENSE).
 
 | Material | Situação |
 |---|---|
-| GUJARATI e PORTER, *Econometria básica*, 5. ed. (AMGH, 2011): texto, figuras, tabelas e exercícios | Protegido por direitos autorais. **Não** é distribuído aqui. Os slides apenas citam seções, equações, exemplos e números de exercícios. |
-| Tabelas de dados do livro | Não incluídas. `dados/livro/` contém apenas referências (tabela e página) e instruções para o aluno usar o arquivo obtido legalmente. |
+| GUJARATI e PORTER, *Econometria básica*, 5. ed. (AMGH, 2011): texto, figuras e exercícios | Protegido por direitos autorais. **Não** é distribuído aqui. Os slides apenas citam seções, equações, exemplos e números de exercícios. |
+| Tabelas de dados do livro | Somente as Tabelas 2.1, 2.4, 3.2 e 10.5, em `dados/livro/`, incluídas com citação por decisão do professor responsável. Continuam sob os direitos da editora; ver [dados/livro/README.md](dados/livro/README.md). |
 | Marca e logotipos UNIFOR (`slides/libs/UNIFOR_Marca_*`) | Propriedade da Universidade de Fortaleza. Uso institucional; não estão sob CC nem MIT. |
 | Dados públicos (IBGE, IPEA, BCB etc.) em `dados/publicos/` | Seguem a licença e os termos de cada fonte, registrados no dicionário de dados. |
 | Bibliotecas de software (statsmodels, pandas, KaTeX etc.) | Seguem suas próprias licenças. |

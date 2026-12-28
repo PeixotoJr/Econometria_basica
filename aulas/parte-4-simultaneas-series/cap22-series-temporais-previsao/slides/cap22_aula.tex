@@ -1,0 +1,693 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 22 (aula de 2h)
+%% Econometria de séries temporais: previsão
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 22]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 22 -- Econometria de séries temporais: previsão}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 22:} Econometria de séries temporais: previsão.
+                    \item \textbf{Seções:} 22.1 a 22.11.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Como prever a inflação, as vendas ou a demanda de energia dos próximos meses usando apenas o passado da própria série (e de séries relacionadas)?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Abordagens de previsão
+                    \item Processos AR, MA, ARMA e ARIMA
+                    \item Metodologia Box-Jenkins: identificação, estimação, diagnóstico, previsão
+                    \item Vetores autorregressivos (VAR)
+                    \item Volatilidade: ARCH e GARCH
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Comparar} as abordagens de previsão econômica.
+            \item \textbf{Identificar} modelos AR, MA e ARMA pela FAC e pela FACP.
+            \item \textbf{Aplicar} as quatro etapas de Box-Jenkins e produzir previsões com intervalos.
+            \item \textbf{Estimar} e \textbf{interpretar} um VAR (causalidade de Granger, resposta a impulso).
+            \item \textbf{Testar} e \textbf{interpretar} efeitos ARCH em séries financeiras.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 21 (estacionariedade, raiz unitária, correlograma, Ljung-Box), Cap. 12 (AR(1)), Cap. 17 (Granger), Cap. 13 (critérios de informação).}
+\end{frame}
+
+%% ===========================================================================
+\section[Abordagens]{Abordagens de previsão (22.1)}
+%% ===========================================================================
+
+\begin{frame}{Cinco abordagens (22.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Métodos}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Suavização exponencial}: média ponderada com pesos decrescentes no passado.
+                    \item \textbf{Regressão de equação única} (Caps. 3 a 9).
+                    \item \textbf{Equações simultâneas} (Caps. 18 a 20): grandes modelos macro.
+                    \item \textbf{ARIMA} (Box-Jenkins): ``deixar os dados falarem''.
+                    \item \textbf{VAR}: sistema sem distinção prévia entre endógenas e exógenas.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Contexto histórico (livro)}
+                \footnotesize
+                Os modelos ARIMA e VAR ganharam espaço nos anos 1970, após os grandes modelos estruturais preverem mal os choques do petróleo.
+            \end{exampleblock}
+            \alertbox{\footnotesize ARIMA e VAR são \textbf{ateóricos}: buscam boas previsões, não explicar relações causais.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[ARIMA]{Processos AR, MA, ARMA e ARIMA (22.2)}
+%% ===========================================================================
+
+\begin{frame}{Processos autorregressivos e de médias móveis}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{AR($p$)}
+                \footnotesize
+                \[ (Y_t-\delta)=\alpha_1(Y_{t-1}-\delta)+\dots+\alpha_p(Y_{t-p}-\delta)+u_t \tag{22.2.2} \]
+                $Y_t$ depende de seus próprios valores passados.
+            \end{block}
+            \begin{block}{MA($q$)}
+                \footnotesize
+                \[ Y_t=\mu+\beta_0u_t+\beta_1u_{t-1}+\dots+\beta_qu_{t-q} \]
+                $Y_t$ é média ponderada de choques de ruído branco correntes e passados.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{ARMA($p,q$) e ARIMA($p,d,q$)}
+                \footnotesize
+                ARMA combina as partes AR e MA:
+                \[ Y_t=\theta+\alpha_1Y_{t-1}+\beta_0u_t+\beta_1u_{t-1} \tag{22.2.5} \]
+                ARIMA($p,d,q$): ARMA($p,q$) aplicado à série diferenciada $d$ vezes (série $I(d)$).
+            \end{block}
+            \simplebox{\footnotesize Ex.: ARIMA(2,1,2): diferenciar uma vez e modelar com 2 termos AR e 2 MA.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Box-Jenkins]{Metodologia Box-Jenkins (22.3--22.8)}
+%% ===========================================================================
+
+\begin{frame}{As quatro etapas (22.3)}
+    \centering
+    \begin{tikzpicture}[b/.style={draw=blue_theme, fill=white, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\scriptsize, align=center},
+        arr/.style={-{Stealth[length=2mm]}, thick, blue_theme}]
+        \node[b] (a) at (0,0) {1. Identificação\\(FAC, FACP, $d$)};
+        \node[b] (b) at (3.4,0) {2. Estimação\\(MQ/MV)};
+        \node[b] (c) at (6.8,0) {3. Diagnóstico\\(resíduos)};
+        \node[b, fill=green_ufc!15] (d) at (10.2,0) {4. Previsão};
+        \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d) node[midway, above, font=\tiny] {ok};
+        \draw[arr, red] (c.south) -- ++(0,-0.6) -| (a.south) node[pos=0.25, below, font=\tiny] {resíduos não são ruído branco: volte};
+    \end{tikzpicture}
+    \vspace{0.4cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Pré-requisito}
+                \footnotesize A série deve ser \textbf{estacionária}: se não for, diferencie até tornar-se (Cap. 21). O número de diferenças é o $d$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize Processo \textbf{iterativo}: a modelagem é ``arte'' guiada por ferramentas estatísticas e pelo princípio da parcimônia.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Identificação: FAC e FACP (22.4)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Ferramentas}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{FAC}: correlação entre $Y_t$ e $Y_{t-k}$.
+                    \item \textbf{FACP}: correlação entre $Y_t$ e $Y_{t-k}$ \textbf{depois} de remover o efeito das defasagens intermediárias (coeficiente de $Y_{t-k}$ num AR($k$)).
+                    \item Bandas de 95\%: $\pm1{,}96/\sqrt{n}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering\footnotesize
+            \textbf{Padrões teóricos (Tabela 22.1)}\\[3pt]
+            \begin{tabular}{@{}lll@{}}
+                \toprule
+                Modelo & FAC & FACP\\
+                \midrule
+                AR($p$) & decai & corta após $p$\\
+                MA($q$) & corta após $q$ & decai\\
+                ARMA($p,q$) & decai & decai\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \begin{exampleblock}{Exemplo resolvido 1: MA(1) simulado}
+                \footnotesize
+                $Y_t=u_t+0{,}6u_{t-1}$ ($n=499$):\\
+                FAC: 0,45; $-0{,}05$; $-0{,}08$ (corta após 1).\\
+                FACP: 0,45; $-0{,}32$; 0,13 (decai alternando).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: identificando um AR(2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Série simulada ($T=150$)}
+                \footnotesize
+                $Y_t=100+y_t$, \; $y_t=0{,}5y_{t-1}+0{,}3y_{t-2}+u_t$ (estacionário).
+            \end{block}
+            \centering\footnotesize
+            \begin{tabular}{@{}lccc@{}}
+                \toprule
+                Defasagem & 1 & 2 & 3\\
+                \midrule
+                FAC & 0,65 & 0,60 & 0,45\\
+                FACP & 0,66 & 0,31 & $-0{,}03$\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Banda: $\pm1{,}96/\sqrt{150}=\pm0{,}16$.}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[ybar, width=5.4cm, height=3.4cm, bar width=0.25cm, xmin=0.4, xmax=3.6, ymin=-0.2, ymax=0.75,
+                    xtick={1,2,3}, tick label style={font=\tiny}, title={\tiny FACP}, ytick={0,0.3,0.6}]
+                    \addplot[fill=blue_theme!60, draw=blue_theme] coordinates {(1,0.66) (2,0.31) (3,-0.03)};
+                    \addplot[red, dashed, sharp plot, domain=0.4:3.6] coordinates {(0.4,0.16) (3.6,0.16)};
+                    \addplot[red, dashed, sharp plot] coordinates {(0.4,-0.16) (3.6,-0.16)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{exampleblock}{Leitura}
+                \footnotesize FAC decai lentamente; FACP significativa nas defasagens 1 e 2 e ``corta'' na 3: \textbf{AR(2)}.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Estimação e diagnóstico (22.5--22.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Comparação por CIA}
+                \footnotesize
+                \begin{tabular}{@{}lc@{}}
+                    \toprule
+                    Modelo & CIA\\
+                    \midrule
+                    AR(1) & 433,3\\
+                    \textbf{AR(2)} & \textbf{421,3}\\
+                    ARMA(1,1) & 423,5\\
+                    MA(2) & 441,0\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+            \begin{block}{AR(2) estimado (MV)}
+                \footnotesize
+                $\hat{\mu}=100{,}51$ (0,32); \; $\hat{\alpha}_1=0{,}457$ (0,079);\\
+                $\hat{\alpha}_2=0{,}298$ (0,087); \; $\hat{\sigma}^2=0{,}92$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Diagnóstico}
+                \footnotesize
+                Os resíduos devem ser \textbf{ruído branco}:
+                \begin{itemize}
+                    \item FAC dos resíduos dentro das bandas.
+                    \item Ljung-Box: $Q(10)=4{,}27$; $p=0{,}93$ $\Rightarrow$ sem autocorrelação remanescente.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Se o diagnóstico falhar, volte à identificação. Prefira o modelo mais parcimonioso que passe nos testes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Previsão (22.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Cálculo para $h=1$}
+                \footnotesize
+                Últimos valores: $Y_{T-1}=101{,}16$; $Y_T=101{,}46$.
+                \[ \hat{Y}_{T+1}=\hat{\mu}+\hat{\alpha}_1(Y_T-\hat{\mu})+\hat{\alpha}_2(Y_{T-1}-\hat{\mu}) \]
+                \[ =100{,}51+0{,}457(0{,}95)+0{,}298(0{,}65)=\mathbf{101{,}14} \]
+                Para $h=2$, usa-se $\hat{Y}_{T+1}$ no lugar do valor desconhecido.
+            \end{block}
+            \begin{block}{Séries diferenciadas}
+                \footnotesize Se o modelo é ARIMA($p$,1,$q$), prevê-se $\Delta Y$ e ``integra-se'': $\hat{Y}_{T+1}=Y_T+\widehat{\Delta Y}_{T+1}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}ccc@{}}
+                    \toprule
+                    $h$ & Previsão & IC 95\%\\
+                    \midrule
+                    1 & 101,14 & [99,26; 103,01]\\
+                    2 & 101,08 & [99,02; 103,14]\\
+                    3 & 100,96 & [98,69; 103,23]\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item As previsões \textbf{retornam à média} 100,51 (série estacionária).
+                    \item Os intervalos \textbf{alargam} com o horizonte.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Outros aspectos de Box-Jenkins (22.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Questões práticas}
+                \footnotesize
+                \begin{itemize}
+                    \item Escolha de $p$ e $q$: várias especificações podem passar no diagnóstico; use CIA/CIS e desempenho fora da amostra.
+                    \item Sazonalidade: modelos SARIMA, com termos AR e MA sazonais.
+                    \item Exige séries relativamente longas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Críticas}
+                \footnotesize
+                \begin{itemize}
+                    \item Ateórico: não explica, só prevê.
+                    \item Pouco útil para avaliar políticas.
+                    \item Para o curto prazo, costuma superar modelos estruturais grandes.
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Avalie previsões com dados reservados: erro quadrático médio (EQM) e erro absoluto médio (EAM).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[VAR]{Vetores autorregressivos (22.9)}
+%% ===========================================================================
+
+\begin{frame}{O modelo VAR (22.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Ideia de Sims}
+                \footnotesize
+                Todas as variáveis são tratadas como endógenas; cada uma é regredida em defasagens de \textbf{todas}:
+                \[
+                \begin{aligned}
+                    Y_{1t}&=\alpha_1+\sum_{j=1}^{k}\beta_{1j}Y_{1,t-j}+\sum_{j=1}^{k}\gamma_{1j}Y_{2,t-j}+u_{1t}\\
+                    Y_{2t}&=\alpha_2+\sum_{j=1}^{k}\beta_{2j}Y_{1,t-j}+\sum_{j=1}^{k}\gamma_{2j}Y_{2,t-j}+u_{2t}
+                \end{aligned}
+                \]
+                Só há defasadas à direita: MQO equação a equação.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Usos}
+                \footnotesize
+                \begin{itemize}
+                    \item Previsão conjunta.
+                    \item Causalidade de Granger.
+                    \item \textbf{Funções de resposta a impulso}: efeito de um choque em uma variável sobre as outras ao longo do tempo.
+                    \item Decomposição da variância.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize Defasagens consomem gl rapidamente: com $m$ variáveis e $k$ defasagens, cada equação tem $mk+1$ parâmetros. Escolha $k$ por CIA/CIS.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: VAR simulado}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Processo verdadeiro ($T=200$)}
+                \footnotesize
+                $\begin{bmatrix}Y_{1t}\\Y_{2t}\end{bmatrix}=\begin{bmatrix}0{,}5&0{,}2\\0{,}1&0{,}4\end{bmatrix}\begin{bmatrix}Y_{1,t-1}\\Y_{2,t-1}\end{bmatrix}+u_t$
+            \end{block}
+            \begin{exampleblock}{Estimação (CIA escolhe $k=1$)}
+                \footnotesize
+                $\hat{Y}_{1t}=-0{,}04+0{,}585Y_{1,t-1}+0{,}211Y_{2,t-1}$\\
+                $\hat{Y}_{2t}=0{,}11+0{,}150Y_{1,t-1}+0{,}399Y_{2,t-1}$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resultados}
+                \footnotesize
+                \textbf{Granger} ($Y_2\to Y_1$): $F=12{,}7$; $p<0{,}001$.\\[3pt]
+                \textbf{Resposta de $Y_1$ a um choque unitário em $Y_2$}:\\
+                $h=0$: 0; \; $h=1$: 0,21; \; $h=2$: 0,21; \; $h=3$: 0,16.\\[3pt]
+                \textbf{Previsão} a partir de $(0{,}38;\ -0{,}43)$:\\
+                $h=1$: $(0{,}09;\ -0{,}00)$; \; $h=2$: $(0{,}01;\ 0{,}12)$.
+            \end{block}
+            \simplebox{\footnotesize O choque em $Y_2$ afeta $Y_1$ com defasagem e se dissipa: sistema estável.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Prós e contras do VAR}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Vantagens}
+                \footnotesize
+                \begin{itemize}
+                    \item Simples: não é preciso decidir o que é endógeno.
+                    \item Estimação por MQO.
+                    \item Previsões frequentemente melhores que as de modelos simultâneos complexos.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Problemas (livro)}
+                \footnotesize
+                \begin{itemize}
+                    \item Ateórico; difícil interpretar coeficientes individuais.
+                    \item Escolha da defasagem é crítica.
+                    \item Todas as variáveis devem ser estacionárias (ou cointegradas: VEC).
+                    \item Resposta a impulso depende da ordenação das variáveis.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize O livro ilustra o VAR com PIB e oferta de moeda (relação já vista nos testes de Granger do Cap. 17).}
+\end{frame}
+
+%% ===========================================================================
+\section[ARCH]{Volatilidade: ARCH e GARCH (22.10--22.11)}
+%% ===========================================================================
+
+\begin{frame}{Agrupamentos de volatilidade (22.10)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo ARCH(1) de Engle}
+                \footnotesize
+                Séries financeiras (câmbio, ações, inflação) alternam períodos calmos e turbulentos.
+                \[ u_t\sim N(0,\ \alpha_0+\alpha_1u_{t-1}^2) \]
+                A variância \textbf{condicional} depende do choque anterior. ARCH($p$): $\sigma_t^2=\alpha_0+\alpha_1u_{t-1}^2+\dots+\alpha_pu_{t-p}^2$.
+            \end{block}
+            \begin{block}{GARCH(1,1) de Bollerslev}
+                \footnotesize
+                \[ \sigma_t^2=\alpha_0+\alpha_1u_{t-1}^2+\alpha_2\sigma_{t-1}^2 \]
+                Parcimonioso: equivale a um ARCH de ordem alta.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.4cm, xmin=0, xmax=60, ymin=-5, ymax=5, ticks=none, title={\tiny Retornos com volatilidade agrupada}]
+                    \addplot[blue_theme] coordinates {(0,0.3) (2,-0.4) (4,0.5) (6,-0.2) (8,0.4) (10,-0.6) (12,0.3) (14,-0.5) (16,2.5) (18,-3.1) (20,2.8) (22,-3.6) (24,3.2) (26,-2.4) (28,1.5) (30,-0.8) (32,0.5) (34,-0.3) (36,0.6) (38,-0.4) (40,0.2) (42,-2.2) (44,3.4) (46,-2.9) (48,2.1) (50,-1.2) (52,0.6) (54,-0.4) (56,0.3) (58,-0.2) (60,0.4)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração didática.}
+            \alertbox{\footnotesize ARCH é heterocedasticidade \textbf{condicional} no tempo: prever a volatilidade é tão importante quanto prever o nível (risco, opções).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 5: teste de efeito ARCH}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Teste ML de Engle}
+                \footnotesize
+                \begin{enumerate}
+                    \item Estime o modelo da média e obtenha $\hat{u}_t$.
+                    \item Regrida $\hat{u}_t^2$ em $\hat{u}_{t-1}^2,\dots,\hat{u}_{t-p}^2$.
+                    \item $nR^2\sim\chi^2_p$ sob $H_0$: sem ARCH.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Retornos simulados ($T=500$)}
+                \footnotesize
+                Verdadeiro: $\sigma_t^2=0{,}2+0{,}6u_{t-1}^2$.\\[3pt]
+                Regressão auxiliar:
+                \[ \hat{u}_t^2=\underset{(t=6{,}95)}{0{,}267}+\underset{(t=10{,}09)}{0{,}412}\hat{u}_{t-1}^2 \]
+                $nR^2=\mathbf{84{,}9}>\chi^2_{0{,}05;1}=3{,}84$ $\Rightarrow$ efeito ARCH presente.
+            \end{exampleblock}
+            \simplebox{\footnotesize A estimação eficiente é por máxima verossimilhança (pacote \texttt{arch} em Python).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos finais do livro (22.11)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Aplicações}
+                \footnotesize
+                \begin{itemize}
+                    \item Ex. 22.3: causalidade entre o índice de ofertas de emprego e o desemprego.
+                    \item Ex. 22.4: modelagem da taxa de câmbio iene/dólar.
+                    \item Ex. 22.5: efeito ARCH na inflação dos EUA.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Mensagem do capítulo}
+                \footnotesize
+                Bons previsores combinam: estacionariedade verificada, modelos parcimoniosos, diagnóstico rigoroso dos resíduos e avaliação fora da amostra.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: ARIMA, VAR e ARCH}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import acf, pacf
+from statsmodels.tsa.api import VAR
+from statsmodels.stats.diagnostic import (acorr_ljungbox,
+                                          het_arch)
+print(acf(y, nlags=3), pacf(y, nlags=3))
+for o in [(1, 0, 0), (2, 0, 0), (1, 0, 1)]:
+    print(o, ARIMA(y, order=o).fit().aic)
+m = ARIMA(y, order=(2, 0, 0)).fit()
+print(acorr_ljungbox(m.resid, lags=[10]))
+print(m.get_forecast(3).summary_frame(alpha=0.05))
+v = VAR(Y).fit(maxlags=4, ic="aic")
+print(v.test_causality(0, [1], kind="f"))
+print(het_arch(r, nlags=1))       # (LM, p, F, p)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                CIA: 433,3; 421,3; 423,5\\
+                Ljung-Box: $p=0{,}93$\\
+                Previsões: 101,14; 101,08; 100,96\\
+                Granger: $F=12{,}7$\\
+                ARCH LM: 84,9
+            \end{block}
+            \simplebox{\footnotesize \texttt{v.irf(4).plot()} desenha as respostas a impulso.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 6: escolhendo o modelo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                A série de vendas mensais de uma loja ($n=96$) tem DFA $\tau=-1{,}2$ em nível e $-8{,}5$ em primeira diferença. Na diferença, a FAC é significativa só na defasagem 1 e a FACP decai.\\
+                (a) Qual o $d$? (b) Qual o modelo? (c) Como prever o nível?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 6: escolhendo o modelo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                A série de vendas mensais de uma loja ($n=96$) tem DFA $\tau=-1{,}2$ em nível e $-8{,}5$ em primeira diferença. Na diferença, a FAC é significativa só na defasagem 1 e a FACP decai.\\
+                (a) Qual o $d$? (b) Qual o modelo? (c) Como prever o nível?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Nível $I(1)$, diferença estacionária: $d=1$.\\[3pt]
+                \textbf{(b)} FAC corta após 1 e FACP decai: MA(1) na diferença $\Rightarrow$ \textbf{ARIMA(0,1,1)}.\\[3pt]
+                \textbf{(c)} $\hat{Y}_{T+1}=Y_T+\widehat{\Delta Y}_{T+1}$; para $h>1$, $\widehat{\Delta Y}=\hat{\mu}$ (o MA(1) só ``lembra'' um período).\\[3pt]
+                Antes, verifique a sazonalidade mensal (SARIMA).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{ARIMA e Box-Jenkins}
+                \footnotesize
+                \begin{itemize}
+                    \item AR($p$), MA($q$), ARMA($p,q$), ARIMA($p,d,q$).
+                    \item Identificação: FAC e FACP (Tabela 22.1).
+                    \item Estimação, diagnóstico (Ljung-Box) e previsão.
+                    \item Previsões de séries estacionárias voltam à média; intervalos alargam.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{VAR e volatilidade}
+                \footnotesize
+                \begin{itemize}
+                    \item VAR: todas endógenas; MQO por equação; Granger e resposta a impulso.
+                    \item ARCH/GARCH: variância condicional variável no tempo.
+                    \item Teste ARCH: $nR^2$ da regressão de $\hat{u}_t^2$ em suas defasagens.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seções 22.2 e 22.3: processos e metodologia BJ.
+                    \item Seções 22.4 a 22.7: identificação, estimação, diagnóstico e previsão.
+                    \item Seção 22.9: VAR.
+                    \item Seção 22.10: ARCH e GARCH.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade final}
+                \footnotesize
+                Com o IPCA mensal (SGS/BCB), aplique Box-Jenkins, reserve os últimos 12 meses e compare a previsão do ARIMA com a de um VAR (IPCA e Selic) pelo EQM. Teste efeito ARCH nos retornos diários do Ibovespa.
+            \end{exampleblock}
+            \begin{block}{Fechamento do curso}
+                \footnotesize Do modelo de duas variáveis à previsão: a econometria como ferramenta para quantificar, testar e prever.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

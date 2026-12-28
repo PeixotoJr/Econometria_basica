@@ -57,12 +57,12 @@ Cap. 7 (regressão múltipla) e Cap. 8 (testes $t$ e $F$, teste de Chow); modelo
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap09_aula.pdf](slides/cap09_aula.pdf) |
+| Fonte LaTeX | [cap09_aula.tex](slides/cap09_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap09/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap09/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

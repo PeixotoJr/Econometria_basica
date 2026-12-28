@@ -7,10 +7,10 @@ Não no início. Os exemplos em Python são acompanhados de explicação linha a
 Python 3.11 ou superior. Instale as dependências com `pip install -r requirements.txt`; as versões estão fixadas para que todos obtenham os mesmos números.
 
 **Posso usar o Google Colab?**
-Sim. Os links "Abrir no Colab" aparecerão nas páginas dos capítulos quando o repositório estiver publicado. Até lá, faça o upload do notebook manualmente.
+Sim. Os links "Abrir no Colab" aparecerão nas páginas dos capítulos quando o repositório estiver publicado. O notebook procura a raiz do repositório (o arquivo `pyproject.toml`) para achar o pacote e os dados; no Colab, clone o repositório antes (`!git clone <url>` e `%cd econometria-basica`).
 
-**Por que os dados do livro não estão no repositório?**
-As tabelas do Gujarati são material protegido por direitos autorais. Veja [dados/livro/README.md](../dados/livro/README.md) para saber como usar o arquivo que você obteve legalmente. Os exemplos usam, sempre que possível, bases didáticas próprias ou dados públicos.
+**Posso usar as tabelas do livro que estão em `dados/livro/`?**
+Sim, para estudar. Só as quatro tabelas usadas nas aulas foram incluídas, com citação; elas continuam sob os direitos da editora e não estão cobertas pelas licenças do repositório. Veja [dados/livro/README.md](../dados/livro/README.md).
 
 **Os números do meu código não batem com os dos slides. E agora?**
 Confira, nesta ordem: (1) versões das bibliotecas (`pip freeze` comparado a `requirements.txt`); (2) semente aleatória; (3) a base de dados (número de linhas e período). Se o problema persistir, abra uma *issue* do tipo "Erro conceitual ou de cálculo".

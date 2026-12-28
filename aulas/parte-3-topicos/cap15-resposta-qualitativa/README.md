@@ -54,12 +54,12 @@ Cap. 4 (máxima verossimilhança), Cap. 9 (dummies como regressores), Cap. 11 (M
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap15_aula.pdf](slides/cap15_aula.pdf) |
+| Fonte LaTeX | [cap15_aula.tex](slides/cap15_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap15/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap15/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

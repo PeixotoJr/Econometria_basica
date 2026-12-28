@@ -53,12 +53,12 @@ Caps. 18 e 19 (viés de simultaneidade, forma reduzida, identificação); Cap. 1
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap20_aula.pdf](slides/cap20_aula.pdf) |
+| Fonte LaTeX | [cap20_aula.tex](slides/cap20_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap20/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap20/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

@@ -27,4 +27,4 @@
 - Banco Central do Brasil — Sistema Gerenciador de Séries Temporais (SGS): <https://www3.bcb.gov.br/sgspub/>
 - IPECE — Instituto de Pesquisa e Estratégia Econômica do Ceará: <https://www.ipece.ce.gov.br/>
 
-O arquivo BibTeX usado pelos slides é `slides/libs/referencias_econometria.bib` (Fase 2).
+O arquivo BibTeX usado pelos slides é [`slides/libs/referencias_econometria.bib`](../slides/libs/referencias_econometria.bib).

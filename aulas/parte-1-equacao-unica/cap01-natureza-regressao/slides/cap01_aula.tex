@@ -1,0 +1,1045 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 1 (aula de 2h)
+%% A natureza da análise de regressão
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 1]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 1 -- A natureza da análise de regressão}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Livro:} Gujarati e Porter, \textit{Econometria Básica}, 5ª ed.
+                    \item \textbf{Capítulo 1:} A natureza da análise de regressão.
+                    \item \textbf{Seções:} 1.1 a 1.7, com a metodologia da econometria da Introdução (I.3) como motivação.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Quando a renda de uma família aumenta R\$ 100, \textbf{em média}, quanto aumenta o seu consumo? E como medir isso com dados?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro da aula}
+                \footnotesize
+                \begin{enumerate}
+                    \item Motivação e metodologia
+                    \item Origem e sentido moderno da regressão
+                    \item Estatística $\times$ determinística
+                    \item Regressão $\times$ causação
+                    \item Regressão $\times$ correlação
+                    \item Terminologia e notação
+                    \item Natureza e fontes dos dados
+                    \item Síntese e roteiro de estudo
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos de aprendizagem}
+    Ao final da aula, o estudante deverá ser capaz de:
+    \vspace{0.2cm}
+    \begin{block}{Competências}
+        \small
+        \begin{enumerate}
+            \item \textbf{Explicar} o que é análise de regressão e o conceito de média condicional $E(Y\mid X)$.
+            \item \textbf{Diferenciar} relações estatísticas de relações determinísticas.
+            \item \textbf{Distinguir} regressão, correlação e causação.
+            \item \textbf{Calcular} e \textbf{interpretar} o coeficiente de correlação $r$.
+            \item \textbf{Identificar} variável dependente e variáveis explicativas em um problema econômico.
+            \item \textbf{Classificar} dados (série temporal, corte transversal, painel) e escalas de medida.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Pré-requisitos}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Estatística}
+                \footnotesize
+                \begin{itemize}
+                    \item Média, variância e desvio padrão.
+                    \item Covariância entre duas variáveis.
+                    \item Ideia de variável aleatória e de distribuição de probabilidade.
+                    \item Valor esperado: $E(Y)$ como média populacional.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Matemática}
+                \footnotesize
+                \begin{itemize}
+                    \item Equação da reta: $Y = a + bX$.
+                    \item Inclinação como taxa de variação $\Delta Y/\Delta X$.
+                    \item Somatório: $\sum_{i=1}^{n} X_i$.
+                    \item Notação de desvios: $x_i = X_i - \bar{X}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \simplebox{\footnotesize Revisão rápida: $\bar{X} = \frac{1}{n}\sum X_i$; \quad $S_X^2 = \frac{1}{n-1}\sum (X_i-\bar{X})^2$; \quad $\operatorname{cov}(X,Y) = \frac{1}{n-1}\sum (X_i-\bar{X})(Y_i-\bar{Y})$.}
+\end{frame}
+
+%% ===========================================================================
+\section{Motivação}
+%% ===========================================================================
+
+\begin{frame}{O problema econômico}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Teoria: a lei psicológica de Keynes}
+                \footnotesize
+                As pessoas aumentam o consumo quando a renda aumenta, mas \textbf{não na mesma proporção}.\\[3pt]
+                Propensão marginal a consumir (PMgC): \; $0 < \text{PMgC} < 1$.
+            \end{block}
+            \begin{exampleblock}{Pergunta de pesquisa}
+                \footnotesize
+                Qual é o valor numérico da PMgC na economia? A evidência empírica confirma que ela está entre 0 e 1?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Por que isso importa?}
+                \footnotesize
+                \begin{itemize}
+                    \item Multiplicador keynesiano: $1/(1-\text{PMgC})$.
+                    \item Política fiscal e efeito de transferências de renda.
+                    \item Planejamento de empresas de bens de consumo.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize A teoria dá o \textbf{sinal}; a econometria dá a \textbf{magnitude} e o grau de \textbf{incerteza}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Metodologia da econometria (Introdução, I.3)}
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw=blue_theme, fill=white, rounded corners, minimum width=2.9cm, minimum height=0.62cm, font=\scriptsize, align=center},
+        arr/.style={-{Stealth[length=2mm]}, blue_theme, thick}]
+        \node[box] (a) at (0,0) {1. Teoria ou hipótese};
+        \node[box] (b) at (3.6,0) {2. Modelo matemático};
+        \node[box] (c) at (7.2,0) {3. Modelo econométrico};
+        \node[box] (d) at (10.8,0) {4. Obtenção dos dados};
+        \node[box] (e) at (10.8,-1.3) {5. Estimação};
+        \node[box] (f) at (7.2,-1.3) {6. Teste de hipóteses};
+        \node[box] (g) at (3.6,-1.3) {7. Previsão};
+        \node[box] (h) at (0,-1.3) {8. Controle e política};
+        \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+        \draw[arr] (e)--(f); \draw[arr] (f)--(g); \draw[arr] (g)--(h);
+    \end{tikzpicture}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Modelo matemático (exato)}
+                \footnotesize
+                \[ Y = \beta_1 + \beta_2 X, \qquad 0<\beta_2<1 \]
+                $Y$: consumo; \; $X$: renda; \; $\beta_2$: PMgC.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Modelo econométrico (estocástico)}
+                \footnotesize
+                \[ Y = \beta_1 + \beta_2 X + u \]
+                $u$: termo de erro (\textit{disturbance term}), que capta tudo o que afeta o consumo além da renda.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A função consumo estimada no livro}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Resultado (Introdução, eq. I.3.3)}
+                \footnotesize
+                Despesas de consumo pessoal ($Y$) e PIB ($X$) dos EUA, 1960--2005, em bilhões de dólares de 2000:
+                \[ \hat{Y}_t = -299{,}5913 + 0{,}7218\,X_t \]
+                O ``chapéu'' indica \textbf{valor estimado}.
+            \end{block}
+            \begin{exampleblock}{Interpretação econômica}
+                \footnotesize
+                \begin{itemize}
+                    \item +US\$ 1 de renda real $\Rightarrow$ cerca de +US\$ 0,72 de consumo, \textbf{em média}.
+                    \item PMgC $\approx 0{,}72$: entre 0 e 1, como prevê Keynes.
+                    \item Multiplicador implícito: $1/(1-0{,}72) \approx 3{,}6$.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{O que ainda falta saber?}
+                \footnotesize
+                \begin{itemize}
+                    \item 0,72 é \textbf{estatisticamente} diferente de 1? (Cap. 5)
+                    \item Quão precisa é a estimativa? (Cap. 3)
+                    \item Faltam variáveis, como riqueza e juros? (Caps. 7 e 13)
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Esta aula constrói a linguagem básica: o que significa ``regredir'' $Y$ em $X$ e o que a regressão \textbf{pode} e \textbf{não pode} dizer.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Regressão]{O que é regressão}
+%% ===========================================================================
+
+\begin{frame}{Origem histórica do termo (1.1)}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Francis Galton}
+                \footnotesize
+                \begin{itemize}
+                    \item Estudou a altura de pais e filhos.
+                    \item Pais muito altos tendem a ter filhos altos, mas, \textbf{em média}, menos altos que eles; pais muito baixos têm filhos, em média, menos baixos.
+                    \item A altura média dos filhos ``regride'' para a média da população: \textbf{regressão à mediocridade}.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Karl Pearson}
+                \footnotesize
+                Confirmou a ``lei da regressão universal'' com mais de mil registros de alturas de famílias.
+            \end{block}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=4.4cm, xmin=155, xmax=195, ymin=155, ymax=195,
+                    xlabel={\tiny Altura do pai (cm)}, ylabel={\tiny Altura média do filho (cm)},
+                    tick label style={font=\tiny}, xtick={160,175,190}, ytick={160,175,190}]
+                    \addplot[gray, dashed, domain=155:195] {x};
+                    \addplot[red, thick, domain=157:193] {175+0.5*(x-175)};
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(160,167.5) (165,170) (170,172.5) (175,175) (180,177.5) (185,180) (190,182.5)};
+                    \node[font=\tiny, gray] at (axis cs:186,193) {45°};
+                    \node[font=\tiny, red] at (axis cs:166,178) {médias};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração didática: a reta das médias é menos inclinada que a de 45°.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A interpretação moderna da regressão (1.2)}
+    \begin{block}{Definição}
+        \small
+        A análise de regressão estuda a \textbf{dependência} de uma variável, a \textbf{variável dependente}, em relação a uma ou mais \textbf{variáveis explicativas}, com o objetivo de estimar e/ou prever o \textbf{valor médio populacional} da dependente a partir de valores conhecidos ou fixados das explicativas.
+    \end{block}
+    \vspace{0.1cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Em símbolos}
+                \footnotesize
+                \[ E(Y \mid X_i) = f(X_i) \]
+                Lê-se: valor esperado de $Y$ \textbf{dado} $X = X_i$ (média condicional).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Ponto-chave}
+                \footnotesize
+                A regressão descreve como a \textbf{média} de $Y$ muda com $X$; ela não prevê exatamente o valor de cada indivíduo.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Médias condicionais: a ideia visual}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.6cm, height=4.6cm, xmin=1, xmax=7, ymin=0.5, ymax=4.5,
+                    xlabel={\scriptsize Renda familiar $X$ (R\$ mil)}, ylabel={\scriptsize Consumo $Y$ (R\$ mil)},
+                    tick label style={font=\tiny}, xtick={2,3,4,5,6}]
+                    \addplot[only marks, mark=*, mark size=1.1pt, blue_theme] coordinates {
+                        (2,1.2) (2,1.4) (2,1.6) (2,1.8) (2,2.0)
+                        (3,1.7) (3,1.9) (3,2.1) (3,2.3) (3,2.5)
+                        (4,2.2) (4,2.4) (4,2.6) (4,2.8) (4,3.0)
+                        (5,2.7) (5,2.9) (5,3.1) (5,3.3) (5,3.5)
+                        (6,3.2) (6,3.4) (6,3.6) (6,3.8) (6,4.0)};
+                    \addplot[only marks, mark=square*, mark size=1.8pt, red] coordinates {(2,1.6) (3,2.1) (4,2.6) (5,3.1) (6,3.6)};
+                    \addplot[red, thick, domain=1.5:6.5] {0.6+0.5*x};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Dados didáticos: 5 famílias por nível de renda.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Leitura do gráfico}
+                \footnotesize
+                \begin{itemize}
+                    \item Para cada $X$ há uma \textbf{distribuição} de $Y$ (pontos azuis).
+                    \item Os quadrados vermelhos são as \textbf{médias condicionais} $E(Y\mid X)$.
+                    \item A reta que liga as médias é a \textbf{reta de regressão}.
+                    \item Aqui: $E(Y\mid X) = 0{,}6 + 0{,}5X$.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Cada R\$ 1 mil a mais de renda eleva o consumo \textbf{médio} em R\$ 500.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos de perguntas de regressão (1.2)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{3.4cm}p{3.2cm}p{5.6cm}@{}}
+        \toprule
+        \textbf{Variável dependente} & \textbf{Explicativa(s)} & \textbf{Pergunta econômica}\\
+        \midrule
+        Consumo das famílias & Renda & Qual é a PMgC?\\
+        Quantidade demandada & Preço & Qual é a elasticidade-preço da demanda?\\
+        Variação dos salários & Desemprego & A curva de Phillips é negativamente inclinada?\\
+        Saldo monetário em relação à renda ($k$) & Inflação & Inflação alta reduz a moeda retida?\\
+        Vendas & Gastos com propaganda & Qual o retorno de R\$ 1 em publicidade?\\
+        Produção agrícola & Chuva, temperatura, fertilizante & Quanto a chuva afeta a safra?\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize Em todos os casos o interesse está no comportamento \textbf{médio} da variável dependente, dado o valor das explicativas.}
+\end{frame}
+
+%% ===========================================================================
+\section[Estat. $\times$ determ.]{Estatística $\times$ determinística}
+%% ===========================================================================
+
+\begin{frame}{Relações estatísticas versus determinísticas (1.3)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Relação determinística}
+                \footnotesize
+                Valor exato de $Y$ dado $X$. Ex.: lei da gravitação de Newton,
+                \[ F = k\,\frac{m_1 m_2}{r^2}. \]
+                Erros, se existirem, são de medição e desprezíveis.
+            \end{block}
+            \begin{block}{Relação estatística}
+                \footnotesize
+                $Y$ é \textbf{aleatória} (estocástica): para o mesmo $X$, há valores diferentes de $Y$, descritos por uma \textbf{distribuição de probabilidade}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Exemplo do livro: safra agrícola}
+                \footnotesize
+                A produção depende de temperatura, chuva, sol e fertilizante, mas \textbf{não} pode ser prevista com exatidão:
+                \begin{itemize}
+                    \item há erros de medida;
+                    \item há fatores que não conseguimos observar;
+                    \item há variação intrinsecamente aleatória.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize A análise de regressão trata de relações \textbf{estatísticas}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Visualizando a diferença}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=4.2cm, xmin=0, xmax=10, ymin=0, ymax=12,
+                    xlabel={\tiny $X$}, ylabel={\tiny $Y$}, tick label style={font=\tiny}, title={\scriptsize Determinística}]
+                    \addplot[red, thick, domain=0.5:9.5] {1+x};
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(1,2) (2,3) (3,4) (4,5) (5,6) (6,7) (7,8) (8,9) (9,10)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Todos os pontos sobre a reta: $Y = 1 + X$.}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=4.2cm, xmin=0, xmax=10, ymin=0, ymax=12,
+                    xlabel={\tiny $X$}, ylabel={\tiny $Y$}, tick label style={font=\tiny}, title={\scriptsize Estatística}]
+                    \addplot[red, thick, domain=0.5:9.5] {1+x};
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(1,2.8) (2,2.1) (3,4.9) (4,4.2) (5,7.1) (6,6.0) (7,8.9) (8,8.1) (9,10.6) (1.5,1.6) (4.5,6.3) (7.5,7.2)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Pontos dispersos: $Y = 1 + X + u$.}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \simplebox{\footnotesize O desvio vertical de cada ponto em relação à reta é o efeito de tudo o que não está em $X$: é a origem do \textbf{termo de erro} $u$ (Cap. 2).}
+\end{frame}
+
+%% ===========================================================================
+\section[Causação]{Regressão $\times$ causação}
+%% ===========================================================================
+
+\begin{frame}{Regressão versus causação (1.4)}
+    \begin{block}{Princípio}
+        \small
+        Uma relação estatística, por mais forte e sugestiva que seja, \textbf{nunca} estabelece, por si só, uma relação causal. A ideia de causalidade deve vir de fora da estatística: da \textbf{teoria} econômica ou do bom senso.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Exemplo do livro}
+                \footnotesize
+                A safra depende da chuva, e não o contrário: não há razão para supor que a produção agrícola cause chuva. A direção vem do conhecimento do fenômeno, não dos dados.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Exemplo econômico}
+                \footnotesize
+                Na função consumo, a teoria diz que a renda determina o consumo. Mas, no agregado, o consumo também afeta a renda (PIB): o problema de \textbf{causalidade em duas vias} reaparece no Cap. 18.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Por que associação não é causalidade}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}[node distance=1.2cm,
+                v/.style={draw=blue_theme, fill=white, rounded corners, minimum width=2.1cm, minimum height=0.6cm, font=\scriptsize, align=center},
+                arr/.style={-{Stealth[length=2mm]}, thick}]
+                \node[v] (z) at (1.6,1.5) {Habilidade\\(não observada)};
+                \node[v] (x) at (0,0) {Educação $X$};
+                \node[v] (y) at (3.2,0) {Salário $Y$};
+                \draw[arr, blue_theme] (x)--(y) node[midway, below, font=\tiny] {efeito causal?};
+                \draw[arr, red] (z)--(x);
+                \draw[arr, red] (z)--(y);
+            \end{tikzpicture}
+
+            \vspace{0.2cm}
+            {\tiny Diagrama de confundimento (\textit{confounding}).}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Fontes de associação sem causalidade}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Fator comum} omitido (habilidade afeta educação e salário).
+                    \item \textbf{Causalidade reversa} ($Y$ afeta $X$).
+                    \item \textbf{Coincidência} em séries com tendência (regressão espúria, Cap. 21).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \alertbox{\footnotesize Regra prática: diga ``está \textbf{associado} a'', a menos que a teoria e o desenho do estudo sustentem ``\textbf{causa}''.}
+\end{frame}
+
+%% ===========================================================================
+\section[Correlação]{Regressão $\times$ correlação}
+%% ===========================================================================
+
+\begin{frame}{Regressão versus correlação (1.5)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análise de correlação}
+                \footnotesize
+                \begin{itemize}
+                    \item Mede o \textbf{grau de associação linear} entre duas variáveis.
+                    \item É \textbf{simétrica}: $r_{XY} = r_{YX}$.
+                    \item Trata \textbf{ambas} as variáveis como aleatórias.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Análise de regressão}
+                \footnotesize
+                \begin{itemize}
+                    \item Estima a \textbf{média} de $Y$ a partir de $X$.
+                    \item É \textbf{assimétrica}: há uma dependente e explicativas.
+                    \item $Y$ é aleatória; $X$ é tratada como fixa em amostras repetidas (ou analisada condicionalmente a $X$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{exampleblock}{Exemplo}
+        \footnotesize
+        Correlação: ``notas de matemática e de estatística andam juntas?'' (nenhuma variável é ``a explicada'').\\
+        Regressão: ``quanto aumenta, em média, a nota de estatística por ponto a mais em matemática?''
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{O coeficiente de correlação amostral}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                Com desvios $x_i = X_i - \bar{X}$ e $y_i = Y_i - \bar{Y}$:
+                \[
+                    r = \frac{\sum x_i y_i}{\sqrt{\sum x_i^2 \sum y_i^2}}
+                      = \frac{\operatorname{cov}(X,Y)}{S_X S_Y}.
+                \]
+            \end{block}
+            \begin{block}{Propriedades}
+                \footnotesize
+                \begin{itemize}
+                    \item $-1 \le r \le 1$; o sinal é o da covariância.
+                    \item Não depende de unidades nem da origem.
+                    \item Mede só associação \textbf{linear}.
+                    \item $r = 0$ não implica independência.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=3.4cm, height=3.0cm, ticks=none, title={\tiny $r\approx 0{,}95$}, xmin=0, xmax=6, ymin=0, ymax=6]
+                    \addplot[only marks, mark=*, mark size=0.9pt, blue_theme] coordinates {(1,1.2) (1.5,1.4) (2,2.3) (2.5,2.2) (3,3.1) (3.5,3.3) (4,4.4) (4.5,4.2) (5,5.1)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=3.4cm, height=3.0cm, ticks=none, title={\tiny $r\approx -0{,}95$}, xmin=0, xmax=6, ymin=0, ymax=6]
+                    \addplot[only marks, mark=*, mark size=0.9pt, red] coordinates {(1,5.1) (1.5,4.4) (2,4.2) (2.5,3.6) (3,3.0) (3.5,2.4) (4,2.2) (4.5,1.3) (5,1.0)};
+                \end{axis}
+            \end{tikzpicture}\\
+            \begin{tikzpicture}
+                \begin{axis}[width=3.4cm, height=3.0cm, ticks=none, title={\tiny $r\approx 0$}, xmin=0, xmax=6, ymin=0, ymax=6]
+                    \addplot[only marks, mark=*, mark size=0.9pt, gray] coordinates {(1,3.5) (1.5,1.4) (2,4.8) (2.5,2.2) (3,3.1) (3.5,5.0) (4,1.4) (4.5,4.0) (5,2.5)};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{tikzpicture}
+                \begin{axis}[width=3.4cm, height=3.0cm, ticks=none, title={\tiny $r=0$, mas $Y=X^2$}, xmin=-2.5, xmax=2.5, ymin=-0.5, ymax=4.5]
+                    \addplot[only marks, mark=*, mark size=0.9pt, green_ufc] coordinates {(-2,4) (-1.5,2.25) (-1,1) (-0.5,0.25) (0,0) (0.5,0.25) (1,1) (1.5,2.25) (2,4)};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 1 (parte 1): correlação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Contexto e dados (didáticos)}
+                \footnotesize
+                Cinco estudantes: horas semanais de estudo ($X$) e nota na prova ($Y$, de 0 a 10).
+                \begin{center}
+                    \begin{tabular}{ccccc}
+                        \toprule
+                        $X_i$ & $Y_i$ & $x_i$ & $y_i$ & $x_iy_i$\\
+                        \midrule
+                        2 & 4 & $-4$ & $-2{,}6$ & 10,4\\
+                        4 & 5 & $-2$ & $-1{,}6$ & 3,2\\
+                        6 & 7 & 0 & 0,4 & 0\\
+                        8 & 8 & 2 & 1,4 & 2,8\\
+                        10 & 9 & 4 & 2,4 & 9,6\\
+                        \midrule
+                        \multicolumn{4}{r}{$\sum x_iy_i =$} & \textbf{26}\\
+                        \bottomrule
+                    \end{tabular}
+                \end{center}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{Passo 1 -- médias:} $\bar{X} = 30/5 = 6$; \; $\bar{Y} = 33/5 = 6{,}6$.\\[3pt]
+                \textbf{Passo 2 -- somas de quadrados:}\\
+                $\sum x_i^2 = 16+4+0+4+16 = 40$\\
+                $\sum y_i^2 = 6{,}76+2{,}56+0{,}16+1{,}96+5{,}76 = 17{,}2$\\[3pt]
+                \textbf{Passo 3 -- correlação:}
+                \[ r = \frac{26}{\sqrt{40 \times 17{,}2}} = \frac{26}{26{,}23} = \mathbf{0{,}991} \]
+            \end{block}
+            \alertbox{\footnotesize Associação linear positiva muito forte entre horas de estudo e nota.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 1 (parte 2): regressão nos dois sentidos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Duas regressões, duas respostas}
+                \footnotesize
+                \textbf{$Y$ sobre $X$} (nota explicada pelas horas):
+                \[ b_{YX} = \frac{\sum x_iy_i}{\sum x_i^2} = \frac{26}{40} = \mathbf{0{,}65}, \quad \hat{Y} = 2{,}70 + 0{,}65X \]
+                \textbf{$X$ sobre $Y$} (horas explicadas pela nota):
+                \[ b_{XY} = \frac{\sum x_iy_i}{\sum y_i^2} = \frac{26}{17{,}2} = \mathbf{1{,}512} \]
+                \textbf{Verificação:} $b_{YX}\cdot b_{XY} = 0{,}65 \times 1{,}512 = 0{,}983 = r^2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Interpretação estatística}
+                \footnotesize
+                \begin{itemize}
+                    \item $r$ é o mesmo nos dois sentidos; as regressões \textbf{não} são inversas: $1/1{,}512 = 0{,}66 \neq 0{,}65$.
+                    \item Escolher qual variável é $Y$ é uma decisão \textbf{teórica}.
+                    \item Cada hora semanal a mais de estudo está associada a \textbf{0,65 ponto} a mais na nota, em média.
+                \end{itemize}
+            \end{exampleblock}
+            \begin{alertblock}{Limitação}
+                \footnotesize $n=5$ e dados didáticos; motivação pode afetar horas e nota (confundimento).
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo 1 em Python}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+import statsmodels.api as sm
+
+horas = np.array([2, 4, 6, 8, 10])
+nota  = np.array([4, 5, 7, 8, 9])
+
+r = np.corrcoef(horas, nota)[0, 1]
+yx = sm.OLS(nota, sm.add_constant(horas)).fit()
+xy = sm.OLS(horas, sm.add_constant(nota)).fit()
+
+print(round(r, 4))
+print(yx.params, xy.params)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Saída}
+                \footnotesize
+                \texttt{r = 0.9912}\\
+                $Y$ sobre $X$: const $=2{,}70$; inclinação $=0{,}65$\\
+                $X$ sobre $Y$: const $=-3{,}977$; inclinação $=1{,}512$
+            \end{block}
+            \begin{block}{O que o código faz}
+                \footnotesize
+                \begin{itemize}
+                    \item \texttt{corrcoef}: matriz de correlações.
+                    \item \texttt{add\_constant}: inclui o intercepto.
+                    \item \texttt{OLS(...).fit()}: estima a reta por mínimos quadrados (método visto no Cap. 3).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Notação]{Terminologia e notação}
+%% ===========================================================================
+
+\begin{frame}{Terminologia (1.6)}
+    \centering\footnotesize
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Variável $Y$} & \textbf{Variáveis $X$}\\
+        \midrule
+        Variável dependente & Variável explicativa\\
+        Variável explicada & Variável independente\\
+        Previsto & Previsor\\
+        Regressando & Regressor\\
+        Resposta & Estímulo\\
+        Endógena & Exógena\\
+        Resultado (\textit{outcome}) & Covariável\\
+        Variável controlada & Variável de controle\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \alertbox{\footnotesize Neste curso usaremos sobretudo \textbf{dependente/explicativa} e \textbf{regressando/regressor}. ``Independente'' é evitado: os regressores podem ser correlacionados entre si (Cap. 10).}
+\end{frame}
+
+\begin{frame}{Notação (1.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Tipos de regressão}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Simples} (duas variáveis): $Y$ depende de um único $X$.
+                    \item \textbf{Múltipla}: $Y$ depende de $X_2, X_3, \dots, X_k$.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Índices}
+                \footnotesize
+                \begin{itemize}
+                    \item $i$: observação de \textbf{corte transversal} ($i = 1, \dots, n$).
+                    \item $t$: observação de \textbf{série temporal} ($t = 1, \dots, T$).
+                    \item $X_{ki}$: $i$-ésima observação da variável $X_k$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Convenções do livro}
+                \footnotesize
+                \begin{itemize}
+                    \item $Y$: dependente; $X$: explicativas.
+                    \item $X_2, X_3, \dots$: o índice 1 fica reservado ao intercepto $\beta_1$.
+                    \item $\beta$: parâmetros \textbf{populacionais} (desconhecidos).
+                    \item $\hat{\beta}$: \textbf{estimadores}/estimativas obtidos da amostra.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \simplebox{\footnotesize Ex.: $Y_i = \beta_1 + \beta_2 X_{2i} + \beta_3 X_{3i} + u_i$ (consumo, renda e riqueza da família $i$).}
+\end{frame}
+
+%% ===========================================================================
+\section[Dados]{Natureza dos dados}
+%% ===========================================================================
+
+\begin{frame}{Tipos de dados (1.7)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{2.6cm}p{4.4cm}p{5.2cm}@{}}
+        \toprule
+        \textbf{Tipo} & \textbf{Definição} & \textbf{Exemplo}\\
+        \midrule
+        Série temporal & Uma unidade observada em vários períodos (diário, mensal, trimestral, anual) & IPCA mensal do Brasil, 2010--2024\\[3pt]
+        Corte transversal & Várias unidades observadas em um mesmo período & Renda de 5.000 domicílios em 2022\\[3pt]
+        Combinados / painel & As \textbf{mesmas} unidades acompanhadas ao longo do tempo & PIB dos 184 municípios do Ceará, 2015--2021\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Séries temporais}
+                \footnotesize Exigem atenção à \textbf{estacionariedade}: média e variância que não mudam sistematicamente no tempo (Cap. 21).
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Corte transversal}
+                \footnotesize Sujeito à \textbf{heterogeneidade}: unidades de tamanhos muito diferentes (Cap. 11).
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Dados em painel: um exemplo do livro}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Tabela 1.2 (investimentos, 1935--1954)}
+                \footnotesize
+                \begin{itemize}
+                    \item 4 empresas norte-americanas acompanhadas por 20 anos.
+                    \item Variáveis: investimento bruto, valor da empresa e estoque de capital.
+                    \item $4 \times 20 = 80$ observações.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Notação de painel}
+                \footnotesize
+                $Y_{it}$: valor de $Y$ para a unidade $i$ no período $t$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=4.0cm, xmin=0.5, xmax=6.5, ymin=0, ymax=12,
+                    xlabel={\tiny Ano $t$}, ylabel={\tiny $Y_{it}$}, tick label style={font=\tiny}, xtick={1,...,6},
+                    legend style={font=\tiny, at={(0.02,0.98)}, anchor=north west, draw=none, fill=none}, legend columns=3]
+                    \addplot[blue_theme, mark=*, mark size=1pt] coordinates {(1,8) (2,8.6) (3,9.1) (4,9.4) (5,10.2) (6,10.6)};
+                    \addplot[green_ufc, mark=square*, mark size=1pt] coordinates {(1,5) (2,5.3) (3,6.0) (4,6.2) (5,6.9) (6,7.1)};
+                    \addplot[red, mark=triangle*, mark size=1.2pt] coordinates {(1,2) (2,2.6) (3,2.8) (4,3.5) (5,3.7) (6,4.3)};
+                    \legend{$i=1$, $i=2$, $i=3$}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração didática: três unidades ao longo do tempo.}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize O painel combina variação \textbf{entre} unidades e \textbf{ao longo do tempo}; os modelos próprios são vistos no Cap. 16.}
+\end{frame}
+
+\begin{frame}{Fontes de dados}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Fontes brasileiras e internacionais}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{IBGE}: PNAD Contínua, Contas Nacionais, IPCA.
+                    \item \textbf{Banco Central (SGS)}: juros, crédito, câmbio.
+                    \item \textbf{Ipeadata}: séries macroeconômicas e regionais.
+                    \item \textbf{IPECE}: dados do Ceará.
+                    \item Banco Mundial, FMI, OCDE, FRED.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Experimentais $\times$ não experimentais}
+                \footnotesize
+                \begin{itemize}
+                    \item Em ciências naturais, o pesquisador \textbf{controla} os fatores.
+                    \item Em economia, os dados são, em geral, \textbf{observacionais}: o pesquisador não fixa renda, preço ou escolaridade.
+                    \item Por isso a causalidade é tão delicada em econometria.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \alertbox{\footnotesize Sempre cite a fonte, o período, a unidade de medida e se os valores são nominais ou reais.}
+\end{frame}
+
+\begin{frame}{Escalas de medida (1.7)}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{1.7cm}p{4.6cm}p{2.7cm}p{3.2cm}@{}}
+        \toprule
+        \textbf{Escala} & \textbf{O que permite} & \textbf{Exemplo} & \textbf{Comparação válida}\\
+        \midrule
+        Razão & Razões e distâncias; há zero natural & Renda, PIB, preço & ``O dobro de''\\
+        Intervalo & Distâncias, mas sem zero natural & Ano, temperatura em °C & ``10 a mais que''\\
+        Ordinal & Apenas ordem & Satisfação (ruim, regular, boa), classe social & ``Maior que''\\
+        Nominal & Apenas categorias & Sexo, religião, estado civil & ``Igual ou diferente''\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize A maioria das variáveis econômicas está em escala de \textbf{razão} ou \textbf{intervalo}.}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \simplebox{\footnotesize Variáveis nominais entram na regressão como \textbf{dummies} (Cap. 9).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Precisão dos dados (1.7)}
+    \begin{block}{Problemas que limitam qualquer análise}
+        \footnotesize
+        \begin{enumerate}
+            \item Dados \textbf{não experimentais}: erros de observação e omissão.
+            \item \textbf{Erros de medição} mesmo em dados experimentais (aproximações, arredondamentos).
+            \item \textbf{Não resposta} em questionários, que pode gerar viés de seleção.
+            \item \textbf{Métodos de amostragem} diferentes, o que dificulta comparações.
+            \item Dados muito \textbf{agregados}, que escondem o comportamento individual.
+            \item \textbf{Confidencialidade}, que limita o acesso a microdados.
+        \end{enumerate}
+    \end{block}
+    \alertbox{\footnotesize Os resultados de uma pesquisa são tão bons quanto os dados que a sustentam. Erros de medida nas explicativas geram viés (Cap. 13).}
+\end{frame}
+
+%% ===========================================================================
+\section{Aplicação}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 2: formulando uma regressão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Uma rede de supermercados de Fortaleza quer saber se as vendas semanais de cada loja respondem ao gasto com panfletos e ao preço médio da cesta. Há dados de 40 lojas em 52 semanas.\\[3pt]
+                Identifique: (a) variável dependente; (b) explicativas; (c) tipo de dados; (d) escalas; (e) sinal esperado; (f) uma ameaça à interpretação causal.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 2: formulando uma regressão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Uma rede de supermercados de Fortaleza quer saber se as vendas semanais de cada loja respondem ao gasto com panfletos e ao preço médio da cesta. Há dados de 40 lojas em 52 semanas.\\[3pt]
+                Identifique: (a) variável dependente; (b) explicativas; (c) tipo de dados; (d) escalas; (e) sinal esperado; (f) uma ameaça à interpretação causal.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Vendas semanais da loja (R\$).\\
+                \textbf{(b)} Gasto com panfletos (R\$) e preço médio da cesta (R\$).\\
+                \textbf{(c)} Painel: 40 lojas $\times$ 52 semanas $=$ 2.080 obs.\\
+                \textbf{(d)} Todas em escala de razão.\\
+                \textbf{(e)} Panfletos: $+$; preço: $-$ (lei da demanda).\\
+                \textbf{(f)} A gerência pode gastar mais com panfletos em semanas que já seriam fortes (datas comemorativas): \textbf{causalidade reversa} ou fator comum.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize Modelo: $\text{Vendas}_{it} = \beta_1 + \beta_2\,\text{Panfleto}_{it} + \beta_3\,\text{Preço}_{it} + u_{it}$.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: classificação de dados}
+    \begin{exampleblock}{Enunciado}
+        \footnotesize
+        Classifique cada variável quanto ao \textbf{tipo de dado} (série temporal, corte transversal ou painel) e à \textbf{escala de medida} (razão, intervalo, ordinal ou nominal):
+        \begin{enumerate}
+            \item IPCA mensal, 2010--2024.
+            \item Renda de 5.000 domicílios em 2022.
+            \item PIB dos municípios do Ceará, 2015--2021.
+            \item Nota do ENEM em 2023.
+            \item Satisfação com o serviço (ruim, regular, boa).
+            \item Região do país.
+        \end{enumerate}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: classificação de dados}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Classifique tipo de dado e escala}
+                \footnotesize
+                \begin{tabular}{@{}p{3.3cm}p{2.7cm}@{}}
+                    \toprule
+                    \textbf{Variável} & \textbf{Classificação}\\
+                    \midrule
+                    IPCA mensal, 2010--2024 & série temporal; razão\\
+                    Renda de 5.000 domicílios, 2022 & corte transversal; razão\\
+                    PIB dos municípios do CE, 2015--2021 & painel; razão\\
+                    Nota do ENEM em 2023 & corte transversal; intervalo\\
+                    Satisfação com o serviço & ordinal\\
+                    Região do país & nominal\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Comentários}
+                \footnotesize
+                \begin{itemize}
+                    \item A nota do ENEM não tem zero natural: uma nota 800 não indica ``o dobro'' de conhecimento de uma nota 400.
+                    \item ``Satisfação'' pode ser ordenada, mas a distância entre ``ruim'' e ``regular'' não é mensurável.
+                    \item ``Região'' entra no modelo como conjunto de dummies.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item Regressão: dependência da \textbf{média} de $Y$ em relação a $X$, $E(Y\mid X_i)=f(X_i)$.
+                    \item Relações econômicas são \textbf{estatísticas}, não determinísticas.
+                    \item Associação estatística \textbf{não} prova causalidade; a direção causal vem da teoria.
+                    \item Correlação: simétrica e linear; regressão: assimétrica.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ferramentas}
+                \footnotesize
+                \[ r = \frac{\sum x_iy_i}{\sqrt{\sum x_i^2\sum y_i^2}}, \quad -1\le r\le 1 \]
+                \[ b_{YX}\cdot b_{XY} = r^2 \]
+            \end{block}
+            \begin{block}{Dados}
+                \footnotesize
+                Séries temporais, corte transversal e painel; escalas de razão, intervalo, ordinal e nominal; qualidade dos dados limita as conclusões.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Introdução, I.3: as 8 etapas da metodologia econométrica.
+                    \item Seções 1.2 a 1.5: média condicional, regressão $\times$ causação e correlação.
+                    \item Seção 1.7: tipos, fontes e precisão dos dados.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Exercícios do Cap. 1}
+                \footnotesize
+                \begin{itemize}
+                    \item 1.1 e 1.2: inflação a partir de índices de preços.
+                    \item 1.5: formular um modelo econômico de atividades criminosas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                \begin{itemize}
+                    \item Baixe do Ipeadata ou do SGS/BCB duas séries (ex.: renda e vendas no varejo).
+                    \item Faça o gráfico de dispersão e calcule $r$ em Python.
+                    \item Responda: a associação observada pode ser lida como causal? Por quê?
+                \end{itemize}
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 2: função de regressão populacional, termo de erro e função de regressão amostral.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

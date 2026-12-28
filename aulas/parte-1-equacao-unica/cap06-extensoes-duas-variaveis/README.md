@@ -57,12 +57,12 @@ Caps. 3 a 5; logaritmo natural, $\ln(1+g)\approx g$ para $g$ pequeno; derivada $
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap06_aula.pdf](slides/cap06_aula.pdf) |
+| Fonte LaTeX | [cap06_aula.tex](slides/cap06_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap06/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap06/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

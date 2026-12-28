@@ -1,0 +1,636 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 18 (aula de 2h)
+%% Modelos de equações simultâneas
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 18]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 18 -- Modelos de equações simultâneas}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 18:} Modelos de equações simultâneas.
+                    \item \textbf{Seções:} 18.1 a 18.4.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Na função consumo, a renda afeta o consumo, mas o consumo também compõe a renda. Regredir $C$ em $Y$ por MQO dá a propensão marginal a consumir correta?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Natureza dos modelos simultâneos
+                    \item Variáveis endógenas e predeterminadas
+                    \item Forma estrutural e forma reduzida
+                    \item Exemplos clássicos
+                    \item O viés de simultaneidade
+                    \item Exemplo numérico e simulação
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Reconhecer} relações de causalidade em duas vias.
+            \item \textbf{Classificar} variáveis em endógenas, exógenas e predeterminadas.
+            \item \textbf{Derivar} a forma reduzida a partir da forma estrutural.
+            \item \textbf{Demonstrar} por que MQO é viesado e inconsistente em equações simultâneas.
+            \item \textbf{Calcular} o limite em probabilidade do estimador de MQO.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 3 (hipótese de $X$ não correlacionado com $u$), Cap. 13 (regressores estocásticos), noção de limite em probabilidade e consistência.}
+\end{frame}
+
+%% ===========================================================================
+\section[Natureza]{Natureza dos modelos (18.1)}
+%% ===========================================================================
+
+\begin{frame}{Causalidade em duas vias}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Equação única $\times$ sistema}
+                \footnotesize
+                Até aqui: $Y$ depende de $X$, e $X$ não depende de $Y$.\\[3pt]
+                Em muitos problemas, $Y$ e $X$ se determinam \textbf{simultaneamente}:
+                \[
+                \begin{aligned}
+                    Y_{1i}&=\beta_{10}+\beta_{12}Y_{2i}+\gamma_{11}X_{1i}+u_{1i}\\
+                    Y_{2i}&=\beta_{20}+\beta_{21}Y_{1i}+\gamma_{21}X_{1i}+u_{2i}
+                \end{aligned}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}[v/.style={draw=blue_theme, fill=white, rounded corners, minimum width=1.6cm, minimum height=0.55cm, font=\scriptsize},
+                arr/.style={-{Stealth[length=2mm]}, thick}]
+                \node[v] (x) at (0,1.5) {$X_1$ (exógena)};
+                \node[v] (y1) at (-1.3,0) {$Y_1$};
+                \node[v] (y2) at (1.3,0) {$Y_2$};
+                \draw[arr, blue_theme] (x) -- (y1);
+                \draw[arr, blue_theme] (x) -- (y2);
+                \draw[arr, red] ([yshift=2pt]y1.east) -- ([yshift=2pt]y2.west);
+                \draw[arr, red] ([yshift=-2pt]y2.west) -- ([yshift=-2pt]y1.east);
+            \end{tikzpicture}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize $Y_2$ explica $Y_1$, mas depende de $u_1$ (via $Y_1$): $Y_2$ é \textbf{correlacionada} com $u_1$. MQO não serve.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Variáveis e formas do modelo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Classificação das variáveis}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Endógenas} (conjuntamente dependentes): determinadas \textbf{dentro} do modelo; estocásticas.
+                    \item \textbf{Predeterminadas}: exógenas (correntes e defasadas) e endógenas \textbf{defasadas}; tratadas como não estocásticas ou independentes dos erros correntes.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Equações}
+                \footnotesize
+                \textbf{Estruturais} (comportamentais): expressam a teoria; parâmetros \textbf{estruturais}.\\
+                \textbf{Identidades}: relações contábeis, sem erro ($Y=C+I$).
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Forma reduzida}
+                \footnotesize
+                Cada endógena escrita \textbf{só} em função das predeterminadas e dos erros. Os coeficientes são os \textbf{multiplicadores de impacto} ($\Pi$).\\[3pt]
+                Na forma reduzida os regressores são predeterminados: MQO é \textbf{consistente} para os $\Pi$.
+            \end{exampleblock}
+            \simplebox{\footnotesize Questão do Cap. 19: dá para recuperar os parâmetros estruturais a partir dos $\Pi$?}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplos]{Exemplos (18.2)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo 18.1: oferta e demanda}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \text{Demanda: } Q_t^d&=\alpha_0+\alpha_1P_t+u_{1t},\quad \alpha_1<0\\
+                    \text{Oferta: } Q_t^s&=\beta_0+\beta_1P_t+u_{2t},\quad \beta_1>0\\
+                    \text{Equilíbrio: } Q_t^d&=Q_t^s
+                \end{aligned}
+                \]
+                $P$ e $Q$ são endógenas: um choque de demanda ($u_1$) desloca a curva e muda o preço.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=4.0cm, xmin=0, xmax=10, ymin=0, ymax=10, ticks=none,
+                    xlabel={\tiny $Q$}, ylabel={\tiny $P$}]
+                    \addplot[blue_theme, thick, domain=1:9] {9-0.8*x} node[pos=0.95, below, font=\tiny] {$D_0$};
+                    \addplot[blue_theme, dashed, thick, domain=2:9.5] {10.6-0.8*x} node[pos=0.9, above, font=\tiny] {$D_1$};
+                    \addplot[red, thick, domain=1:9] {1+0.8*x} node[pos=0.95, above, font=\tiny] {$S$};
+                    \addplot[only marks, mark=*, mark size=1.5pt] coordinates {(5,5) (6,5.8)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Choque de demanda: $P$ e $Q$ sobem juntos.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 18.2: modelo keynesiano de renda}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[ \text{Consumo: } C_t=\beta_0+\beta_1Y_t+u_t,\quad 0<\beta_1<1 \tag{18.2.3} \]
+                \[ \text{Identidade: } Y_t=C_t+I_t \tag{18.2.4} \]
+                Endógenas: $C$, $Y$. Exógena: $I$ (investimento).
+            \end{block}
+            \begin{exampleblock}{Forma reduzida}
+                \footnotesize
+                Substituindo $C_t$ na identidade:
+                \[ Y_t=\frac{\beta_0}{1-\beta_1}+\frac{1}{1-\beta_1}I_t+\frac{u_t}{1-\beta_1} \tag{18.3.1} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item $1/(1-\beta_1)$: \textbf{multiplicador do investimento}.
+                    \item $Y_t$ depende de $u_t$: um choque no consumo eleva a renda.
+                    \item Logo $Y_t$, regressor da função consumo, é correlacionado com $u_t$.
+                \end{itemize}
+            \end{block}
+            \simplebox{\footnotesize Com $\beta_1=0{,}75$: multiplicador $=4$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 0: forma reduzida completa}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para $C_t=\beta_0+\beta_1Y_t+u_t$ e $Y_t=C_t+I_t$: (a) obtenha a forma reduzida de $C_t$; (b) com $\beta_0=20$ e $\beta_1=0{,}75$, quanto variam $Y$ e $C$ se $I$ aumenta 10?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 0: forma reduzida completa}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Para $C_t=\beta_0+\beta_1Y_t+u_t$ e $Y_t=C_t+I_t$: (a) obtenha a forma reduzida de $C_t$; (b) com $\beta_0=20$ e $\beta_1=0{,}75$, quanto variam $Y$ e $C$ se $I$ aumenta 10?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $C_t=Y_t-I_t$ e (18.3.1):
+                \[ C_t=\frac{\beta_0}{1-\beta_1}+\frac{\beta_1}{1-\beta_1}I_t+\frac{u_t}{1-\beta_1} \]
+                \textbf{(b)} $\Delta Y=\frac{1}{0{,}25}(10)=\mathbf{40}$; \; $\Delta C=\frac{0{,}75}{0{,}25}(10)=\mathbf{30}$.\\
+                Confere: $\Delta Y=\Delta C+\Delta I=30+10$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Outros exemplos clássicos (18.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Salários e preços (Phillips)}
+                \footnotesize
+                $\dot{W}_t=\alpha_0+\alpha_1UN_t+\alpha_2\dot{P}_t+u_{1t}$\\
+                $\dot{P}_t=\beta_0+\beta_1\dot{W}_t+\beta_2\dot{R}_t+\beta_3\dot{M}_t+u_{2t}$\\
+                Salários dependem da inflação de preços e vice-versa.
+            \end{block}
+            \begin{block}{IS-LM}
+                \footnotesize
+                Mercado de bens (IS) e monetário (LM) determinam juntos renda e juros.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Modelos econométricos}
+                \footnotesize
+                Exemplo 18.6: modelo de Klein I (Wharton) e grandes modelos de previsão macro, com dezenas de equações simultâneas.
+            \end{block}
+            \begin{block}{Insumos escolhidos pela firma}
+                \footnotesize Se a firma escolhe $L$ e $K$ observando choques de produtividade, os insumos são endógenos na função de produção.
+            \end{block}
+            \alertbox{\footnotesize Sempre que um regressor é \textbf{escolhido} em resposta ao mesmo choque que afeta $Y$, há simultaneidade.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Viés]{O viés de simultaneidade (18.3)}
+%% ===========================================================================
+
+\begin{frame}{Por que MQO falha: a covariância entre $Y$ e $u$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Derivação}
+                \footnotesize
+                De (18.3.1), $E(Y_t)=\frac{\beta_0}{1-\beta_1}+\frac{1}{1-\beta_1}I_t$. Logo
+                \[ Y_t-E(Y_t)=\frac{u_t}{1-\beta_1} \tag{18.3.3} \]
+                \[ \operatorname{cov}(Y_t,u_t)=E\left[\frac{u_t}{1-\beta_1}\cdot u_t\right]=\frac{\sigma^2}{1-\beta_1}>0 \tag{18.3.5} \]
+                Viola a hipótese de regressor não correlacionado com o erro.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Consequência}
+                \footnotesize
+                O estimador de MQO é
+                \[ \hat{\beta}_1=\frac{\sum c_ty_t}{\sum y_t^2}=\beta_1+\frac{\sum y_tu_t}{\sum y_t^2} \tag{18.3.7} \]
+                e o último termo \textbf{não} tem média zero: $\hat{\beta}_1$ é viesado.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Inconsistência: o limite em probabilidade}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{plim do estimador}
+                \footnotesize
+                Dividindo numerador e denominador por $n$ e tomando o plim:
+                \[ \operatorname{plim}\hat{\beta}_1=\beta_1+\frac{\operatorname{plim}(\sum y_tu_t/n)}{\operatorname{plim}(\sum y_t^2/n)}=\beta_1+\frac{\sigma^2/(1-\beta_1)}{\sigma_Y^2} \]
+                \[ \operatorname{plim}\hat{\beta}_1=\beta_1+\frac{1}{1-\beta_1}\left(\frac{\sigma^2}{\sigma_Y^2}\right) \tag{18.3.10} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Conclusões}
+                \footnotesize
+                \begin{itemize}
+                    \item Como $0<\beta_1<1$, $\operatorname{plim}\hat{\beta}_1>\beta_1$: MQO \textbf{superestima} a PMgC.
+                    \item O viés \textbf{não} desaparece com $n\to\infty$: inconsistência.
+                    \item O viés cresce com $\sigma^2/\sigma_Y^2$: quanto mais variação vem dos choques no consumo, pior.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: tamanho do viés}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                $\beta_1=0{,}75$; $\sigma^2=\operatorname{var}(u)=5$; $\sigma_I^2=\operatorname{var}(I)=20$, com $I$ independente de $u$. Calcule $\operatorname{plim}\hat{\beta}_1$ e o multiplicador implícito.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: tamanho do viés}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                $\beta_1=0{,}75$; $\sigma^2=\operatorname{var}(u)=5$; $\sigma_I^2=\operatorname{var}(I)=20$, com $I$ independente de $u$. Calcule $\operatorname{plim}\hat{\beta}_1$ e o multiplicador implícito.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{1.} Da forma reduzida: $\sigma_Y^2=\dfrac{\sigma_I^2+\sigma^2}{(1-\beta_1)^2}=\dfrac{25}{0{,}0625}=400$.\\[3pt]
+                \textbf{2.} $\operatorname{plim}\hat{\beta}_1=0{,}75+\dfrac{1}{0{,}25}\cdot\dfrac{5}{400}=0{,}75+0{,}05=\mathbf{0{,}80}$.\\[3pt]
+                \textbf{3.} Multiplicador: verdadeiro $1/0{,}25=4$; implícito no MQO $1/0{,}20=\mathbf{5}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Mesmo com amostra infinita, o MQO estimaria PMgC $=0{,}80$.
+                    \item O multiplicador fiscal seria superestimado em 25\%: erro grave para política econômica.
+                    \item Forma simplificada: $\operatorname{plim}\hat{\beta}_1=\beta_1+(1-\beta_1)\dfrac{\sigma^2}{\sigma_I^2+\sigma^2}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplo numérico]{Exemplo numérico (18.4)}
+%% ===========================================================================
+
+\begin{frame}{O exemplo numérico do livro (18.4)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Desenho do experimento}
+                \footnotesize
+                O livro fixa $\beta_0=2$ e $\beta_1=0{,}8$, gera erros $u_t$ e valores de investimento, calcula $Y_t$ pela forma reduzida e $C_t$ pela função consumo, e então estima a função consumo por MQO.
+            \end{block}
+            \begin{exampleblock}{Resultado}
+                \footnotesize
+                A estimativa de MQO de $\beta_1$ sai acima de 0,8, e o valor coincide com o previsto pela fórmula do viés (18.4.1): a teoria do viés de simultaneidade é confirmada numericamente.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \alertbox{\footnotesize Lição: mesmo conhecendo o processo verdadeiro, o MQO aplicado à equação estrutural não recupera o parâmetro.}
+            \simplebox{\footnotesize A seguir reproduzimos a mesma ideia com simulação de Monte Carlo para vários tamanhos de amostra.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo resolvido 2: Monte Carlo do viés}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+rng = np.random.default_rng(18)
+b0, b1 = 10, 0.75
+for n in (20, 200, 5000):
+    est = []
+    for r in range(2000):
+        I = rng.normal(20, np.sqrt(20), n)
+        u = rng.normal(0, np.sqrt(5), n)
+        Y = (b0 + I + u) / (1 - b1)   # forma reduzida
+        C = b0 + b1*Y + u             # consumo
+        est.append(np.polyfit(Y, C, 1)[0])
+    print(n, np.mean(est), np.std(est))
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering\footnotesize
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $n$ & média de $\hat{\beta}_1$ & desv. pad.\\
+                \midrule
+                20 & 0,799 & 0,024\\
+                200 & 0,800 & 0,007\\
+                5.000 & 0,800 & 0,002\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Verdadeiro: 0,75. plim teórico: 0,80.}
+            \vspace{0.15cm}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                A dispersão cai com $n$, mas a média fica em 0,80: o MQO converge para o valor \textbf{errado}. Mais dados não resolvem.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: forma reduzida e MQI (prévia)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Uma amostra simulada ($n=40$)}
+                \footnotesize
+                \textbf{MQO na estrutural:} $\hat{C}=6{,}01+\underset{(0{,}011)}{0{,}784}Y$\\[3pt]
+                \textbf{Forma reduzida (MQO, consistente):}\\
+                $\hat{Y}=35{,}46+4{,}245I$\\
+                $\hat{C}=35{,}46+3{,}245I$
+            \end{exampleblock}
+            \begin{block}{Recuperando $\beta_1$}
+                \footnotesize
+                \[ \hat{\beta}_1=\frac{\hat{\Pi}_{CI}}{\hat{\Pi}_{YI}}=\frac{3{,}245}{4{,}245}=\mathbf{0{,}764} \]
+                \[ \hat{\beta}_0=\hat{\Pi}_{Y0}(1-\hat{\beta}_1)=35{,}46(0{,}236)=\mathbf{8{,}35} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item MQO estrutural: 0,784 (viés para cima).
+                    \item Via forma reduzida: 0,764, mais perto de 0,75.
+                    \item Multiplicador estimado na forma reduzida: 4,245 (verdadeiro: 4).
+                    \item Esse é o método de \textbf{mínimos quadrados indiretos} (Cap. 20); só funciona se a equação for identificada (Cap. 19).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Como saber se há simultaneidade? (prévia)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Perguntas-chave}
+                \footnotesize
+                \begin{enumerate}
+                    \item O regressor é escolhido ou determinado junto com $Y$?
+                    \item Existe uma identidade ligando as variáveis?
+                    \item Choques em $Y$ podem afetar o regressor no mesmo período?
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Ferramentas dos próximos capítulos}
+                \footnotesize
+                \begin{itemize}
+                    \item Cap. 19: identificação (ordem e posto) e teste de Hausman para simultaneidade.
+                    \item Cap. 20: MQI, MQ2E e variáveis instrumentais.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \alertbox{\footnotesize Nem toda equação de um sistema sofre de viés: em modelos \textbf{recursivos} (triangulares) com erros não correlacionados entre equações, MQO é adequado (Cap. 20).}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 4: classificando variáveis}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelo de mercado de café}
+                \footnotesize
+                $Q_t^d=\alpha_0+\alpha_1P_t+\alpha_2R_t+\alpha_3P_t^{chá}+u_{1t}$\\
+                $Q_t^s=\beta_0+\beta_1P_t+\beta_2C_t+\beta_3Q_{t-1}+u_{2t}$\\
+                $Q_t^d=Q_t^s$\\[3pt]
+                ($R$: renda; $C$: chuva nas regiões produtoras.)\\
+                Classifique as variáveis e diga se MQO na demanda é consistente.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: classificando variáveis}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelo de mercado de café}
+                \footnotesize
+                $Q_t^d=\alpha_0+\alpha_1P_t+\alpha_2R_t+\alpha_3P_t^{chá}+u_{1t}$\\
+                $Q_t^s=\beta_0+\beta_1P_t+\beta_2C_t+\beta_3Q_{t-1}+u_{2t}$\\
+                $Q_t^d=Q_t^s$\\[3pt]
+                ($R$: renda; $C$: chuva nas regiões produtoras.)\\
+                Classifique as variáveis e diga se MQO na demanda é consistente.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{Endógenas:} $Q_t$, $P_t$.\\
+                \textbf{Exógenas:} $R_t$, $P_t^{chá}$, $C_t$.\\
+                \textbf{Predeterminada (endógena defasada):} $Q_{t-1}$.\\[3pt]
+                MQO na demanda é \textbf{inconsistente}: $P_t$ depende de $u_{1t}$ pelo equilíbrio. A chuva $C_t$, que só desloca a oferta, será útil como instrumento (Caps. 19 e 20).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item Causalidade em duas vias: endógenas determinadas juntas.
+                    \item Endógenas $\times$ predeterminadas (exógenas e endógenas defasadas).
+                    \item Forma estrutural (teoria) $\times$ forma reduzida (multiplicadores).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Viés de simultaneidade}
+                \footnotesize
+                \begin{itemize}
+                    \item $\operatorname{cov}(Y_t,u_t)=\sigma^2/(1-\beta_1)\neq0$.
+                    \item $\operatorname{plim}\hat{\beta}_1=\beta_1+\frac{1}{1-\beta_1}\frac{\sigma^2}{\sigma_Y^2}$.
+                    \item Viés e inconsistência: mais dados não ajudam.
+                    \item Forma reduzida por MQO é consistente.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 18.1: definições.
+                    \item Seção 18.2: Exemplos 18.1 a 18.6 (inclui o modelo de Klein I).
+                    \item Seção 18.3: derivação de (18.3.5) e (18.3.10).
+                    \item Seção 18.4: exemplo numérico.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com consumo das famílias e PIB do Brasil (IBGE), estime a função consumo por MQO e a forma reduzida usando investimento + gastos do governo + exportações líquidas como exógenas. Compare as PMgC.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 19: o problema da identificação.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

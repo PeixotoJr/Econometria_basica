@@ -56,12 +56,12 @@ valor esperado $E(Y)=\sum Y_j\,p(Y_j)$; probabilidade condicional; noção de am
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap02_aula.pdf](slides/cap02_aula.pdf) |
+| Fonte LaTeX | [cap02_aula.tex](slides/cap02_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap02/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap02/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

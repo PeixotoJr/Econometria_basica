@@ -1,0 +1,709 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 21 (aula de 2h)
+%% Econometria de séries temporais: alguns conceitos básicos
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 21]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 21 -- Econometria de séries temporais: alguns conceitos básicos}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 21:} Econometria de séries temporais: alguns conceitos básicos.
+                    \item \textbf{Seções:} 21.1 a 21.12.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Duas séries que crescem com o tempo dão regressões com $R^2$ altíssimo. Quando essa relação é real e quando é \textbf{espúria}?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Séries econômicas e conceitos-chave
+                    \item Processos estacionários e passeio aleatório
+                    \item TE $\times$ DE; séries integradas
+                    \item Regressão espúria
+                    \item Correlograma e teste de raiz unitária
+                    \item Transformações e cointegração
+                    \item Mecanismo de correção de erro e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Definir} estacionariedade fraca e ruído branco.
+            \item \textbf{Distinguir} passeio aleatório, tendência estacionária e diferença estacionária.
+            \item \textbf{Reconhecer} regressões espúrias.
+            \item \textbf{Aplicar} correlograma, $Q$ de Ljung-Box e testes Dickey-Fuller (DF/DFA).
+            \item \textbf{Testar} cointegração (Engle-Granger) e \textbf{estimar} um MCE.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 12 (AR(1), $d$ de Durbin-Watson), Cap. 6 (modelos log-lin de tendência), Cap. 17 (defasagens).}
+\end{frame}
+
+%% ===========================================================================
+\section[Conceitos]{Séries e conceitos-chave (21.1--21.3)}
+%% ===========================================================================
+
+\begin{frame}{Um olhar sobre séries econômicas (21.1--21.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que o livro mostra}
+                \footnotesize
+                Séries trimestrais dos EUA (PIB, renda pessoal disponível, consumo, lucros, dividendos): quase todas com \textbf{tendência} crescente, aparentemente não estacionárias.
+            \end{block}
+            \begin{block}{Conceitos-chave (21.2)}
+                \footnotesize
+                Processo estocástico; estacionariedade; regressão espúria; passeio aleatório; raiz unitária; integração; tendência determinística e estocástica; cointegração; testes de raiz unitária; MCE.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.6cm, xmin=0, xmax=40, ymin=90, ymax=170, xlabel={\tiny Trimestre}, ylabel={\tiny Índice}, tick label style={font=\tiny},
+                    legend style={font=\tiny, draw=none, at={(0.02,0.98)}, anchor=north west}]
+                    \addplot[blue_theme, thick] coordinates {(0,100) (4,104) (8,109) (12,112) (16,118) (20,124) (24,128) (28,135) (32,141) (36,147) (40,154)};
+                    \addplot[red, thick, dashed] coordinates {(0,98) (4,101) (8,107) (12,109) (16,113) (20,120) (24,126) (28,129) (32,135) (36,142) (40,149)};
+                    \legend{PIB, Consumo}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração didática: séries com tendência comum.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Processos estocásticos estacionários (21.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Estacionariedade fraca (covariância)}
+                \footnotesize
+                \[ E(Y_t)=\mu,\quad \operatorname{var}(Y_t)=\sigma^2,\quad \gamma_k=\operatorname{cov}(Y_t,Y_{t+k}) \tag{21.3.1--3} \]
+                Média e variância constantes; a covariância depende só da \textbf{defasagem} $k$, não de $t$.
+            \end{block}
+            \begin{block}{Ruído branco}
+                \footnotesize
+                Média zero, variância constante, sem autocorrelação. Ex.: os erros $u_t$ do MCRL.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Por que importa?}
+                \footnotesize
+                \begin{itemize}
+                    \item Uma série estacionária tende a \textbf{retornar à média} (reversão à média).
+                    \item Choques têm efeito temporário.
+                    \item Generalizações de um período valem para outros.
+                    \item Regressões e previsões usuais pressupõem estacionariedade.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Raiz unitária]{Passeio aleatório e raiz unitária (21.3--21.6)}
+%% ===========================================================================
+
+\begin{frame}{Passeio aleatório}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sem deriva}
+                \footnotesize
+                \[ Y_t=Y_{t-1}+u_t \tag{21.3.4} \]
+                \[ Y_t=Y_0+\sum u_t,\quad E(Y_t)=Y_0,\quad \operatorname{var}(Y_t)=t\sigma^2 \]
+                Variância cresce com o tempo: \textbf{não estacionário}. Choques são \textbf{permanentes} (memória infinita).
+            \end{block}
+            \begin{block}{Com deriva}
+                \footnotesize
+                \[ Y_t=\delta+Y_{t-1}+u_t \]
+                $E(Y_t)=Y_0+t\delta$: média e variância crescem com $t$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=0, xmax=50, ymin=-6, ymax=8, ticks=none,
+                    legend style={font=\tiny, draw=none, at={(0.02,0.98)}, anchor=north west}]
+                    \addplot[blue_theme, thick] coordinates {(0,0) (2,0.8) (4,1.1) (6,0.2) (8,1.5) (10,2.4) (12,1.7) (14,3.0) (16,3.6) (18,2.8) (20,4.1) (22,3.5) (24,4.8) (26,5.6) (28,4.7) (30,5.2) (32,6.3) (34,5.5) (36,4.6) (38,5.8) (40,6.5) (42,5.9) (44,7.0) (46,6.4) (48,7.2) (50,6.8)};
+                    \addplot[red, thick] coordinates {(0,0) (2,-0.9) (4,0.6) (6,-0.4) (8,0.8) (10,-0.7) (12,0.3) (14,-0.5) (16,0.9) (18,-0.2) (20,0.4) (22,-0.8) (24,0.5) (26,-0.3) (28,0.7) (30,-0.6) (32,0.2) (34,-0.4) (36,0.8) (38,-0.5) (40,0.3) (42,-0.7) (44,0.6) (46,-0.2) (48,0.4) (50,-0.3)};
+                    \legend{passeio aleatório, estacionária}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Ilustração: o passeio ``vagueia''; a estacionária oscila em torno de zero.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Raiz unitária (21.4)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo AR(1)}
+                \footnotesize
+                \[ Y_t=\rho Y_{t-1}+u_t,\qquad -1\le\rho\le1 \tag{21.4.1} \]
+                \begin{itemize}
+                    \item $|\rho|<1$: estacionário (AR(1) do Cap. 12).
+                    \item $\rho=1$: \textbf{raiz unitária} $=$ passeio aleatório.
+                \end{itemize}
+                ``Raiz unitária'', ``não estacionário'' e ``passeio aleatório'' são usados como sinônimos.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 1: memória dos choques}
+                \footnotesize
+                Efeito de um choque de 1 após $s$ períodos: $\rho^s$.\\[3pt]
+                \begin{tabular}{@{}lccc@{}}
+                    \toprule
+                    $\rho$ & $s=1$ & $s=10$ & $s=50$\\
+                    \midrule
+                    0,5 & 0,50 & 0,001 & 0\\
+                    0,9 & 0,90 & 0,35 & 0,005\\
+                    1,0 & 1,00 & 1,00 & 1,00\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Com raiz unitária, o choque nunca se dissipa.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Tendência estacionária $\times$ diferença estacionária (21.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo geral}
+                \footnotesize
+                \[ Y_t=\beta_1+\beta_2t+\beta_3Y_{t-1}+u_t \tag{21.5.1} \]
+                \begin{itemize}
+                    \item $\beta_1=\beta_2=0$, $\beta_3=1$: passeio sem deriva.
+                    \item $\beta_2=0$, $\beta_3=1$: passeio com deriva ($\Delta Y_t=\beta_1+u_t$): \textbf{DE}, tendência \textbf{estocástica}.
+                    \item $\beta_3=0$: $Y_t=\beta_1+\beta_2t+u_t$: \textbf{TE}, tendência \textbf{determinística}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Por que a distinção importa}
+                \footnotesize
+                \begin{itemize}
+                    \item TE: remover a tendência (regredir em $t$) torna a série estacionária; choques são temporários.
+                    \item DE: é preciso \textbf{diferenciar}; choques são permanentes.
+                    \item Tratar uma DE como TE (ou vice-versa) leva a inferências erradas.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Processos integrados (21.6)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                $Y_t\sim I(d)$: precisa ser diferenciada $d$ vezes para se tornar estacionária.
+                \begin{itemize}
+                    \item $I(0)$: estacionária.
+                    \item $I(1)$: passeio aleatório; $\Delta Y_t$ é estacionária.
+                    \item $I(2)$: $\Delta^2Y_t$ é estacionária.
+                \end{itemize}
+                A maioria das séries macroeconômicas em nível é $I(1)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Propriedades (21.6)}
+                \footnotesize
+                \begin{itemize}
+                    \item $X\sim I(0)$, $Y\sim I(1)$ $\Rightarrow$ $X+Y\sim I(1)$.
+                    \item $X\sim I(d)$ $\Rightarrow$ $a+bX\sim I(d)$.
+                    \item $X\sim I(d_1)$, $Y\sim I(d_2)$, $d_1<d_2$ $\Rightarrow$ $aX+bY\sim I(d_2)$.
+                    \item $X,Y\sim I(d)$ $\Rightarrow$ $aX+bY\sim I(d^{*})$, em geral $d^{*}=d$, mas pode ser $d^{*}<d$: \textbf{cointegração}.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Espúria]{Regressão espúria (21.7)}
+%% ===========================================================================
+
+\begin{frame}{O fenômeno da regressão espúria (21.7)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Experimento do livro}
+                \footnotesize
+                Dois passeios aleatórios \textbf{independentes} $Y_t$ e $X_t$. Regredindo um no outro, obtêm-se $t$ ``significativos'' e $R^2$ não desprezível, mas $d$ muito baixo.\\[3pt]
+                Regra prática (Granger e Newbold): $R^2>d$ é sinal de regressão espúria.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 2 (simulado, $T=150$)}
+                \footnotesize
+                Regressão de um passeio em outro, independente:
+                $\hat{Y}_t=-12{,}27+1{,}328X_t$; \; $t=8{,}08$\\
+                $R^2=0{,}306$; \; $d=0{,}044$.\\
+                $R^2>d$ $\Rightarrow$ \textbf{espúria}.
+            \end{exampleblock}
+            \begin{exampleblock}{Monte Carlo (1.000 pares, $T=100$)}
+                \footnotesize O teste $t$ ``rejeita'' $\beta=0$ a 5\% em \textbf{78\%} das vezes, embora as séries sejam independentes.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Testes]{Testes de estacionariedade (21.8--21.9)}
+%% ===========================================================================
+
+\begin{frame}{Função de autocorrelação e correlograma (21.8)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                \[ \rho_k=\frac{\gamma_k}{\gamma_0},\qquad \hat{\rho}_k=\frac{\sum(Y_t-\bar{Y})(Y_{t+k}-\bar{Y})/n}{\sum(Y_t-\bar{Y})^2/n} \tag{21.8.1--3} \]
+                Para ruído branco, $\hat{\rho}_k\approx N(0,1/n)$: banda de 95\% $=\pm1{,}96/\sqrt{n}$.
+            \end{block}
+            \begin{block}{Teste $Q$ de Ljung-Box}
+                \footnotesize
+                \[ LB=n(n+2)\sum_{k=1}^{m}\frac{\hat{\rho}_k^2}{n-k}\sim\chi^2_m \]
+                $H_0$: todas as $\rho_k$ até $m$ são zero.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                Passeio simulado ($T=150$):\\
+                $\hat{\rho}_1=0{,}94$; $\hat{\rho}_5=0{,}73$; $\hat{\rho}_{10}=0{,}50$ (declínio lento).\\
+                LB(10) $=812$; $p\approx0$.\\[3pt]
+                Primeira diferença:\\
+                $\hat{\rho}_1=0{,}09$; $\hat{\rho}_5=0{,}00$; LB(10) $=3{,}9$; $p=0{,}95$.\\[3pt]
+                Banda: $\pm1{,}96/\sqrt{150}=\pm0{,}16$.
+            \end{exampleblock}
+            \alertbox{\footnotesize Correlograma que decai \textbf{muito devagar}: marca de não estacionariedade.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O teste de Dickey-Fuller (21.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Reescrevendo o AR(1)}
+                \footnotesize
+                Subtraindo $Y_{t-1}$ de $Y_t=\rho Y_{t-1}+u_t$:
+                \[ \Delta Y_t=\delta Y_{t-1}+u_t,\qquad \delta=\rho-1 \tag{21.9.2} \]
+                $H_0:\delta=0$ (raiz unitária) contra $H_1:\delta<0$ (estacionária).
+            \end{block}
+            \begin{block}{Três versões}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    \Delta Y_t&=\delta Y_{t-1}+u_t\\
+                    \Delta Y_t&=\beta_1+\delta Y_{t-1}+u_t\\
+                    \Delta Y_t&=\beta_1+\beta_2t+\delta Y_{t-1}+u_t
+                \end{aligned}
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{A estatística $\tau$ (tau)}
+                \footnotesize
+                Sob $H_0$, a razão $t$ de $\hat{\delta}$ \textbf{não} segue a $t$ de Student, mesmo em amostras grandes. Usam-se os valores críticos de Dickey-Fuller (MacKinnon), mais negativos.\\[3pt]
+                Ex. (com constante, $n\approx150$): 5\% $\approx-2{,}88$ (contra $-1{,}65$ da $t$ unilateral).
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Dickey-Fuller aumentado (DFA)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Erros autocorrelacionados}
+                \footnotesize
+                Acrescentam-se diferenças defasadas para ``limpar'' a autocorrelação:
+                \[ \Delta Y_t=\beta_1+\beta_2t+\delta Y_{t-1}+\sum_{i=1}^{m}\alpha_i\Delta Y_{t-i}+\varepsilon_t \tag{21.9.9} \]
+                Mesmos valores críticos $\tau$. O número $m$ é escolhido por critérios de informação.
+            \end{block}
+            \begin{block}{Outros testes}
+                \footnotesize Phillips-Perron (correção não paramétrica); KPSS (hipótese nula invertida: estacionariedade).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4 (simulado)}
+                \footnotesize
+                \scriptsize\setlength{\tabcolsep}{3pt}
+                \begin{tabular}{@{}lccl@{}}
+                    \toprule
+                    Série & $\tau$ & $p$ & Conclusão\\
+                    \midrule
+                    Passeio (nível) & $-0{,}57$ & 0,88 & raiz unit.\\
+                    $\Delta$ passeio & $-11{,}18$ & 0,00 & estac.\\
+                    TE (const.+tend.) & $-9{,}75$ & 0,00 & estac.\\
+                    DE (const.+tend.) & $-1{,}62$ & 0,78 & raiz unit.\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Críticos a 5\%: $-2{,}88$ (constante) e $-3{,}44$ (constante e tendência).
+            \end{exampleblock}
+            \alertbox{\footnotesize Testes de raiz unitária têm \textbf{baixo poder} perto de $\rho=1$ e são sensíveis a quebras estruturais.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Cointegração]{Transformação e cointegração (21.10--21.12)}
+%% ===========================================================================
+
+\begin{frame}{Transformando séries não estacionárias (21.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Processo DE}
+                \footnotesize
+                Diferencie: $\Delta Y_t=Y_t-Y_{t-1}$ é estacionária. Regressões em diferenças evitam a espúria, mas perdem a informação de \textbf{longo prazo} (níveis).
+            \end{block}
+            \begin{block}{Processo TE}
+                \footnotesize
+                Remova a tendência: resíduos de $Y_t=\beta_1+\beta_2t+u_t$ são estacionários (série ``sem tendência'').
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Erro comum}
+                \footnotesize
+                Remover a tendência de uma série DE não a torna estacionária; diferenciar uma série TE gera autocorrelação negativa artificial (superdiferenciação).
+            \end{alertblock}
+            \simplebox{\footnotesize Antes de modelar, teste: TE ou DE? Use DFA com tendência.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cointegração (21.11)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                $Y_t$ e $X_t$ são $I(1)$, mas a combinação
+                \[ u_t=Y_t-\beta_1-\beta_2X_t\sim I(0) \]
+                é estacionária: as séries são \textbf{cointegradas}. Compartilham a mesma tendência estocástica e mantêm uma relação de \textbf{equilíbrio de longo prazo}.\\[3pt]
+                Nesse caso, a regressão em nível \textbf{não} é espúria.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Teste de Engle-Granger (EG)}
+                \footnotesize
+                \begin{enumerate}
+                    \item Estime $Y_t=\beta_1+\beta_2X_t+u_t$ por MQO.
+                    \item Aplique DF/DFA aos resíduos $\hat{u}_t$.
+                    \item Use valores críticos \textbf{próprios} (EG/MacKinnon), mais negativos que os do DF.
+                \end{enumerate}
+                $\hat{u}_t$ estacionário $\Rightarrow$ cointegração.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 5: cointegrada ou espúria?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Séries simuladas ($T=150$)}
+                \footnotesize
+                $X_t$: passeio aleatório.\\
+                $Y_t=2+0{,}8X_t+e_t$ ($e_t$ estacionário): cointegrada com $X$.\\
+                $Z_t$: outro passeio, independente.
+            \end{exampleblock}
+            \begin{block}{Teste EG}
+                \footnotesize
+                $Y$ e $X$: $\tau=-10{,}04$; $p<0{,}001$ $\Rightarrow$ \textbf{cointegradas}.\\
+                Regressão: $\hat{Y}=2{,}13+0{,}828X$.\\[3pt]
+                $Z$ e $X$: $\tau=-1{,}87$; $p=0{,}60$ $\Rightarrow$ não cointegradas: a regressão de $Z$ em $X$ é espúria.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item As duas regressões têm $t$ ``significativos''; só o teste nos resíduos diferencia a relação real da espúria.
+                    \item Para $Y$ e $X$, 0,83 estima o coeficiente de longo prazo (verdadeiro 0,8); o MQO é \textbf{superconsistente}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Mecanismo de correção de erro (MCE)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo (Teorema de representação de Granger)}
+                \footnotesize
+                Se $Y$ e $X$ são cointegradas:
+                \[ \Delta Y_t=\alpha_0+\alpha_1\Delta X_t+\alpha_2\hat{u}_{t-1}+\varepsilon_t \tag{21.11.5} \]
+                \begin{itemize}
+                    \item $\alpha_1$: efeito de \textbf{curto prazo}.
+                    \item $\hat{u}_{t-1}$: desvio do equilíbrio no período anterior.
+                    \item $\alpha_2<0$: velocidade de \textbf{correção} rumo ao equilíbrio.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 6}
+                \footnotesize
+                \[ \widehat{\Delta Y}_t=-0{,}008+\underset{(t=9{,}84)}{0{,}814}\Delta X_t-\underset{(t=-9{,}96)}{0{,}805}\hat{u}_{t-1} \]
+                \begin{itemize}
+                    \item Curto prazo: +1 em $X$ $\Rightarrow$ +0,81 em $Y$ no mesmo período.
+                    \item 80\% do desequilíbrio é corrigido a cada período: ajuste rápido.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Aplicações econômicas (21.12)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{No livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Despesa de consumo pessoal e renda disponível dos EUA: testes DFA, cointegração e MCE.
+                    \item Taxas de juros de curto e longo prazo; oferta de moeda e preços.
+                    \item Discussão da hipótese de passeio aleatório em preços de ativos (eficiência de mercado).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Roteiro de análise}
+                \footnotesize
+                \begin{enumerate}
+                    \item Gráficos e correlogramas das séries.
+                    \item DFA em nível e em diferença: ordem de integração.
+                    \item Se $I(1)$: regressão em nível e EG nos resíduos.
+                    \item Cointegradas: MCE. Não cointegradas: modelar em diferenças.
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: raiz unitária e cointegração}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, statsmodels.api as sm
+from statsmodels.tsa.stattools import adfuller, coint, acf
+rng = np.random.default_rng(21); T = 150
+x = np.cumsum(rng.normal(0, 1, T))       # passeio
+z = np.cumsum(rng.normal(0, 1, T))       # independente
+y = 2 + 0.8*x + rng.normal(0, 1, T)      # cointegrada
+print(adfuller(x, regression="c")[:2])   # tau, p
+print(adfuller(np.diff(x), regression="c")[:2])
+print(coint(y, x)[:2], coint(z, x)[:2])  # Engle-Granger
+u = sm.OLS(y, sm.add_constant(x)).fit().resid
+X = np.column_stack([np.diff(x), u[:-1]])
+ecm = sm.OLS(np.diff(y), sm.add_constant(X)).fit()
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                DFA nível: $\tau=-0{,}57$ ($p=0{,}88$)\\
+                DFA diferença: $\tau=-11{,}18$\\
+                EG: $-10{,}04$ e $-1{,}87$\\
+                MCE: $\hat{\alpha}_2=-0{,}805$
+            \end{block}
+            \simplebox{\footnotesize \texttt{regression="ct"} inclui constante e tendência.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 7: interpretando testes}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Séries trimestrais do Brasil, 2000--2023 ($n=96$):\\
+                DFA (const.+tend.) do $\ln$ consumo: $\tau=-2{,}10$; de $\Delta\ln$ consumo: $\tau=-6{,}40$.\\
+                Idem para $\ln$ renda: $-1{,}95$ e $-7{,}10$.\\
+                EG nos resíduos de $\ln C$ em $\ln R$: $\tau=-4{,}20$ (crítico 5\% $\approx-3{,}4$).\\
+                Conclua sobre integração, cointegração e o modelo adequado.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 7: interpretando testes}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Séries trimestrais do Brasil, 2000--2023 ($n=96$):\\
+                DFA (const.+tend.) do $\ln$ consumo: $\tau=-2{,}10$; de $\Delta\ln$ consumo: $\tau=-6{,}40$.\\
+                Idem para $\ln$ renda: $-1{,}95$ e $-7{,}10$.\\
+                EG nos resíduos de $\ln C$ em $\ln R$: $\tau=-4{,}20$ (crítico 5\% $\approx-3{,}4$).\\
+                Conclua sobre integração, cointegração e o modelo adequado.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{1.} Níveis: $|\tau|<3{,}45$ $\Rightarrow$ não rejeita raiz unitária; diferenças: rejeita. Ambas $I(1)$.\\[3pt]
+                \textbf{2.} EG: $-4{,}20<-3{,}4$ $\Rightarrow$ resíduos estacionários: \textbf{cointegradas}.\\[3pt]
+                \textbf{3.} A regressão em nível estima a elasticidade de longo prazo; modelar a dinâmica com MCE, com $\Delta\ln R_t$ e $\hat{u}_{t-1}$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item Estacionariedade: média, variância e covariâncias estáveis.
+                    \item Passeio aleatório: raiz unitária, $\operatorname{var}=t\sigma^2$, choques permanentes.
+                    \item TE (remover tendência) $\times$ DE (diferenciar).
+                    \item $I(d)$: número de diferenças até a estacionariedade.
+                    \item Regressão espúria: $R^2>d$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ferramentas}
+                \footnotesize
+                \begin{itemize}
+                    \item Correlograma e Ljung-Box.
+                    \item DF/DFA com estatística $\tau$ e críticos próprios.
+                    \item Engle-Granger nos resíduos.
+                    \item MCE: curto prazo e velocidade de ajuste.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seções 21.3 a 21.6: processos estocásticos e integração.
+                    \item Seção 21.7: regressão espúria.
+                    \item Seções 21.8 e 21.9: correlograma, DF e DFA.
+                    \item Seção 21.11: cointegração e MCE.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com o SGS/BCB, teste raiz unitária na Selic e no IPCA acumulado em 12 meses. Teste a cointegração entre consumo das famílias e PIB (IBGE) e estime o MCE.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 22: previsão com ARIMA (Box-Jenkins), VAR e ARCH/GARCH.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

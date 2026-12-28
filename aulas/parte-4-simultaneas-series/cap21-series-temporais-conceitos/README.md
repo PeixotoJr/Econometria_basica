@@ -55,12 +55,12 @@ Cap. 12 (AR(1), $d$ de Durbin-Watson), Cap. 6 (modelos log-lin de tendência), C
 
 | Material | Acesso |
 |---|---|
-| Slides (PDF) | em desenvolvimento |
-| Fonte LaTeX | em desenvolvimento |
+| Slides (PDF) | [cap21_aula.pdf](slides/cap21_aula.pdf) |
+| Fonte LaTeX | [cap21_aula.tex](slides/cap21_aula.tex) |
 | Notas de aula | em desenvolvimento |
-| Script Python | em desenvolvimento |
-| Notebook | em desenvolvimento |
-| Exercícios | em desenvolvimento |
+| Script Python | [exemplo.py](../../../python/capitulos/cap21/exemplo.py) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap21/exemplo.ipynb) |
+| Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | em desenvolvimento |
 
 ## Roteiro de estudo

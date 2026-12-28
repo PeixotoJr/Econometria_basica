@@ -7,7 +7,7 @@ Verificações:
 3. todo link relativo em arquivos ``.md`` aponta para arquivo ou diretório existente,
    e âncoras internas (``#secao``) correspondem a um título do arquivo de destino;
 4. nenhum caminho absoluto de máquina local em código Python;
-5. nenhum PDF ou planilha em ``dados/livro/``.
+5. em ``dados/livro/`` só as tabelas listadas no README da pasta.
 
 Uso:
     python scripts/validar_estrutura.py
@@ -55,6 +55,11 @@ OBRIGATORIOS = [
     "slides/libs/preamble.tex",
     "slides/libs/code_style.tex",
     ".github/PULL_REQUEST_TEMPLATE.md",
+    "slides/libs/referencias_econometria.bib",
+    "slides/deck-completo/econometria_gujarati_caps01a22.tex",
+    "slides/deck-sintese/econometria_gujarati_caps01a22_1slide.tex",
+    "tests/reprodutibilidade/valores_slides.json",
+    "templates/beamer/aula_modelo.tex",
 ]
 DIRETORIOS = [
     "aulas",
@@ -138,9 +143,16 @@ def checar_metadados() -> list[str]:
             erros.append(f"capitulos.json: capítulo {k} com id {c.get('id')!r}")
         parte = meta["partes"].get(str(c.get("parte")))
         if parte:
-            leia = RAIZ / "aulas" / parte["slug"] / c["slug"] / "README.md"
-            if not leia.exists():
-                erros.append(f"falta {leia.relative_to(RAIZ)}")
+            pasta = RAIZ / "aulas" / parte["slug"] / c["slug"]
+            exigidos = [
+                pasta / "README.md",
+                pasta / "exercicios" / "README.md",
+                pasta / "slides" / f"cap{k}_aula.tex",
+                pasta / "slides" / f"cap{k}_aula.pdf",
+            ]
+            ex = RAIZ / "python" / "capitulos" / f"cap{k}"
+            exigidos += [ex / "exemplo.py", ex / "exemplo.ipynb", ex / "README.md"]
+            erros += [f"falta {a.relative_to(RAIZ)}" for a in exigidos if not a.exists()]
     return erros
 
 
@@ -157,12 +169,16 @@ def checar_codigo() -> list[str]:
 
 
 def checar_terceiros() -> list[str]:
-    proibidos = {".pdf", ".xls", ".xlsx", ".csv"}
-    return [
-        f"material de terceiros versionado: {p.relative_to(RAIZ)}"
-        for p in (RAIZ / "dados/livro").iterdir()
-        if p.suffix.lower() in proibidos
-    ]
+    """Em dados/livro/ só podem estar as tabelas listadas no README da pasta."""
+    pasta = RAIZ / "dados/livro"
+    listadas = set(re.findall(r"`([\w.]+\.csv)`", (pasta / "README.md").read_text("utf-8")))
+    erros = []
+    for p in pasta.iterdir():
+        if p.name in {"README.md", ".gitkeep"}:
+            continue
+        if p.suffix.lower() != ".csv" or p.name not in listadas:
+            erros.append(f"material de terceiros não autorizado: {p.relative_to(RAIZ)}")
+    return erros
 
 
 def validar() -> list[str]:

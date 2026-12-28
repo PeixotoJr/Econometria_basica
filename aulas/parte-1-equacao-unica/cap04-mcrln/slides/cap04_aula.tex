@@ -1,0 +1,952 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 4 (aula de 2h)
+%% Modelo clássico de regressão linear normal (MCRLN)
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 4]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 4 -- Modelo clássico de regressão linear normal (MCRLN)}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 4:} Modelo clássico de regressão linear normal (MCRLN).
+                    \item \textbf{Seções:} 4.1 a 4.4 e Apêndice 4A (máxima verossimilhança).
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Estimamos $\hat{\beta}_2 = 0{,}7241$. Com que \textbf{probabilidade} uma estimativa assim apareceria se o verdadeiro $\beta_2$ fosse, digamos, 0,60?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Da estimação à inferência
+                    \item Distribuição dos erros
+                    \item A hipótese de normalidade
+                    \item Propriedades do MQO sob normalidade
+                    \item Máxima verossimilhança
+                    \item MQO $\times$ MV e síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Explicar} por que a distribuição dos erros determina a distribuição de $\hat{\beta}_1$ e $\hat{\beta}_2$.
+            \item \textbf{Justificar} a hipótese de normalidade pelo teorema central do limite.
+            \item \textbf{Enunciar} as distribuições de $\hat{\beta}_2$ (normal) e de $(n-2)\hat{\sigma}^2/\sigma^2$ (qui-quadrado).
+            \item \textbf{Calcular} probabilidades com a padronização $Z$ e com a distribuição $\chi^2$.
+            \item \textbf{Derivar} os estimadores de máxima verossimilhança e \textbf{comparar} com o MQO.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 3 (estimadores de MQO, variâncias, $\hat{\sigma}^2$); distribuição normal e padronização; logaritmo e derivadas; noção de independência.}
+\end{frame}
+
+%% ===========================================================================
+\section[Motivação]{Da estimação à inferência}
+%% ===========================================================================
+
+\begin{frame}{Por que precisamos de uma distribuição?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que já temos (Cap. 3)}
+                \footnotesize
+                \begin{itemize}
+                    \item Estimativas pontuais: $\hat{\beta}_2 = 0{,}7241$.
+                    \item Médias e variâncias dos estimadores: $E(\hat{\beta}_2)=\beta_2$, $\operatorname{var}(\hat{\beta}_2)=\sigma^2/\sum x_i^2$.
+                    \item Gauss-Markov: MQO é MELNT.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{O que falta}
+                \footnotesize
+                \begin{itemize}
+                    \item Média e variância \textbf{não bastam} para calcular probabilidades.
+                    \item Precisamos da \textbf{distribuição de probabilidade} de $\hat{\beta}_2$.
+                    \item Com ela: intervalos de confiança e testes de hipóteses (Cap. 5).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{exampleblock}{Pergunta econômica}
+        \footnotesize Um sindicato afirma que o retorno de um ano de estudo é de US\$ 0,60/hora. A estimativa 0,7241 é \textbf{compatível} com essa afirmação ou difere dela por mais do que o acaso explicaria?
+    \end{exampleblock}
+\end{frame}
+
+%% ===========================================================================
+\section[Erros]{Distribuição dos erros (4.1)}
+%% ===========================================================================
+
+\begin{frame}{$\hat{\beta}_2$ herda a aleatoriedade de $u_i$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Do Cap. 3}
+                \footnotesize
+                \[ \hat{\beta}_2 = \sum k_iY_i, \qquad k_i = \frac{x_i}{\sum x_i^2} \tag{4.1.1} \]
+                Com $Y_i = \beta_1 + \beta_2X_i + u_i$:
+                \[ \hat{\beta}_2 = \sum k_i(\beta_1 + \beta_2X_i + u_i) \tag{4.1.2} \]
+                \[ \hat{\beta}_2 = \beta_2 + \sum k_iu_i \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item $k_i$ e $X_i$ são fixos: a única fonte de aleatoriedade é $u_i$.
+                    \item $\hat{\beta}_2$ é uma \textbf{função linear} dos erros.
+                    \item Logo, a distribuição de $\hat{\beta}_2$ depende da distribuição de $u_i$.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize Para conhecer a distribuição dos estimadores, precisamos de uma hipótese sobre a distribuição de $u_i$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Normalidade]{A hipótese de normalidade (4.2)}
+%% ===========================================================================
+
+\begin{frame}{O modelo clássico de regressão linear \textbf{normal}}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Hipóteses do MCRL sobre $u_i$}
+                \footnotesize
+                \[
+                \begin{aligned}
+                    E(u_i) &= 0 &(4.2.1)\\
+                    E(u_i^2) &= \sigma^2 &(4.2.2)\\
+                    E(u_iu_j) &= 0, \ i\neq j &(4.2.3)
+                \end{aligned}
+                \]
+            \end{block}
+            \begin{exampleblock}{Hipótese adicional do MCRLN}
+                \footnotesize
+                \[ u_i \sim N(0,\sigma^2) \tag{4.2.4} \]
+                Para normais, covariância zero implica \textbf{independência}:
+                \[ u_i \sim \text{NID}(0,\sigma^2) \tag{4.2.5} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=-3.5, xmax=3.5, ymin=0, ymax=0.45, axis lines=left,
+                    xtick={-1.96,0,1.96}, xticklabels={$-1{,}96\sigma$,0,$1{,}96\sigma$}, ytick=\empty,
+                    tick label style={font=\tiny}, xlabel={\tiny $u_i$}, samples=100]
+                    \addplot[fill=blue_theme!15, draw=none, domain=-1.96:1.96] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \addplot[blue_theme, thick, domain=-3.5:3.5] {exp(-x^2/2)/sqrt(2*pi)};
+                    \node[font=\tiny] at (axis cs:0,0.15) {95\%};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Densidade de $u_i\sim N(0,\sigma^2)$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{MCRL $\times$ MCRLN: o que muda}
+    \centering\footnotesize
+    \begin{tabular}{@{}p{4.2cm}p{3.6cm}p{4.2cm}@{}}
+        \toprule
+        \textbf{Aspecto} & \textbf{MCRL (Cap. 3)} & \textbf{MCRLN (Cap. 4)}\\
+        \midrule
+        Hipóteses sobre $u_i$ & média 0, variância $\sigma^2$, sem autocorrelação & as mesmas $+$ normalidade\\
+        Estimadores de $\beta$ & MQO & MQO (iguais aos de MV)\\
+        Propriedade de eficiência & MELNT (BLUE) & MENT (BUE): melhor entre todos os não viesados\\
+        Distribuição de $\hat{\beta}$ & desconhecida & normal\\
+        Distribuição de $\hat{\sigma}^2$ & desconhecida & $\chi^2_{n-2}$ (após escala)\\
+        Inferência em amostra pequena & não disponível & $t$, $F$, $\chi^2$ exatos\\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.25cm}
+    \simplebox{\footnotesize A normalidade não muda \textbf{como} estimamos; muda o que podemos \textbf{afirmar com probabilidade} sobre as estimativas.}
+\end{frame}
+
+\begin{frame}{Por que supor normalidade?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Justificativas}
+                \footnotesize
+                \begin{enumerate}
+                    \item $u_i$ representa a soma de muitos fatores omitidos, pequenos e independentes: pelo \textbf{teorema central do limite} (TCL), a soma tende à normal.
+                    \item Mesmo com poucos fatores, a soma tende a se aproximar da normal.
+                    \item Combinações lineares de normais são normais: $\hat{\beta}_1$ e $\hat{\beta}_2$ também serão.
+                    \item A normal depende só de média e variância: é simples.
+                    \item Permite usar $t$, $F$ e $\chi^2$ em \textbf{amostras pequenas}.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Ressalvas}
+                \footnotesize
+                \begin{itemize}
+                    \item A normalidade é uma \textbf{hipótese}: deve ser verificada (teste de Jarque-Bera, Cap. 5).
+                    \item Em amostras \textbf{grandes}, os testes $t$ e $F$ valem aproximadamente mesmo sem normalidade.
+                    \item Para estimar por MQO e para Gauss-Markov, a normalidade \textbf{não} é necessária.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo 1: o TCL em ação (simulação)}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(4)
+# erro = soma de 12 choques uniformes
+# em [-0,5; 0,5], cada um com variancia 1/12
+choques = rng.uniform(-0.5, 0.5, (100_000, 12))
+u = choques.sum(axis=1)
+print(u.mean(), u.var())
+print(stats.skew(u), stats.kurtosis(u, fisher=False))
+print((np.abs(u) < 1.96).mean())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Resultados}
+                \footnotesize
+                Média $=0{,}006$; \; variância $=1{,}003$\\
+                Assimetria $=-0{,}006$ (normal: 0)\\
+                Curtose $=2{,}91$ (normal: 3)\\
+                $P(|u|<1{,}96) = 0{,}950$
+            \end{block}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                Cada choque isolado é uniforme (nada normal), mas a \textbf{soma} de 12 choques já se comporta como uma $N(0,1)$: 95\% dos valores dentro de $\pm 1{,}96$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Revisão: a distribuição normal}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Propriedades}
+                \footnotesize
+                \begin{itemize}
+                    \item Simétrica em torno da média $\mu$.
+                    \item Cerca de 68\%, 95\% e 99,7\% da área dentro de $\mu\pm\sigma$, $\mu\pm2\sigma$ e $\mu\pm3\sigma$.
+                    \item Se $W\sim N(\mu,\sigma^2)$, então $Z=(W-\mu)/\sigma\sim N(0,1)$.
+                    \item Combinação linear de normais independentes é normal.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Valores críticos usuais de $Z$}
+                \footnotesize
+                \centering
+                \begin{tabular}{@{}ccc@{}}
+                    \toprule
+                    Bilateral & Unilateral & $z$\\
+                    \midrule
+                    10\% & 5\% & 1,645\\
+                    5\% & 2,5\% & 1,960\\
+                    1\% & 0,5\% & 2,576\\
+                    \bottomrule
+                \end{tabular}
+            \end{block}
+            \simplebox{\footnotesize Ex.: $P(Z\ge 1{,}645)=0{,}05$; \; $P(|Z|\ge 1{,}96)=0{,}05$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Propriedades]{Propriedades sob normalidade (4.3)}
+%% ===========================================================================
+
+\begin{frame}{Propriedades dos estimadores de MQO no MCRLN}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Mantidas do MCRL}
+                \footnotesize
+                \begin{enumerate}
+                    \item \textbf{Não viesados}.
+                    \item \textbf{Variância mínima} entre os lineares não viesados.
+                    \item \textbf{Consistentes}: convergem para o verdadeiro valor quando $n\to\infty$.
+                \end{enumerate}
+            \end{block}
+            \begin{exampleblock}{Novas, graças à normalidade}
+                \footnotesize
+                \begin{enumerate}
+                    \setcounter{enumi}{3}
+                    \item $\hat{\beta}_1$ e $\hat{\beta}_2$ são \textbf{normais}.
+                    \item $(n-2)\hat{\sigma}^2/\sigma^2 \sim \chi^2_{n-2}$.
+                    \item $(\hat{\beta}_1,\hat{\beta}_2)$ são independentes de $\hat{\sigma}^2$.
+                    \item Variância mínima entre \textbf{todos} os não viesados, lineares ou não (MENT, \textit{BUE}).
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Distribuições}
+                \footnotesize
+                \[ \hat{\beta}_1 \sim N\!\left(\beta_1,\ \frac{\sum X_i^2}{n\sum x_i^2}\sigma^2\right) \tag{4.3.1--2} \]
+                \[ \hat{\beta}_2 \sim N\!\left(\beta_2,\ \frac{\sigma^2}{\sum x_i^2}\right) \tag{4.3.4--5} \]
+                \[ Z = \frac{\hat{\beta}_2-\beta_2}{\sigma_{\hat{\beta}_2}} \sim N(0,1) \tag{4.3.6} \]
+            \end{block}
+            \alertbox{\footnotesize Propriedade 7 (Rao): nenhum não viesado supera o MQO.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A distribuição de $Y_i$ e de $\hat{\beta}_2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Distribuição de $Y_i$}
+                \footnotesize
+                $Y_i$ é função linear de $u_i$, logo também é normal:
+                \[ E(Y_i)=\beta_1+\beta_2X_i,\quad \operatorname{var}(Y_i)=\sigma^2 \tag{4.3.7--8} \]
+                \[ Y_i \sim N(\beta_1+\beta_2X_i,\ \sigma^2) \tag{4.3.9} \]
+            \end{block}
+            \begin{exampleblock}{Distribuição amostral de $\hat{\beta}_2$}
+                \footnotesize
+                É a distribuição dos valores de $\hat{\beta}_2$ em infinitas amostras repetidas, com os mesmos $X$. Sob normalidade, é uma normal centrada em $\beta_2$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=4.4cm, xmin=0, xmax=10, ymin=0, ymax=10, xtick={2,5,8}, xticklabels={$X_1$,$X_2$,$X_3$}, ytick=\empty,
+                    xlabel={\tiny $X$}, ylabel={\tiny $Y$}, tick label style={font=\tiny}, samples=60]
+                    \addplot[red, thick, domain=0.5:9.5] {1+0.8*x};
+                    \addplot[blue_theme, domain=0.9:4.3] ({2+1.4*exp(-(x-2.6)^2/(2*0.36))},{x});
+                    \addplot[blue_theme, domain=3.3:6.7] ({5+1.4*exp(-(x-5)^2/(2*0.36))},{x});
+                    \addplot[blue_theme, domain=5.7:9.1] ({8+1.4*exp(-(x-7.4)^2/(2*0.36))},{x});
+                    \draw[gray, dashed] (axis cs:2,0) -- (axis cs:2,9.5);
+                    \draw[gray, dashed] (axis cs:5,0) -- (axis cs:5,9.5);
+                    \draw[gray, dashed] (axis cs:8,0) -- (axis cs:8,9.5);
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Para cada $X_i$, $Y$ é normal em torno da FRP, com a mesma variância.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: probabilidade com $Z$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Dados salariais do Cap. 3: $\sum x_i^2 = 182$, $\hat{\beta}_2 = 0{,}7241$. Suponha que $\sigma = 1$ seja \textbf{conhecido} e que o verdadeiro $\beta_2$ seja 0,60. Qual a probabilidade de uma amostra gerar $\hat{\beta}_2 \ge 0{,}7241$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: probabilidade com $Z$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Dados salariais do Cap. 3: $\sum x_i^2 = 182$, $\hat{\beta}_2 = 0{,}7241$. Suponha que $\sigma = 1$ seja \textbf{conhecido} e que o verdadeiro $\beta_2$ seja 0,60. Qual a probabilidade de uma amostra gerar $\hat{\beta}_2 \ge 0{,}7241$?
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{1.} $\sigma_{\hat{\beta}_2} = 1/\sqrt{182} = 0{,}0741$.\\[2pt]
+                \textbf{2.} $Z = \dfrac{0{,}7241 - 0{,}60}{0{,}0741} = 1{,}67$.\\[2pt]
+                \textbf{3.} $P(Z \ge 1{,}67) = \mathbf{0{,}047}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.2cm, xmin=-3.5, xmax=3.5, ymin=0, ymax=0.45, axis lines=left,
+                    xtick={0,1.67}, xticklabels={0,1,67}, ytick=\empty, tick label style={font=\tiny}, samples=100]
+                    \addplot[fill=red!30, draw=none, domain=1.67:3.5] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \addplot[blue_theme, thick, domain=-3.5:3.5] {exp(-x^2/2)/sqrt(2*pi)};
+                    \node[font=\tiny, red] at (axis cs:2.6,0.1) {4,7\%};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \footnotesize Se o retorno verdadeiro fosse US\$ 0,60, estimativas tão altas quanto 0,7241 surgiriam em menos de 5\% das amostras: há indícios contra a afirmação do sindicato. Com $\sigma$ desconhecido, usaremos $t$ (Cap. 5).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: intervalo de probabilidade para $\hat{\beta}_2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Com $\beta_2 = 0{,}72$, $\sigma = 1$ (conhecido) e $\sum x_i^2 = 182$: entre que valores, simétricos em torno de $\beta_2$, devem cair 95\% das estimativas $\hat{\beta}_2$? E 99\%?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 3: intervalo de probabilidade para $\hat{\beta}_2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Com $\beta_2 = 0{,}72$, $\sigma = 1$ (conhecido) e $\sum x_i^2 = 182$: entre que valores, simétricos em torno de $\beta_2$, devem cair 95\% das estimativas $\hat{\beta}_2$? E 99\%?
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                $\sigma_{\hat{\beta}_2} = 0{,}0741$.\\[3pt]
+                \textbf{95\%:} \; $0{,}72 \pm 1{,}96(0{,}0741) = [\mathbf{0{,}575};\ \mathbf{0{,}865}]$\\[3pt]
+                \textbf{99\%:} \; $0{,}72 \pm 2{,}576(0{,}0741) = [\mathbf{0{,}529};\ \mathbf{0{,}911}]$
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item É um intervalo de \textbf{probabilidade} para o estimador (aleatório), dado o parâmetro (fixo).
+                    \item Maior confiança exige intervalo mais largo.
+                    \item No Cap. 5 o raciocínio é invertido: dado $\hat{\beta}_2$, constrói-se um intervalo de \textbf{confiança} para $\beta_2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{A distribuição qui-quadrado de $\hat{\sigma}^2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Resultado}
+                \footnotesize
+                \[ (n-2)\frac{\hat{\sigma}^2}{\sigma^2} \sim \chi^2_{n-2} \]
+                \begin{itemize}
+                    \item $\chi^2_{gl}$: soma dos quadrados de $gl$ normais padrão independentes.
+                    \item Média $=gl$; variância $=2\,gl$; assimétrica à direita.
+                    \item Perdem-se 2 gl por estimar $\beta_1$ e $\beta_2$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.8cm, xmin=0, xmax=30, ymin=0, ymax=0.26, axis lines=left,
+                    ytick=\empty, tick label style={font=\tiny}, xlabel={\tiny $\chi^2$}, samples=120,
+                    legend style={font=\tiny, draw=none, at={(0.98,0.98)}, anchor=north east}]
+                    \addplot[blue_theme, thick, domain=0.05:30] {x^(3/2-1)*exp(-x/2)/(2^(3/2)*0.886227)};
+                    \addplot[red, thick, dashed, domain=0.05:30] {x^(11/2-1)*exp(-x/2)/(2^(11/2)*52.3428)};
+                    \legend{gl $=3$, gl $=11$}
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Densidades $\chi^2$: o formato depende dos graus de liberdade.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: probabilidade com $\chi^2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Em amostras de $n=13$, com $\sigma^2 = 1$, qual a probabilidade de se obter $\hat{\sigma}^2 > 1{,}5$? Entre que valores ficam 95\% dos $\hat{\sigma}^2$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 4: probabilidade com $\chi^2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Em amostras de $n=13$, com $\sigma^2 = 1$, qual a probabilidade de se obter $\hat{\sigma}^2 > 1{,}5$? Entre que valores ficam 95\% dos $\hat{\sigma}^2$?
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{1.} gl $= 13-2 = 11$.\\[2pt]
+                \textbf{2.} $P(\hat{\sigma}^2>1{,}5) = P\big(\chi^2_{11} > 11\times1{,}5\big) = P(\chi^2_{11}>16{,}5) = \mathbf{0{,}124}$.\\[2pt]
+                \textbf{3.} Quantis de $\chi^2_{11}$: 3,816 (2,5\%) e 21,920 (97,5\%).\\
+                $\hat{\sigma}^2 \in [3{,}816/11;\ 21{,}920/11] = [\mathbf{0{,}347};\ \mathbf{1{,}993}]$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Com $n$ pequeno, $\hat{\sigma}^2$ varia muito: pode sair entre 35\% e 199\% do valor verdadeiro.
+                    \item Em 12,4\% das amostras, $\hat{\sigma}^2$ superestimaria $\sigma^2$ em mais de 50\%.
+                    \item Invertendo esse raciocínio, obtém-se o intervalo de confiança para $\sigma^2$ (Cap. 5).
+                \end{itemize}
+            \end{block}
+            {\tiny Probabilidades obtidas com \texttt{scipy.stats.chi2}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo 4: e se os erros não forem normais?}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+from scipy import stats
+rng = np.random.default_rng(4)
+X = np.arange(6, 19); x = X - X.mean()
+for tipo in ("normal", "exponencial"):
+    b2 = []
+    for r in range(20_000):
+        e = (rng.normal(0, 1, 13) if tipo == "normal"
+             else rng.exponential(1, 13) - 1)
+        Y = 1 + 0.72*X + e
+        b2.append((x*Y).sum() / (x**2).sum())
+    z = (np.array(b2) - 0.72) / np.sqrt(1/182)
+    print(tipo, np.mean(b2), stats.skew(b2),
+          (abs(z) > 1.96).mean())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Resultados ($n=13$)}
+                \footnotesize
+                \begin{tabular}{@{}lccc@{}}
+                    Erro & média & assim. & $|z|>1{,}96$\\
+                    \hline
+                    Normal & 0,719 & 0,01 & 5,1\%\\
+                    Exponencial & 0,721 & 0,03 & 5,6\%\\
+                \end{tabular}
+            \end{block}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Erros exponenciais são muito assimétricos, mas $\hat{\beta}_2$, combinação de 13 erros, já é quase simétrico.
+                    \item O nível de 5\% fica pouco distorcido (5,6\%).
+                    \item Com $n$ maior, a aproximação melhora (TCL aplicado a $\sum k_iu_i$).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MV]{Máxima verossimilhança (4.4)}
+%% ===========================================================================
+
+\begin{frame}{A ideia da máxima verossimilhança}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Princípio}
+                \footnotesize
+                Escolher os valores dos parâmetros que tornam \textbf{mais provável} a amostra efetivamente observada.
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 5: média de uma normal}
+                \footnotesize
+                Amostra: 2, 4, 6, de $N(\mu,1)$. Log-verossimilhança:
+                \[ \ln L(\mu) = -\tfrac{3}{2}\ln 2\pi - \tfrac12\textstyle\sum(Y_i-\mu)^2 \]
+                {\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}cccccc@{}}
+                    $\mu$ & 2 & 3 & 4 & 5 & 6\\
+                    \hline
+                    $\ln L$ & $-12{,}8$ & $-8{,}3$ & $\mathbf{-6{,}8}$ & $-8{,}3$ & $-12{,}8$\\
+                \end{tabular}}\\[3pt]
+                Máximo em $\tilde{\mu} = 4 = \bar{Y}$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.6cm, xmin=1.5, xmax=6.5, ymin=-14, ymax=-6, axis lines=left,
+                    xlabel={\tiny $\mu$}, ylabel={\tiny $\ln L(\mu)$}, tick label style={font=\tiny}, samples=60]
+                    \addplot[blue_theme, thick, domain=1.5:6.5] {-1.5*ln(2*pi)-0.5*((2-x)^2+(4-x)^2+(6-x)^2)};
+                    \addplot[only marks, mark=*, mark size=1.5pt, red] coordinates {(4,-6.7568)};
+                \end{axis}
+            \end{tikzpicture}
+            \alertbox{\footnotesize Maximizar $\ln L$ equivale a maximizar $L$ (o log é crescente) e é mais simples: produtos viram somas.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{MV no modelo de regressão (Apêndice 4A)}
+    \begin{block}{Função de verossimilhança}
+        \footnotesize
+        Como $Y_i \sim \text{NID}(\beta_1+\beta_2X_i,\ \sigma^2)$, a densidade conjunta é o produto das densidades:
+        \[ L(\beta_1,\beta_2,\sigma^2) = \frac{1}{\sigma^n(\sqrt{2\pi})^n}\exp\left\{-\frac{1}{2\sigma^2}\sum(Y_i-\beta_1-\beta_2X_i)^2\right\} \]
+        \[ \ln L = -\frac{n}{2}\ln\sigma^2 - \frac{n}{2}\ln 2\pi - \frac{1}{2\sigma^2}\sum(Y_i-\beta_1-\beta_2X_i)^2 \]
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Derivadas em $\beta_1$ e $\beta_2$}
+                \footnotesize
+                Só o último termo depende dos $\beta$: maximizar $\ln L$ $\Leftrightarrow$ \textbf{minimizar} $\sum(Y_i-\beta_1-\beta_2X_i)^2$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Conclusão}
+                \footnotesize
+                As equações são as mesmas do MQO: $\tilde{\beta}_1 = \hat{\beta}_1$ e $\tilde{\beta}_2 = \hat{\beta}_2$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{O estimador de MV de $\sigma^2$}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Derivada em $\sigma^2$}
+                \footnotesize
+                \[ \frac{\partial\ln L}{\partial\sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum\hat{u}_i^2 = 0 \]
+                \[ \Rightarrow\quad \tilde{\sigma}^2 = \frac{\sum\hat{u}_i^2}{n} \]
+            \end{block}
+            \begin{block}{Viés}
+                \footnotesize
+                \[ E(\tilde{\sigma}^2) = \frac{n-2}{n}\sigma^2 = \sigma^2 - \frac{2}{n}\sigma^2 \]
+                Viesado \textbf{para baixo}; mas o viés some quando $n\to\infty$: $\tilde{\sigma}^2$ é \textbf{consistente}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering\footnotesize
+            \textbf{Comparação}\\[3pt]
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                & MQO & MV\\
+                \midrule
+                $\beta_1,\beta_2$ & $\hat{\beta}$ & $\tilde{\beta}=\hat{\beta}$\\
+                $\sigma^2$ & $\sum\hat{u}_i^2/(n-2)$ & $\sum\hat{u}_i^2/n$\\
+                Viés de $\sigma^2$ & nenhum & $-2\sigma^2/n$\\
+                Requer normal? & não & sim\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize Em amostras grandes, MQO e MV praticamente coincidem.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 7: viés e consistência de $\tilde{\sigma}^2$ (simulação)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Desenho}
+                \footnotesize
+                $Y_i = 1 + 0{,}5X_i + u_i$, $u_i\sim N(0,1)$ (logo $\sigma^2=1$), $X$ igualmente espaçado em $[0,10]$; 4.000 amostras para cada $n$.
+            \end{block}
+            \centering\footnotesize
+            \begin{tabular}{@{}cccc@{}}
+                \toprule
+                $n$ & média de $\hat{\sigma}^2$ & média de $\tilde{\sigma}^2$ & $(n-2)/n$\\
+                \midrule
+                5 & 1,017 & 0,610 & 0,600\\
+                13 & 0,986 & 0,835 & 0,846\\
+                50 & 1,004 & 0,964 & 0,960\\
+                500 & 0,999 & 0,995 & 0,996\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item $\hat{\sigma}^2$ (MQO) fica em torno de 1 para todo $n$: \textbf{não viesado}.
+                    \item $\tilde{\sigma}^2$ (MV) subestima $\sigma^2$ exatamente na proporção $(n-2)/n$.
+                    \item Com $n=500$ a diferença é desprezível: $\tilde{\sigma}^2$ é \textbf{consistente}.
+                \end{itemize}
+            \end{exampleblock}
+            \alertbox{\footnotesize Não viés é propriedade de amostra finita; consistência, de amostra grande.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 6: MV nos dados salariais}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Cálculos ($n=13$, SQR $=9{,}6928$)}
+                \footnotesize
+                \textbf{Coeficientes:} $\tilde{\beta}_1=-0{,}0145$; $\tilde{\beta}_2=0{,}7241$ (iguais ao MQO).\\[3pt]
+                \textbf{Variância:}
+                \[ \hat{\sigma}^2_{MQO}=\frac{9{,}6928}{11}=0{,}8812 \]
+                \[ \tilde{\sigma}^2_{MV}=\frac{9{,}6928}{13}=0{,}7456 \]
+                \textbf{Log-verossimilhança máxima:} substituindo $\tilde{\sigma}^2$,
+                \[ \ln L = -\tfrac{n}{2}\big[\ln(2\pi\tilde{\sigma}^2)+1\big] \]
+                \[ = -6{,}5\,(1{,}5443+1) = \mathbf{-16{,}54} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=3.6cm, xmin=0.43, xmax=1.02, ymin=-23, ymax=-16, axis lines=left,
+                    xlabel={\tiny $\beta_2$}, ylabel={\tiny $\ln L$ (perfilada)}, tick label style={font=\tiny}]
+                    \addplot[blue_theme, thick, smooth] coordinates {(0.45,-22.26) (0.50,-20.86) (0.55,-19.47) (0.60,-18.19) (0.65,-17.18) (0.70,-16.61) (0.7241,-16.54) (0.75,-16.62) (0.80,-17.21) (0.85,-18.23) (0.90,-19.52) (0.95,-20.91) (1.00,-22.31)};
+                    \addplot[only marks, mark=*, mark size=1.5pt, red] coordinates {(0.7241,-16.54)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Máximo em $\beta_2 = 0{,}7241$: a estimativa de MQO.}
+            \simplebox{\footnotesize \texttt{statsmodels} reporta \texttt{llf} $=-16{,}538$: o mesmo valor.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Python: MQO, MV e log-verossimilhança}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+import statsmodels.api as sm
+
+educ = np.arange(6, 19)
+sal = np.array([4.4567, 5.7700, 5.9787, 7.3317,
+    7.3182, 6.5844, 7.8182, 7.8351, 11.0223,
+    10.6738, 10.8361, 13.6150, 13.5310])
+m = sm.OLS(sal, sm.add_constant(educ)).fit()
+n = m.nobs
+s2_mqo = m.ssr / (n - 2)       # 0.8812
+s2_mv = m.ssr / n              # 0.7456
+lnL = -n/2 * (np.log(2*np.pi*s2_mv) + 1)
+print(s2_mqo, s2_mv, lnL, m.llf)
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Saída}
+                \footnotesize
+                \texttt{0.8812 \; 0.7456}\\
+                \texttt{-16.538 \; -16.538}
+            \end{block}
+            \begin{block}{Para que serve o $\ln L$?}
+                \footnotesize
+                \begin{itemize}
+                    \item Comparar modelos: testes de razão de verossimilhança (Cap. 8).
+                    \item Critérios de informação (Akaike, Schwarz) usam $\ln L$ (Cap. 13).
+                    \item Estimar modelos não lineares em que o MQO não se aplica (logit, probit: Cap. 15).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exemplo 8: os resíduos salariais parecem normais?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Medidas dos 13 resíduos}
+                \footnotesize
+                \begin{itemize}
+                    \item Assimetria $S = -0{,}39$ (normal: 0).
+                    \item Curtose $K = 2{,}05$ (normal: 3).
+                    \item Estatística de Jarque-Bera:
+                \end{itemize}
+                \[ JB = n\left[\frac{S^2}{6}+\frac{(K-3)^2}{24}\right] \]
+                \[ = 13\left[\frac{0{,}155}{6}+\frac{0{,}906}{24}\right] = 0{,}83 \]
+                Sob normalidade, $JB\sim\chi^2_2$ (assintoticamente): $p = 0{,}66$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Não há evidência contra a normalidade ($p$ alto).
+                    \item Com $n=13$, porém, o teste tem \textbf{pouco poder}: aceitar a normalidade aqui é uma conclusão fraca.
+                    \item O teste e sua lógica são formalizados no Cap. 5 (Seção 5.12).
+                \end{itemize}
+            \end{exampleblock}
+            {\tiny Em Python: \texttt{statsmodels.stats.stattools.jarque\_bera(m.resid)}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 7: integrando os conceitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Uma regressão com $n=27$ observações tem SQR $=50$.\\
+                (a) Calcule $\hat{\sigma}^2$ (MQO) e $\tilde{\sigma}^2$ (MV).\\
+                (b) Qual o viés esperado de $\tilde{\sigma}^2$, em \%?\\
+                (c) Que distribuição segue $25\hat{\sigma}^2/\sigma^2$?\\
+                (d) Se $\sum x_i^2 = 400$ e $\sigma^2=2$, qual é o desvio padrão de $\hat{\beta}_2$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 7: integrando os conceitos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Uma regressão com $n=27$ observações tem SQR $=50$.\\
+                (a) Calcule $\hat{\sigma}^2$ (MQO) e $\tilde{\sigma}^2$ (MV).\\
+                (b) Qual o viés esperado de $\tilde{\sigma}^2$, em \%?\\
+                (c) Que distribuição segue $25\hat{\sigma}^2/\sigma^2$?\\
+                (d) Se $\sum x_i^2 = 400$ e $\sigma^2=2$, qual é o desvio padrão de $\hat{\beta}_2$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} $\hat{\sigma}^2 = 50/25 = \mathbf{2{,}0}$; \; $\tilde{\sigma}^2 = 50/27 = \mathbf{1{,}852}$.\\[3pt]
+                \textbf{(b)} $E(\tilde{\sigma}^2)=\frac{25}{27}\sigma^2$: viés de $-2/27 = \mathbf{-7{,}4\%}$.\\[3pt]
+                \textbf{(c)} $\chi^2$ com $n-2 = \mathbf{25}$ gl.\\[3pt]
+                \textbf{(d)} $\sigma_{\hat{\beta}_2} = \sqrt{2/400} = \mathbf{0{,}0707}$; sob normalidade, $\hat{\beta}_2\sim N(\beta_2;\ 0{,}0707^2)$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{MCRLN}
+                \footnotesize
+                \begin{itemize}
+                    \item Hipótese adicional: $u_i\sim\text{NID}(0,\sigma^2)$.
+                    \item Justificada pelo TCL; testável (Jarque-Bera).
+                    \item $\hat{\beta}_2\sim N(\beta_2,\sigma^2/\sum x_i^2)$.
+                    \item $(n-2)\hat{\sigma}^2/\sigma^2\sim\chi^2_{n-2}$, independente de $\hat{\beta}$.
+                    \item MQO passa a ser o melhor entre \textbf{todos} os não viesados.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Máxima verossimilhança}
+                \footnotesize
+                \begin{itemize}
+                    \item Escolhe os parâmetros que tornam a amostra mais provável.
+                    \item Sob normalidade: $\tilde{\beta}=\hat{\beta}$.
+                    \item $\tilde{\sigma}^2=\sum\hat{u}_i^2/n$: viesado, mas consistente.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize A normalidade é o que permite passar de estimativas pontuais a \textbf{probabilidades}: base do Cap. 5.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 4.2: justificativas da normalidade.
+                    \item Seção 4.3: propriedades e Equações (4.3.3) a (4.3.9).
+                    \item Apêndice 4A: derivação da MV e exemplo de alimentação na Índia (4A.2).
+                \end{itemize}
+            \end{block}
+            \begin{block}{Exercícios do Apêndice 4A}
+                \footnotesize
+                \begin{itemize}
+                    \item 4.1: independência $\times$ correlação zero.
+                    \item 4.2: condições de segunda ordem da MV.
+                    \item 4.3: MV para a distribuição exponencial.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Refaça a simulação do TCL somando 2, 5 e 30 choques exponenciais. A partir de quantos choques a soma parece normal? Faça histogramas com \texttt{matplotlib}.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 5: intervalos de confiança, testes $t$, $F$ e $\chi^2$, previsão e avaliação dos resultados.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

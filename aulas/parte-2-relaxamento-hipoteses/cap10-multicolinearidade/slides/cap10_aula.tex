@@ -1,0 +1,761 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 10 (aula de 2h)
+%% Multicolinearidade: o que acontece se os regressores estiverem correlacionados?
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 10]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 10 -- Multicolinearidade: o que acontece se os regressores estiverem correlacionados?}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 10:} Multicolinearidade: o que acontece se os regressores estiverem correlacionados?
+                    \item \textbf{Seções:} 10.1 a 10.10.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Renda e riqueza explicam juntas 96\% do consumo, mas nenhuma é ``significativa''. Como isso é possível? O que fazer?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Natureza da multicolinearidade
+                    \item Colinearidade perfeita e imperfeita
+                    \item Consequências teóricas e práticas
+                    \item Exemplo ilustrativo (consumo-renda-riqueza)
+                    \item Detecção: $R^2$, correlações, FIV, IC
+                    \item Medidas corretivas e previsão
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Definir} multicolinearidade perfeita e imperfeita.
+            \item \textbf{Explicar} por que o MQO continua MELNT, mas impreciso.
+            \item \textbf{Identificar} os sintomas práticos (ep altos, $t$ baixos com $F$ alto, instabilidade).
+            \item \textbf{Calcular} correlações, regressões auxiliares, FIV e índice de condição.
+            \item \textbf{Avaliar} medidas corretivas e seus custos (viés de especificação).
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 7 ($\operatorname{var}(\hat{\beta}_2)=\sigma^2/[\sum x_{2i}^2(1-r_{23}^2)]$) e Cap. 8 (testes $t$ e $F$).}
+\end{frame}
+
+%% ===========================================================================
+\section[Natureza]{Natureza da multicolinearidade (10.1--10.3)}
+%% ===========================================================================
+
+\begin{frame}{O que é multicolinearidade (10.1)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                \textbf{Perfeita} (Frisch): existe relação linear exata
+                \[ \lambda_1X_1+\lambda_2X_2+\dots+\lambda_kX_k=0 \tag{10.1.1} \]
+                com $\lambda$'s não todos nulos.\\[3pt]
+                \textbf{Imperfeita} (alta): a relação é quase exata,
+                \[ \lambda_1X_1+\dots+\lambda_kX_k+v_i=0 \tag{10.1.2} \]
+                com $v_i$ um termo estocástico.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Fontes (livro)}
+                \footnotesize
+                \begin{enumerate}
+                    \item Método de coleta: amostra com pouca variação dos $X$.
+                    \item Restrições da população: renda e tamanho da casa.
+                    \item Especificação: termos polinomiais ($X$, $X^2$) com pouca amplitude de $X$.
+                    \item Modelo superdeterminado: mais regressores que observações.
+                    \item Tendência comum em séries temporais.
+                \end{enumerate}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Diagrama de Ballentine}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \fill[blue_theme!20] (0,0) circle (1.0);
+                \fill[red!20] (1.1,0.3) circle (0.8);
+                \fill[green_ufc!20] (1.1,-0.5) circle (0.8);
+                \draw[blue_theme, thick] (0,0) circle (1.0) node[left=0.55cm, font=\scriptsize] {$Y$};
+                \draw[red, thick] (1.1,0.3) circle (0.8) node[above right=0.35cm, font=\scriptsize] {$X_2$};
+                \draw[green_ufc, thick] (1.1,-0.5) circle (0.8) node[below right=0.35cm, font=\scriptsize] {$X_3$};
+            \end{tikzpicture}
+
+            {\tiny Círculos: variação de cada variável; sobreposições: variação comum.}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item A sobreposição entre $X_2$ e $X_3$ mede a colinearidade.
+                    \item Quanto maior essa área, menos variação \textbf{exclusiva} de cada regressor sobra para identificar seu efeito.
+                    \item Sobreposição total $\Rightarrow$ colinearidade perfeita.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Multicolinearidade é questão de \textbf{grau}, não de presença ou ausência.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Colinearidade perfeita (10.2)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que acontece}
+                \footnotesize
+                Se $X_{3i}=\lambda X_{2i}$, a fórmula de $\hat{\beta}_2$ (Cap. 7) vira
+                \scriptsize
+                \[ \hat{\beta}_2 = \frac{(\sum y_ix_{2i})(\lambda^2\sum x_{2i}^2)-(\lambda\sum y_ix_{2i})(\lambda\sum x_{2i}^2)}{(\sum x_{2i}^2)(\lambda^2\sum x_{2i}^2)-\lambda^2(\sum x_{2i}^2)^2} = \frac{0}{0} \]
+                Coeficientes \textbf{indeterminados}; variâncias \textbf{infinitas}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Por que é impossível separar?}
+                \footnotesize
+                \[ Y_i = \beta_1+\beta_2X_{2i}+\beta_3(\lambda X_{2i})+u_i = \beta_1+\alpha X_{2i}+u_i \]
+                com $\alpha=\beta_2+\lambda\beta_3$. Estima-se $\alpha$ (a combinação), mas não $\beta_2$ e $\beta_3$ separadamente.
+            \end{exampleblock}
+            \begin{exampleblock}{Exemplo numérico}
+                \footnotesize $X_2=10,15,18,24,30$ e $X_3=5X_2$: a matriz $[1\ X_2\ X_3]$ tem posto 2 e $\det(X'X)=0$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Colinearidade alta, mas imperfeita (10.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estimável, mas impreciso}
+                \footnotesize
+                \[ \operatorname{var}(\hat{\beta}_2) = \frac{\sigma^2}{\sum x_{2i}^2}\cdot\underbrace{\frac{1}{1-r_{23}^2}}_{\text{FIV}} \tag{10.5.1} \]
+                \[ \operatorname{cov}(\hat{\beta}_2,\hat{\beta}_3) = \frac{-r_{23}\sigma^2}{(1-r_{23}^2)\sqrt{\sum x_{2i}^2}\sqrt{\sum x_{3i}^2}} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering\footnotesize
+            \textbf{FIV e inflação do erro padrão}\\[3pt]
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $r_{23}$ & FIV & ep multiplicado por\\
+                \midrule
+                0,00 & 1,00 & 1,00\\
+                0,50 & 1,33 & 1,15\\
+                0,80 & 2,78 & 1,67\\
+                0,90 & 5,26 & 2,29\\
+                0,95 & 10,26 & 3,20\\
+                0,99 & 50,25 & 7,09\\
+                0,999 & 500,25 & 22,37\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Compare com as Tabelas 10.1 e 10.2 do livro.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Consequências]{Consequências (10.4--10.5)}
+%% ===========================================================================
+
+\begin{frame}{``Muito barulho por nada?'' Consequências teóricas (10.4)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O que \textbf{não} muda}
+                \footnotesize
+                \begin{itemize}
+                    \item MQO continua \textbf{não viesado} e \textbf{MELNT}.
+                    \item A colinearidade não viola nenhuma hipótese do MCRL (exceto a perfeita).
+                    \item É um fenômeno \textbf{amostral}: mesmo que as variáveis não sejam linearmente relacionadas na população, podem ser na amostra.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Micronumerosidade (Goldberger)}
+                \footnotesize
+                Ter poucos dados (amostra pequena) produz os mesmos sintomas que a multicolinearidade: variâncias grandes. Ambos são problemas de \textbf{falta de informação} na amostra.
+            \end{alertblock}
+            \simplebox{\footnotesize O problema não é do estimador, mas dos dados: eles não trazem variação independente suficiente.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Consequências práticas (10.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Sintomas}
+                \footnotesize
+                \begin{enumerate}
+                    \item Variâncias e covariâncias grandes.
+                    \item ICs mais largos: mais fácil ``aceitar'' $\beta=0$.
+                    \item Razões $t$ ``insignificantes''.
+                    \item $R^2$ alto e $F$ significativo, apesar dos $t$ baixos.
+                    \item Estimativas e ep \textbf{sensíveis} a pequenas mudanças nos dados.
+                    \item Sinais ``errados'' ou magnitudes implausíveis.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo do livro (Tabelas 10.3 e 10.4)}
+                \footnotesize
+                Trocar apenas dois valores de $X_3$ eleva $r_{23}$ de 0,5523 para 0,8285; a $\operatorname{cov}(\hat{\beta}_2,\hat{\beta}_3)$ passa de $-0{,}00868$ para $-0{,}0282$, e $\hat{\beta}_2$ deixa de ser significativo.
+            \end{exampleblock}
+            \alertbox{\footnotesize Combinações lineares dos coeficientes (ex.: $\beta_2+\beta_3$) ainda podem ser estimadas com precisão.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Exemplo]{Exemplo ilustrativo (10.6)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo 10.1 do livro: consumo, renda e riqueza}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering\scriptsize
+            \textbf{Tabela 10.5} (hipotética)\\[2pt]
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $Y$ & $X_2$ (renda) & $X_3$ (riqueza)\\
+                \midrule
+                70 & 80 & 810\\ 65 & 100 & 1.009\\ 90 & 120 & 1.273\\ 95 & 140 & 1.425\\ 110 & 160 & 1.633\\
+                115 & 180 & 1.876\\ 120 & 200 & 2.052\\ 140 & 220 & 2.201\\ 155 & 240 & 2.435\\ 150 & 260 & 2.686\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.57\textwidth}
+            \begin{exampleblock}{Regressão (10.6.1)}
+                \footnotesize
+                \[ \hat{Y}_i = \underset{(6{,}7525)}{24{,}7747} + \underset{(0{,}8229)}{0{,}9415}X_{2i} - \underset{(0{,}0807)}{0{,}0424}X_{3i} \]
+                $t$: 3,67; 1,14; $-0{,}53$\\
+                $R^2=0{,}9635$; \; $\bar{R}^2=0{,}9531$; \; gl $=7$.
+            \end{exampleblock}
+            \begin{block}{ANOVA (10.6.2)}
+                \footnotesize
+                \[ F=\frac{8.565{,}55/2}{324{,}45/7}=\frac{4.282{,}78}{46{,}35}=\mathbf{92{,}40} \]
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Diagnóstico do exemplo}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Sintomas presentes}
+                \footnotesize
+                \begin{itemize}
+                    \item $F=92{,}4$ (altamente significativo), mas nenhum $t$ angular significativo.
+                    \item Riqueza com sinal \textbf{negativo}, contra a teoria.
+                    \item ICs 95\%: $\beta_2\in[-1{,}004;\ 2{,}887]$; $\beta_3\in[-0{,}233;\ 0{,}148]$: ambos contêm 0.
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Regressão auxiliar (10.6.3)}
+                \footnotesize
+                $\hat{X}_{3i}=7{,}5454+10{,}1909X_{2i}$, \; $R^2=0{,}9979$\\
+                Colinearidade quase perfeita.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Regressões simples}
+                \footnotesize
+                Só renda (10.6.4):\\
+                $\hat{Y}=24{,}4545+\underset{(0{,}0357)}{0{,}5091}X_2$, \; $t=14{,}24$\\[3pt]
+                Só riqueza (10.6.5):\\
+                $\hat{Y}=24{,}411+\underset{(0{,}0037)}{0{,}0498}X_3$, \; $t=13{,}29$
+            \end{exampleblock}
+            \alertbox{\footnotesize Isoladamente, cada variável é muito significativa; juntas, ``competem'' pela mesma variação. O IC \textbf{conjunto} (elipse, Fig. 10.3) não contém a origem.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: instabilidade das estimativas}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering\footnotesize
+            \textbf{Retirando uma observação}\\[3pt]
+            \begin{tabular}{@{}lccc@{}}
+                \toprule
+                Amostra & $\hat{\beta}_2$ (ep) & $\hat{\beta}_3$ (ep)\\
+                \midrule
+                Completa ($n=10$) & 0,942 (0,823) & $-0{,}0424$ (0,081)\\
+                Sem a 1ª obs. & 0,836 (0,859) & $-0{,}0303$ (0,085)\\
+                Sem a 10ª obs. & 0,541 (0,878) & $-0{,}0004$ (0,087)\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Retirar \textbf{um} ponto em dez muda $\hat{\beta}_2$ em mais de 40\%.
+                    \item O coeficiente da riqueza praticamente desaparece.
+                    \item Os erros padrão continuam enormes: nenhuma versão é confiável individualmente.
+                \end{itemize}
+            \end{block}
+            {\tiny Calculado em Python retirando a linha correspondente.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Simulação: o que a colinearidade faz com $\hat{\beta}_2$}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Desenho}
+                \footnotesize
+                $Y=1+X_2+X_3+u$, $n=30$, $u\sim N(0,1)$, $X_2,X_3$ padronizados com correlação $\rho$; 5.000 amostras.
+            \end{block}
+            \centering\footnotesize
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                & $\rho=0$ & $\rho=0{,}95$\\
+                \midrule
+                Média de $\hat{\beta}_2$ & 1,000 & 0,993\\
+                Desv. pad. de $\hat{\beta}_2$ & 0,194 & \textbf{0,626}\\
+                Desv. pad. de $\hat{\beta}_2+\hat{\beta}_3$ & 0,278 & \textbf{0,201}\\
+                corr$(\hat{\beta}_2,\hat{\beta}_3)$ & 0,00 & $-0{,}95$\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Não viés preservado: a média segue em 1.
+                    \item O desvio padrão de $\hat{\beta}_2$ triplica (FIV $=10{,}3$; $\sqrt{10{,}3}=3{,}2$).
+                    \item Erros em $\hat{\beta}_2$ e $\hat{\beta}_3$ se compensam (correlação $-0{,}95$): a \textbf{soma} é estimada com mais precisão que cada parte.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Detecção]{Detecção (10.7)}
+%% ===========================================================================
+
+\begin{frame}{Regras práticas de detecção}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Indícios}
+                \footnotesize
+                \begin{enumerate}
+                    \item $R^2$ alto com poucos $t$ significativos.
+                    \item Correlações altas entre pares de regressores (acima de 0,8). Atenção: é suficiente, não necessária, com mais de dois $X$.
+                    \item Exame de correlações parciais.
+                    \item \textbf{Regressões auxiliares}: cada $X_j$ sobre os demais; $R_j^2$ alto indica problema (regra de Klein: $R_j^2>R^2$ geral).
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Medidas formais}
+                \footnotesize
+                \begin{enumerate}
+                    \setcounter{enumi}{4}
+                    \item \textbf{FIV} e tolerância:
+                    \[ \text{FIV}_j=\frac{1}{1-R_j^2},\quad \text{TOL}_j=1-R_j^2 \]
+                    FIV $>10$ ($R_j^2>0{,}90$): colinearidade alta.
+                    \item \textbf{Autovalores} e índice de condição:
+                    \[ k=\frac{\lambda_{\max}}{\lambda_{\min}},\quad IC=\sqrt{k} \]
+                    $IC$ entre 10 e 30: moderada; $>30$: severa.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo resolvido 2: diagnóstico em Python}
+    \begin{columns}[T]
+        \begin{column}{0.57\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+from statsmodels.stats.outliers_influence import \
+     variance_inflation_factor as vif
+c = pd.DataFrame({
+  "Y": [70, 65, 90, 95, 110, 115, 120, 140, 155, 150],
+  "X2": list(range(80, 261, 20)),
+  "X3": [810, 1009, 1273, 1425, 1633, 1876, 2052,
+         2201, 2435, 2686]})
+X = sm.add_constant(c[["X2", "X3"]])
+print(c[["X2", "X3"]].corr())
+print([vif(X.values, j) for j in (1, 2)])
+Z = X.values / np.sqrt((X.values**2).sum(0))
+lam = np.linalg.eigvalsh(Z.T @ Z)
+print(np.sqrt(lam.max() / lam.min()))   # IC
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Resultados}
+                \footnotesize
+                $r_{23}=0{,}9990$\\
+                FIV$_2$ $=$ FIV$_3$ $=$ \textbf{482}\\
+                TOL $=1/482=0{,}0021$\\
+                Índice de condição $=$ \textbf{166}
+            \end{block}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item As variâncias estão infladas 482 vezes; os ep, $\sqrt{482}\approx22$ vezes.
+                    \item IC $=166\gg30$: colinearidade severa.
+                \end{itemize}
+            \end{exampleblock}
+            {\tiny IC calculado com colunas escaladas a comprimento unitário.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2b: regressão auxiliar e regra de Klein}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Cálculos (Tabela 10.5)}
+                \footnotesize
+                Auxiliar: $X_3$ sobre $X_2$: $R_3^2=0{,}9979$.\\[3pt]
+                Teste $F$ da auxiliar ($k=3$ regressores no modelo original, $n=10$):
+                \[ F=\frac{R_3^2/(k-2)}{(1-R_3^2)/(n-k+1)}=\frac{0{,}9979/1}{0{,}0021/8}\approx3.800 \]
+                \textbf{Klein:} $R_3^2=0{,}9979>R^2=0{,}9635$ $\Rightarrow$ colinearidade problemática.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Leitura}
+                \footnotesize
+                \begin{itemize}
+                    \item A riqueza é quase uma função linear exata da renda.
+                    \item A regra de Klein compara a colinearidade entre os $X$ com o poder explicativo sobre $Y$.
+                    \item Com muitos regressores, faça uma auxiliar para \textbf{cada} um: revela quais variáveis estão envolvidas.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Correção]{Medidas corretivas (10.8--10.9)}
+%% ===========================================================================
+
+\begin{frame}{O que fazer? (10.8)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{1. Não fazer nada}
+                \footnotesize
+                Blanchard: é ``vontade de Deus'', não um problema de MQO. Se os coeficientes de interesse são significativos e com os sinais esperados, não há o que corrigir.
+            \end{block}
+            \begin{block}{2. Procedimentos práticos}
+                \footnotesize
+                \begin{enumerate}\setlength{\itemsep}{0pt}
+                    \item[a.] Informação \textit{a priori}.
+                    \item[b.] Combinar corte transversal e séries.
+                    \item[c.] Excluir variável(eis).
+                    \item[d.] Transformar (diferenças, razões).
+                    \item[e.] Obter mais dados.
+                    \item[f.] Componentes principais; centrar polinômios.
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Cuidados}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Excluir} uma variável relevante troca imprecisão por \textbf{viés} (Cap. 7): o remédio pode ser pior que a doença.
+                    \item \textbf{Diferenças} podem gerar autocorrelação; \textbf{razões}, heterocedasticidade.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: informação \textit{a priori}}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Restrição}
+                \footnotesize
+                Suponha que estudos anteriores indiquem que a propensão marginal a consumir a riqueza é um décimo da da renda: $\beta_3=0{,}10\beta_2$. Então:
+                \[ Y_i=\beta_1+\beta_2X_{2i}+0{,}10\beta_2X_{3i}+u_i=\beta_1+\beta_2Z_i+u_i \]
+                com $Z_i=X_{2i}+0{,}10X_{3i}$.
+            \end{exampleblock}
+            \begin{block}{Estimação}
+                \footnotesize
+                \[ \hat{Y}_i=\underset{(6{,}61)}{24{,}39}+\underset{(0{,}0182)}{0{,}2518}Z_i,\quad R^2=0{,}960 \]
+                $\Rightarrow\ \hat{\beta}_2=0{,}252$ \; e \; $\hat{\beta}_3=0{,}10(0{,}252)=0{,}025$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Agora os dois efeitos têm sinal esperado e o ep é pequeno ($t=13{,}8$).
+                    \item O preço: a conclusão depende da \textbf{validade} da restrição; se ela for falsa, as estimativas são viesadas.
+                    \item Restrições podem ser testadas (Cap. 8) se houver variação suficiente.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3b: centrar um polinômio}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Função de custo cúbica (Cap. 7)}
+                \footnotesize
+                Regressores $Q$, $Q^2$, $Q^3$ com $Q=1,\dots,10$:\\
+                FIV $=$ 175; 946; 344 \;(corr$(Q,Q^2)=0{,}97$).\\[3pt]
+                Centrando, $q=Q-\bar{Q}$ e usando $q$, $q^2$, $q^3$:\\
+                FIV $=$ 6,7; 1,0; 6,7 \;(corr$(q,q^2)=0$).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item A colinearidade dos termos polinomiais é em grande parte ``artificial'': vem da origem da escala.
+                    \item Centrar não muda o ajuste nem as previsões, só reparametriza o modelo.
+                    \item Os coeficientes passam a ser lidos no ponto médio $\bar{Q}$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{E se o objetivo for prever? (10.9)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Previsão}
+                \footnotesize
+                \begin{itemize}
+                    \item Com $R^2$ alto, o modelo pode prever bem $E(Y)$, mesmo com coeficientes individuais imprecisos.
+                    \item Condição: a \textbf{mesma} relação de colinearidade deve continuar valendo no período de previsão.
+                    \item No exemplo: previsões só confiáveis se riqueza $\approx 7{,}5+10{,}2\times$renda fora da amostra.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 4}
+                \footnotesize
+                Renda $=200$ e riqueza $=2.052$ (padrão da amostra):\\
+                Modelo completo: $24{,}77+0{,}9415(200)-0{,}0424(2.052)=\mathbf{126{,}0}$\\
+                Só renda: $24{,}45+0{,}5091(200)=\mathbf{126{,}3}$\\[3pt]
+                Previsões praticamente iguais, apesar de coeficientes tão diferentes.
+            \end{exampleblock}
+            \alertbox{\footnotesize Para \textbf{inferência} sobre efeitos individuais, a colinearidade é séria; para \textbf{previsão}, nem sempre.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Os dados de Longley (10.10)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{O exemplo clássico}
+                \footnotesize
+                Emprego nos EUA explicado por deflator do PIB, PIB, desemprego, Forças Armadas, população e tempo (1947--1962). Os regressores têm tendência comum e são altamente correlacionados.
+            \end{block}
+            \begin{exampleblock}{O que o livro mostra}
+                \footnotesize
+                \begin{itemize}
+                    \item Vários coeficientes não significativos, com $R^2$ muito alto.
+                    \item Correlações e $R^2$ auxiliares elevados.
+                    \item Reespecificações (variáveis em termos reais, exclusão de redundantes) melhoram a precisão.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Lição}
+                \footnotesize Em séries macroeconômicas com tendência, a colinearidade é a regra. Pense primeiro na teoria: quais variáveis são realmente distintas?
+            \end{alertblock}
+            \simplebox{\footnotesize Em Python: \texttt{statsmodels.datasets.longley} traz esses dados para reproduzir o diagnóstico.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 5: decisão diante da colinearidade}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda de carne bovina: $\ln Q$ em $\ln P_{boi}$, $\ln P_{frango}$, $\ln P_{suíno}$ e $\ln R$ (renda). $R^2=0{,}95$, $F$ significativo; só $\ln R$ tem $t>2$. As regressões auxiliares dos preços dão $R^2_j$ entre 0,93 e 0,97.\\
+                (a) Calcule os FIV. (b) O que você faria se o objetivo fosse estimar a elasticidade-preço? (c) E se fosse prever $Q$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 5: decisão diante da colinearidade}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda de carne bovina: $\ln Q$ em $\ln P_{boi}$, $\ln P_{frango}$, $\ln P_{suíno}$ e $\ln R$ (renda). $R^2=0{,}95$, $F$ significativo; só $\ln R$ tem $t>2$. As regressões auxiliares dos preços dão $R^2_j$ entre 0,93 e 0,97.\\
+                (a) Calcule os FIV. (b) O que você faria se o objetivo fosse estimar a elasticidade-preço? (c) E se fosse prever $Q$?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} FIV $=1/(1-0{,}93)=\mathbf{14{,}3}$ a $1/(1-0{,}97)=\mathbf{33{,}3}$: colinearidade alta.\\[3pt]
+                \textbf{(b)} Buscar informação \textit{a priori} (ex.: homogeneidade de grau zero nos preços e na renda), usar preços relativos ($P_{boi}/P_{frango}$), ou ampliar a amostra (painel de regiões).\\[3pt]
+                \textbf{(c)} Manter o modelo: o ajuste é bom, desde que os preços continuem se movendo juntos.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item Perfeita: coeficientes indeterminados.
+                    \item Imperfeita: MQO MELNT, mas com variâncias grandes.
+                    \item É problema de \textbf{amostra}, de grau.
+                    \item Sintomas: $F$ alto e $t$ baixos, sinais trocados, instabilidade.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ferramentas e remédios}
+                \footnotesize
+                \begin{itemize}
+                    \item $\text{FIV}_j=1/(1-R_j^2)$; FIV $>10$ preocupa.
+                    \item $IC=\sqrt{\lambda_{\max}/\lambda_{\min}}$; $>30$ severo.
+                    \item Informação \textit{a priori}, mais dados, transformações.
+                    \item Excluir variável relevante gera viés.
+                    \item Para prever, pode não ser grave.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seções 10.4 e 10.5: consequências teóricas e práticas.
+                    \item Seção 10.6: Exemplo 10.1 e Figura 10.3.
+                    \item Seção 10.7: as sete regras de detecção.
+                    \item Seção 10.8: medidas corretivas e seus custos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Carregue \texttt{statsmodels.datasets.longley}, estime o modelo completo, calcule todos os FIV e o índice de condição, e proponha uma especificação mais parcimoniosa justificada pela teoria.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 11: heterocedasticidade, quando a variância do erro não é constante.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

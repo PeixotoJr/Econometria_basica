@@ -4,7 +4,7 @@ As bases ficam em ``dados/`` na raiz do repositório:
 
 - ``dados/didaticos/``: bases criadas ou simuladas para o curso;
 - ``dados/publicos/``: dados públicos com fonte e data de coleta;
-- ``dados/livro/``: tabelas do livro obtidas legalmente pelo aluno (não versionadas).
+- ``dados/livro/``: tabelas do livro usadas nas aulas, com citação (ver o README da pasta).
 
 A raiz pode ser redefinida pela variável de ambiente ``ECONOMETRIA_DADOS``.
 """
@@ -81,12 +81,12 @@ def carregar(nome: str, colecao: str = "didaticos", **kwargs) -> pd.DataFrame:
     --------
     FileNotFoundError
         Se a base não existir. Para ``colecao="livro"``, a mensagem explica que
-        o arquivo deve ser obtido legalmente pelo aluno.
+        indica quais tabelas estão disponíveis.
     """
     arq = caminho(nome, colecao)
     if not arq.exists():
         dica = (
-            " As tabelas do livro não são distribuídas: veja dados/livro/README.md."
+            " Só as tabelas listadas em dados/livro/README.md são distribuídas."
             if colecao == "livro"
             else f" Bases disponíveis: {listar(colecao) or 'nenhuma'}."
         )

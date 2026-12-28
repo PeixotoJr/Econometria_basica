@@ -1,0 +1,2112 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULAS DOS CAPÍTULOS 1 A 22 (2 slides por capítulo)            %%
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.             %%
+%% Curso: Economia (graduação) -- nível intermediário                           %%
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber   %%
+%% Dados: Caps. 3, 4, 5 (Tabela 3.2) e Cap. 10 (Tabela 10.5) vêm do livro;      %%
+%% os demais são DIDÁTICOS (criados ou simulados para a aula).                   %%
+%% Todos os resultados numéricos foram obtidos executando os códigos em Python. %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Gujarati, Caps. 1 a 22]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulos 1 a 22 -- Gujarati e Porter (2011), 5ª edição}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \scriptsize
+    \begin{multicols}{2}
+        \tableofcontents
+    \end{multicols}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\section{Abertura}
+\begin{frame}{Como usar este material}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Estrutura}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{22 capítulos}, \textbf{2 slides} cada: (1) conceitos e fundamentação teórica; (2) exemplos e exercícios resolvidos.
+                    \item Ordem do livro: Parte 1 (Caps. 1--9), Parte 2 (10--13), Parte 3 (14--17), Parte 4 (18--22).
+                    \item Python (\texttt{statsmodels}) em 11 capítulos: 3, 5, 7, 9, 10, 11, 12, 15, 16, 21 e 22.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Origem dos dados}
+                \footnotesize Caps. 3--5: Tabela 3.2 do livro. Cap. 10: Tabela 10.5 do livro. Demais: dados \textbf{didáticos} (criados ou simulados). Resultados obtidos executando o código.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Notação do livro}
+                \footnotesize
+                \begin{itemize}
+                    \item $Y_i = \beta_1 + \beta_2X_i + u_i$: função de regressão populacional (FRP).
+                    \item $\hat{\beta}$: estimador; $\hat{u}_i$: resíduo, que estima o erro $u_i$.
+                    \item $x_i = X_i - \bar{X}$, $y_i = Y_i - \bar{Y}$: desvios em relação à média.
+                    \item SQT $=$ SQE $+$ SQR (total, explicada, dos resíduos).
+                    \item MQO (\textit{OLS}), MELNT (\textit{BLUE}), ep.
+                \end{itemize}
+            \end{block}
+            {\scriptsize Economia (graduação), nível intermediário. (3.1) = seção do livro.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Parte 1]{Parte 1 -- Modelos de regressão com equação única}
+%% ===========================================================================
+
+%% ---------------------------------------------------------------- CAPÍTULO 1
+\subsection{Cap. 1 -- A natureza da análise de regressão}
+
+\begin{frame}{Cap. 1 -- A natureza da análise de regressão}
+    \begin{columns}[T]
+        \begin{column}{0.53\textwidth}
+            \begin{block}{Conceito (1.1--1.2)}
+                \scriptsize
+                Estuda a \textbf{dependência} de $Y$ em relação a variáveis explicativas $X$, para estimar o \textbf{valor médio populacional} de $Y$ dado $X$: \; $E(Y\mid X_i)=f(X_i)$.\\[2pt]
+                Origem (Galton): a altura dos filhos de pais muito altos ou baixos ``regride'' à média.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Distinções (1.3--1.5)}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Estatística $\times$ determinística:} $Y$ é aleatória; não há relação exata.
+                    \item \textbf{Regressão $\times$ causação:} relação forte não prova causalidade; a direção causal vem da \textbf{teoria}.
+                    \item \textbf{Regressão $\times$ correlação:} a correlação mede associação linear e é \textbf{simétrica}; a regressão explica $Y$ (aleatória) por $X$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering\scriptsize
+            \textbf{Terminologia (1.6)}\\[2pt]
+            \begin{tabular}{ll}
+                \toprule
+                $Y$ & $X$\\
+                \midrule
+                Variável dependente & Variável explicativa\\
+                Explicada & Independente\\
+                Regressando & Regressor\\
+                Resposta & Estímulo / controle\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.15cm}
+
+            \textbf{Tipos de dados (1.7)}\\[2pt]
+            \begin{tabular}{@{}ll@{}}
+                \toprule
+                Série temporal & 1 unidade, vários períodos\\
+                Corte transversal & várias unidades, 1 período\\
+                Painel (combinados) & mesmas unidades no tempo\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.1cm}
+            \[
+                r = \frac{\sum x_iy_i}{\sqrt{\sum x_i^2\sum y_i^2}}, \quad -1 \le r \le 1
+            \]
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 1 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{exampleblock}{Ex. 1: correlação $\times$ regressão}
+                \scriptsize
+                Dados didáticos: horas de estudo semanais $X$ = 2, 4, 6, 8, 10 e nota $Y$ = 4, 5, 7, 8, 9.\\[2pt]
+                \textbf{Passo 1:} $\bar{X}=6$, $\bar{Y}=6{,}6$; \; $\sum x_iy_i = 26$, $\sum x_i^2 = 40$, $\sum y_i^2 = 17{,}2$.\\[2pt]
+                \textbf{Passo 2:} $r = 26/\sqrt{40\times 17{,}2} = 26/26{,}23 = \mathbf{0{,}991}$.\\[2pt]
+                \textbf{Passo 3:} inclinação de $Y$ sobre $X$: $\;b_{YX} = 26/40 = \mathbf{0{,}65}$;\\
+                inclinação de $X$ sobre $Y$: $\;b_{XY} = 26/17{,}2 = \mathbf{1{,}51}$.\\[2pt]
+                \textbf{Passo 4:} $b_{YX}\cdot b_{XY} = 0{,}983 = r^2$.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item $r$ é o mesmo nos dois sentidos; as \textbf{regressões não}: $1/1{,}51 = 0{,}66 \neq 0{,}65$.
+                    \item Escolher $Y$ é decisão \textbf{teórica}.
+                    \item +1 hora: +0,65 ponto \textbf{em média}; não prova causalidade (motivação afeta as duas).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{exampleblock}{Ex. 2: classifique os dados}
+                \scriptsize
+                \begin{tabular}{@{}l@{\;}l@{}}
+                    IPCA mensal, 2010--2024 & série temporal\\
+                    Renda de 5.000 domicílios, 2022 & corte transversal\\
+                    PIB dos 184 municípios do CE,\\ \quad 2015--2021 & painel\\
+                    Satisfação (ruim/regular/boa) & ordinal\\
+                    Temperatura em °C & intervalo\\
+                    Salário em R\$ & razão\\
+                \end{tabular}
+            \end{exampleblock}
+            \alertbox{\scriptsize Escalas (1.7): razão, intervalo, ordinal, nominal. Erros de medida comprometem qualquer conclusão.}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 2
+\subsection{Cap. 2 -- Regressão com duas variáveis: ideias básicas}
+
+\begin{frame}{Cap. 2 -- Regressão com duas variáveis}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{FRP (2.1--2.2)}
+                \scriptsize
+                Para cada $X$ há uma distribuição de $Y$; a média condicional varia com $X$: \; $E(Y\mid X_i) = \beta_1 + \beta_2X_i$.\\
+                $\beta_2$: variação da \textbf{média} de $Y$ por unidade de $X$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{``Linear'' (2.3)}
+                \scriptsize
+                \textbf{Nas variáveis:} $X$ com potência 1. \textbf{Nos parâmetros:} $\beta$ com potência 1, sem produtos entre si. Na regressão, \textbf{importa a linearidade nos parâmetros}.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Erro estocástico (2.4)}
+                \scriptsize
+                $u_i = Y_i - E(Y\mid X_i)$ \;$\Rightarrow$\; $Y_i = \beta_1 + \beta_2X_i + u_i$, \; com $E(u_i\mid X_i) = 0$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Por que existe $u_i$? (2.5)}
+                \scriptsize
+                Teoria incompleta; dados indisponíveis; variáveis periféricas de efeito pequeno; aleatoriedade intrínseca do comportamento humano; variáveis \textit{proxy} imperfeitas; parcimônia; forma funcional incorreta.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{FRA (2.6)}
+                \scriptsize
+                Com uma amostra, a função de regressão amostral estima a FRP:
+                \[
+                    \hat{Y}_i = \hat{\beta}_1 + \hat{\beta}_2X_i, \qquad Y_i = \hat{\beta}_1 + \hat{\beta}_2X_i + \hat{u}_i.
+                \]
+                O \textbf{resíduo} $\hat{u}_i$ estima o \textbf{erro} $u_i$ (\textit{disturbance term}). Cada amostra gera uma FRA diferente.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 2 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Ex. 1: população hipotética}
+                \scriptsize
+                15 famílias; renda mensal $X$ (R\$ mil) e gasto com alimentação $Y$ (R\$ mil):
+                \begin{center}
+                    \begin{tabular}{c|ccccc|c}
+                        $X$ & \multicolumn{5}{c|}{$Y$} & $E(Y\mid X)$\\
+                        \hline
+                        2 & 0,8 & 0,9 & 1,0 & 1,1 & 1,2 & \textbf{1,0}\\
+                        3 & 1,1 & 1,2 & 1,3 & 1,4 & 1,5 & \textbf{1,3}\\
+                        4 & 1,4 & 1,5 & 1,6 & 1,7 & 1,8 & \textbf{1,6}\\
+                    \end{tabular}
+                \end{center}
+                \textbf{Resolução:} as médias condicionais sobem 0,3 a cada R\$ 1 mil:
+                $\beta_2 = 0{,}3$ e $\beta_1 = 1{,}0 - 0{,}3(2) = 0{,}4$.
+                \[ E(Y\mid X_i) = 0{,}4 + 0{,}3X_i \]
+                Família com $X=3$ e $Y=1{,}5$: $\;u = 1{,}5 - 1{,}3 = +0{,}2$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.51\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=6.4cm, height=3.6cm, xmin=1.5, xmax=4.5, ymin=0.6, ymax=2.0,
+                    xlabel={\scriptsize Renda $X$ (R\$ mil)}, ylabel={\scriptsize Alimentação $Y$},
+                    tick label style={font=\tiny}, xtick={2,3,4}, ytick={0.8,1.2,1.6},
+                    yticklabels={0,8;1,2;1,6}]
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {
+                        (2,0.8) (2,0.9) (2,1.0) (2,1.1) (2,1.2)
+                        (3,1.1) (3,1.2) (3,1.3) (3,1.4) (3,1.5)
+                        (4,1.4) (4,1.5) (4,1.6) (4,1.7) (4,1.8)};
+                    \addplot[only marks, mark=square*, mark size=1.8pt, red] coordinates {(2,1.0) (3,1.3) (4,1.6)};
+                    \addplot[red, thick, domain=1.7:4.3] {0.4+0.3*x} node[pos=0.92, above left, font=\tiny] {FRP};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{exampleblock}{Ex. 2: linear nos parâmetros?}
+                \scriptsize
+                \begin{tabular}{ll}
+                    $Y_i=\beta_1+\beta_2X_i^{3}+u_i$ & \textbf{sim}\\
+                    $\ln Y_i=\beta_1+\beta_2(1/X_i)+u_i$ & \textbf{sim}\\
+                    $Y_i=\beta_1+\beta_1\beta_2X_i+u_i$ & \textbf{não} (produto)\\
+                    $Y_i=\beta_1+\sqrt{\beta_2}\,X_i+u_i$ & \textbf{não}\\
+                \end{tabular}
+            \end{exampleblock}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 3
+\subsection{Cap. 3 -- O problema da estimação}
+
+\begin{frame}{Cap. 3 -- O problema da estimação: MQO}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{MQO (3.1)}
+                \scriptsize
+                Minimizar $\sum\hat{u}_i^2 = \sum(Y_i-\hat{\beta}_1-\hat{\beta}_2X_i)^2$:
+                \[
+                    \hat{\beta}_2 = \frac{\sum x_iy_i}{\sum x_i^2}, \qquad \hat{\beta}_1 = \bar{Y} - \hat{\beta}_2\bar{X}.
+                \]
+                Reta passa por $(\bar{X},\bar{Y})$; $\sum\hat{u}_i = 0$; $\sum\hat{u}_iX_i = 0$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Hipóteses do MCRL (3.2)}
+                \scriptsize
+                (1) linear nos parâmetros; (2) $X$ fixo ou independente de $u$; (3) $E(u_i\mid X_i)=0$; (4) homocedasticidade; (5) ausência de autocorrelação; (6) $n>$ nº de parâmetros; (7) variabilidade de $X$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Erros padrão (3.3)}
+                \scriptsize
+                \[
+                    \operatorname{var}(\hat{\beta}_2)=\frac{\sigma^2}{\sum x_i^2},\quad
+                    \operatorname{var}(\hat{\beta}_1)=\frac{\sum X_i^2}{n\sum x_i^2}\,\sigma^2,\quad
+                    \hat{\sigma}^2 = \frac{\sum\hat{u}_i^2}{n-2}.
+                \]
+                Mais variação em $X$ $\Rightarrow$ mais precisão.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Ajuste: $r^2$ (3.5)}
+                \scriptsize
+                SQT $=$ SQE $+$ SQR; \; $r^2 = \text{SQE}/\text{SQT} = 1 - \text{SQR}/\text{SQT}$.\\
+                $0\le r^2\le 1$: fração da variação de $Y$ explicada (\textit{coefficient of determination}).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Gauss--Markov (3.4)}
+                \scriptsize
+                Sob o MCRL, MQO é \textbf{MELNT} (\textit{BLUE}): menor variância entre os lineares não viesados.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 3 -- Aplicação: salário e escolaridade}
+    \begin{columns}[T]
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Resolução manual ($n=13$)}
+                \scriptsize
+                Tabela 3.2: $X$ = anos de estudo (6 a 18); $Y$ = salário-hora médio (US\$).\\[2pt]
+                $\bar{X}=12$, \; $\bar{Y}=8{,}6747$, \; $\sum x_iy_i = 131{,}7856$, \; $\sum x_i^2 = 182$.\\[2pt]
+                $\hat{\beta}_2 = 131{,}7856/182 = \mathbf{0{,}7241}$\\
+                $\hat{\beta}_1 = 8{,}6747 - 0{,}7241\times 12 = \mathbf{-0{,}0145}$\\[2pt]
+                SQR $= 9{,}6928$; SQT $= 105{,}1183$ $\Rightarrow$ $r^2 = \mathbf{0{,}9078}$\\
+                $\hat{\sigma}^2 = 9{,}6928/11 = 0{,}8812$; \; ep$(\hat{\beta}_2) = \sqrt{0{,}8812/182} = \mathbf{0{,}0696}$\\
+                {\tiny (Livro: ep $0{,}0701$ e $r^2$ $0{,}9065$, por arredondamento.)}
+            \end{exampleblock}
+            \vspace{-0.1cm}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=2.2cm, xmin=5, xmax=19, ymin=3, ymax=15,
+                    xlabel={\tiny Anos de estudo}, ylabel={\tiny Salário-hora}, tick label style={font=\tiny},
+                    xlabel style={yshift=4pt}, ylabel style={yshift=-4pt}, ytick={4,8,12}]
+                    \addplot[only marks, mark=*, mark size=1.2pt, blue_theme] coordinates {(6,4.4567) (7,5.77) (8,5.9787) (9,7.3317) (10,7.3182) (11,6.5844) (12,7.8182) (13,7.8351) (14,11.0223) (15,10.6738) (16,10.8361) (17,13.615) (18,13.531)};
+                    \addplot[red, thick, domain=5.5:18.5] {-0.01445+0.7240967*x};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.51\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import pandas as pd
+import statsmodels.api as sm
+sal = [4.4567, 5.77, 5.9787, 7.3317, 7.3182, 6.5844,
+       7.8182, 7.8351, 11.0223, 10.6738, 10.8361,
+       13.615, 13.531]
+dados = pd.DataFrame({"educacao": range(6, 19),
+                      "salario": sal})
+X = sm.add_constant(dados["educacao"])
+modelo = sm.OLS(dados["salario"], X).fit()
+print(modelo.params, modelo.bse, modelo.rsquared)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            {\scriptsize\textbf{Saída:} const $-0{,}0145$ (ep 0,8746); educacao $0{,}7241$ (ep 0,0696); $r^2=0{,}9078$.}
+            \vspace{-0.1cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item +1 ano de estudo: \textbf{+US\$ 0,72} no salário-hora \textbf{médio}.
+                    \item $r^2$: 91\% da variação explicada; experiência, sexo e região ficaram de fora.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 4
+\subsection{Cap. 4 -- MCRLN}
+
+\begin{frame}{Cap. 4 -- O modelo clássico de regressão linear normal}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Normalidade (4.1--4.2)}
+                \scriptsize
+                \[ u_i \sim N(0,\sigma^2), \quad \text{independentes entre si.} \]
+                \textbf{Justificativas:} (i) $u_i$ reúne muitos fatores pequenos e independentes: teorema central do limite; (ii) combinações lineares de normais são normais; (iii) permite usar $t$, $F$ e $\chi^2$ mesmo em \textbf{amostras pequenas}.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Propriedades (4.3)}
+                \scriptsize
+                \[
+                    \hat{\beta}_2 \sim N\!\left(\beta_2,\ \frac{\sigma^2}{\sum x_i^2}\right), \qquad
+                    Z = \frac{\hat{\beta}_2-\beta_2}{\sigma_{\hat{\beta}_2}} \sim N(0,1),
+                \]
+                \[
+                    (n-2)\frac{\hat{\sigma}^2}{\sigma^2} \sim \chi^2_{n-2}, \quad \hat{\beta}\text{ independentes de }\hat{\sigma}^2.
+                \]
+                MQO passa a ter variância mínima entre \textbf{todos} os estimadores não viesados (lineares ou não).
+            \end{block}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.6cm, height=2.4cm, axis lines=left, ytick=\empty, xtick={0}, xticklabels={$\beta_2$},
+                    tick label style={font=\scriptsize}, xmin=-4, xmax=4, ymin=0, ymax=0.45, samples=80]
+                    \addplot[blue_theme, thick, domain=-4:4] {exp(-x^2/2)/sqrt(2*pi)};
+                    \addplot[fill=red!30, draw=none, domain=1.96:4] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \addplot[fill=red!30, draw=none, domain=-4:-1.96] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+                    \node[font=\tiny] at (axis cs:2.9,0.12) {2,5\%};
+                    \node[font=\tiny] at (axis cs:-2.9,0.12) {2,5\%};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Distribuição amostral de $\hat{\beta}_2$ sob normalidade}
+            \begin{block}{Máxima verossimilhança (4.4)}
+                \scriptsize
+                Escolhe os parâmetros que tornam \textbf{mais provável} a amostra observada:
+                \[
+                    \ln L = -\frac{n}{2}\ln\sigma^2 - \frac{n}{2}\ln 2\pi - \frac{1}{2\sigma^2}\sum(Y_i-\beta_1-\beta_2X_i)^2.
+                \]
+                $\tilde{\beta}_{MV} = \hat{\beta}_{MQO}$, mas $\tilde{\sigma}^2 = \sum\hat{u}_i^2/n$ é \textbf{viesado} para baixo (porém consistente).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 4 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Ex. 1: $\sigma^2$ por MQO e MV}
+                \scriptsize
+                Dados do Cap. 3 ($n=13$, SQR $=9{,}6928$):
+                \[
+                    \hat{\sigma}^2_{MQO} = \frac{9{,}6928}{13-2} = 0{,}8812,
+                    \qquad
+                    \tilde{\sigma}^2_{MV} = \frac{9{,}6928}{13} = 0{,}7456.
+                \]
+                Razão $(n-2)/n = 0{,}846$: o viés do MV desaparece quando $n\to\infty$.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Ex. 2: valor máximo de $\ln L$}
+                \scriptsize
+                Substituindo $\tilde{\sigma}^2$ em $\ln L$:\\
+                $\ln L = -\frac{13}{2}\big[\ln(2\pi\times 0{,}7456) + 1\big] = -6{,}5(1{,}5443+1) = \mathbf{-16{,}54}$.\\
+                (Igual ao \texttt{llf} reportado pelo \texttt{statsmodels}.)
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Ex. 3: uma probabilidade}
+                \scriptsize
+                Suponha $\beta_2 = 0{,}60$ e $\sigma = 1$ (conhecido). Qual a chance de uma amostra gerar $\hat{\beta}_2 \ge 0{,}7241$?\\[2pt]
+                $\sigma_{\hat{\beta}_2} = 1/\sqrt{182} = 0{,}0741$\\
+                $Z = (0{,}7241 - 0{,}60)/0{,}0741 = 1{,}67$\\
+                $P(Z \ge 1{,}67) = \mathbf{0{,}047}$
+            \end{exampleblock}
+            \vspace{-0.1cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item Se $\beta_2$ fosse 0,60, estimativas tão altas quanto 0,7241 ocorreriam em menos de 5\% das amostras.
+                    \item Esse raciocínio é a base dos \textbf{testes de hipóteses} (Cap. 5); com $\sigma$ desconhecido, usa-se $t$.
+                    \item A normalidade não é necessária para estimar, mas para fazer inferência em amostras pequenas.
+                \end{itemize}
+            \end{block}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 5
+\subsection{Cap. 5 -- Estimação de intervalo e teste de hipóteses}
+
+\begin{frame}{Cap. 5 -- Intervalos e testes de hipóteses}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Intervalos (5.2--5.4)}
+                \scriptsize
+                \[
+                    t = \frac{\hat{\beta}_2-\beta_2}{\text{ep}(\hat{\beta}_2)} \sim t_{n-2}
+                    \;\Rightarrow\;
+                    \hat{\beta}_2 \pm t_{\alpha/2}\,\text{ep}(\hat{\beta}_2).
+                \]
+                Em amostras repetidas, $100(1-\alpha)\%$ dos ICs conteriam $\beta_2$ (o IC é aleatório).\\
+                Para $\sigma^2$: $\left[\dfrac{(n-2)\hat{\sigma}^2}{\chi^2_{\alpha/2}},\ \dfrac{(n-2)\hat{\sigma}^2}{\chi^2_{1-\alpha/2}}\right]$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Testes (5.5--5.8)}
+                \scriptsize
+                $H_0:\beta_2=\beta_2^{*}$: rejeita se $|t|>t_{\alpha/2}$ (ou $p<\alpha$; ou $\beta_2^{*}$ fora do IC).
+                \begin{itemize}
+                    \item ``Não rejeitar'' $\neq$ ``aceitar''; regra ``2-$t$'' (gl $\ge 20$).
+                    \item Significância \textbf{estatística} $\neq$ relevância \textbf{econômica}.
+                \end{itemize}
+                \textbf{Normalidade (5.12):} $JB = n\big[\tfrac{S^2}{6}+\tfrac{(K-3)^2}{24}\big] \sim \chi^2_2$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{ANOVA (5.9)}
+                \scriptsize
+                \[
+                    F = \frac{\text{SQE}/1}{\text{SQR}/(n-2)} \sim F_{1,\,n-2}, \qquad F = t^2 \text{ para } H_0:\beta_2=0.
+                \]
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Previsão (5.10)}
+                \scriptsize
+                $\hat{Y}_0 = \hat{\beta}_1 + \hat{\beta}_2X_0$.
+                \[
+                    \text{Média: } \operatorname{var}(\hat{Y}_0) = \sigma^2\left[\frac{1}{n}+\frac{(X_0-\bar{X})^2}{\sum x_i^2}\right]
+                \]
+                \[
+                    \text{Individual: } \operatorname{var}(Y_0-\hat{Y}_0) = \sigma^2\left[1+\frac{1}{n}+\frac{(X_0-\bar{X})^2}{\sum x_i^2}\right]
+                \]
+                Os intervalos alargam-se quando $X_0$ se afasta de $\bar{X}$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 5 -- Aplicação: inferência no salário}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Resolução (gl $=11$; $t_{0{,}025}=2{,}201$)}
+                \scriptsize
+                \textbf{(a) IC 95\% para $\beta_2$:} $0{,}7241 \pm 2{,}201(0{,}0696) = [\mathbf{0{,}571};\ \mathbf{0{,}877}]$.\\[2pt]
+                \textbf{(b) $H_0:\beta_2=0$:} $t = 0{,}7241/0{,}0696 = 10{,}41$; $p<0{,}001$ \;$\Rightarrow$ rejeita.\\[2pt]
+                \textbf{(c) $H_0:\beta_2=0{,}5$:} $t=3{,}22$; $p=0{,}008$ \;$\Rightarrow$ rejeita (fora do IC).\\[2pt]
+                \textbf{(d) IC 95\% para $\sigma^2$:} $[11(0{,}8812)/21{,}92;\ 11(0{,}8812)/3{,}816] = [0{,}442;\ 2{,}540]$.\\[2pt]
+                \textbf{(e) ANOVA:} $F = 108{,}3 = 10{,}41^2$.\\[2pt]
+                \textbf{(f) Previsão:}\\
+                \begin{tabular}{@{}cccc@{}}
+                    $X_0$ & $\hat{Y}_0$ & IC média & IC individual\\
+                    \hline
+                    12 & 8,67 & [8,10; 9,25] & [6,53; 10,82]\\
+                    18 & 13,02 & [11,94; 14,10] & [10,69; 15,35]\\
+                \end{tabular}\\[2pt]
+                \textbf{(g) Jarque--Bera:} $JB=0{,}83$, $p=0{,}66$: não se rejeita a normalidade.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np
+# 'modelo' estimado no Cap. 3
+print(modelo.conf_int(alpha=0.05))
+t05 = (modelo.params["educacao"] - 0.5) \
+      / modelo.bse["educacao"]
+for x0 in (12, 18):
+    p = modelo.get_prediction(np.array([[1, x0]]))
+    print(p.summary_frame(alpha=0.05))
+print(sm.stats.jarque_bera(modelo.resid))
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item Retorno de 1 ano de estudo: entre US\$ 0,57 e 0,88/hora (95\%).
+                    \item Em $X_0=18$ os intervalos são mais largos que em $\bar{X}=12$.
+                    \item O IC individual soma a variância de $u_0$: é mais largo.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 6
+\subsection{Cap. 6 -- Extensões do modelo de duas variáveis}
+
+\begin{frame}{Cap. 6 -- Extensões e formas funcionais}
+    \begin{columns}[T]
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Pela origem (6.1)}
+                \scriptsize
+                $Y_i=\beta_2X_i+u_i$: \; $\hat{\beta}_2 = \sum X_iY_i/\sum X_i^2$. Só se a teoria impõe $\beta_1=0$ (ex.: CAPM); usa-se o $r^2$ bruto.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Escalas (6.2--6.3)}
+                \scriptsize
+                $Y^*=w_1Y$, $X^*=w_2X$: $\hat{\beta}_2^{*}=(w_1/w_2)\hat{\beta}_2$, $\hat{\beta}_1^{*}=w_1\hat{\beta}_1$; $t$ e $r^2$ \textbf{não mudam}.
+                Padronizadas $(X-\bar{X})/S_X$: coeficiente em desvios padrão.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Erro (6.9)}
+                \scriptsize
+                $Y_i=\beta_1X_i^{\beta_2}e^{u_i}$ lineariza com logs; com erro \textbf{aditivo}, não (Cap. 14).
+            \end{block}
+        \end{column}
+        \begin{column}{0.51\textwidth}
+            \centering\scriptsize
+            \textbf{Formas funcionais (6.4--6.7)}\\[2pt]
+            \begin{tabular}{@{}lll@{}}
+                \toprule
+                Modelo & Equação & Interpretação de $\beta_2$\\
+                \midrule
+                Log-log & $\ln Y=\beta_1+\beta_2\ln X$ & \textbf{elasticidade} (constante)\\
+                Log-lin & $\ln Y=\beta_1+\beta_2t$ & crescimento instantâneo\\
+                Lin-log & $Y=\beta_1+\beta_2\ln X$ & $\Delta Y$ p/ +1\% em $X$: $\beta_2/100$\\
+                Recíproco & $Y=\beta_1+\beta_2(1/X)$ & $Y\to\beta_1$ (assíntota)\\
+                Linear & $Y=\beta_1+\beta_2X$ & elast. $\beta_2X/Y$ (varia)\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.15cm}
+            \begin{block}{Crescimento (6.6)}
+                \scriptsize
+                $Y_t=Y_0(1+g)^t \Rightarrow \ln Y_t=\ln Y_0+t\ln(1+g)$.\\
+                Taxa instantânea: $\beta_2$; \; taxa composta: $g = e^{\beta_2}-1$.
+            \end{block}
+            \alertbox{\scriptsize Escolha (6.8): teoria e sinais esperados. Não compare $r^2$ de modelos com $Y$ e com $\ln Y$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 6 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Ex. 1: elasticidade-preço}
+                \scriptsize
+                $P$ (R\$) = 1, \dots, 6; \; $Q$ = 120, 75, 58, 46, 39, 34 (didáticos).\\[2pt]
+                \textbf{Log-log} (MQO de $\ln Q$ em $\ln P$):
+                \[
+                    \widehat{\ln Q} = 4{,}801 - \underset{(0{,}013)}{0{,}703}\ln P, \qquad r^2 = 0{,}999.
+                \]
+                \textbf{Linear:} $\hat{Q} = 117{,}0 - 15{,}71P$ ($r^2=0{,}844$);\\
+                elasticidade na média: $-15{,}71\times\frac{3{,}5}{62} = -0{,}89$.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item +1\% no preço: \textbf{$-$0,70\%} na quantidade (demanda inelástica).
+                    \item No log-log a elasticidade é \textbf{constante}; no linear, varia ao longo da curva.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Ex. 2: taxa de crescimento}
+                \scriptsize
+                Receita de uma empresa $Y_t$ (R\$ mil), $t=1,\dots,8$:\\
+                200, 212, 223, 238, 251, 265, 282, 297.
+                \[
+                    \widehat{\ln Y_t} = 5{,}2416 + \underset{(0{,}0005)}{0{,}05673}\,t
+                \]
+                Instantânea: \textbf{5,67\%} por período.\\
+                Composta: $e^{0{,}05673}-1 = \mathbf{5{,}84\%}$ por período.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Ex. 3: mudança de escala}
+                \scriptsize
+                Salário do Cap. 3 em centavos ($w_1=100$):
+                $\hat{\beta}_2^{*} = 100\times0{,}7241 = 72{,}41$ e $\hat{\beta}_1^{*}=-1{,}45$; o $t=10{,}41$ e o $r^2$ não mudam.
+            \end{exampleblock}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 7
+\subsection{Cap. 7 -- Regressão múltipla: estimação}
+
+\begin{frame}{Cap. 7 -- Regressão múltipla: estimação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Modelo de três variáveis (7.1--7.3)}
+                \scriptsize
+                \[ Y_i = \beta_1 + \beta_2X_{2i} + \beta_3X_{3i} + u_i \]
+                Hipótese adicional: \textbf{sem colinearidade exata} entre $X_2$ e $X_3$.\\[2pt]
+                $\beta_2$ (\textbf{coeficiente parcial}): variação de $E(Y)$ por unidade de $X_2$, \textbf{mantendo $X_3$ constante} (\textit{ceteris paribus}).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Estimadores de MQO (7.4)}
+                \scriptsize
+                \[
+                    \hat{\beta}_2 = \frac{\sum y_ix_{2i}\sum x_{3i}^2 - \sum y_ix_{3i}\sum x_{2i}x_{3i}}{\sum x_{2i}^2\sum x_{3i}^2 - \left(\sum x_{2i}x_{3i}\right)^2}
+                \]
+                \[
+                    \operatorname{var}(\hat{\beta}_2) = \frac{\sigma^2}{\sum x_{2i}^2\,(1-r_{23}^2)}, \qquad \hat{\sigma}^2=\frac{\sum\hat{u}_i^2}{n-3}.
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{$R^2$ e $\bar{R}^2$ (7.5, 7.8)}
+                \scriptsize
+                $R^2$ nunca cai ao incluir regressores. Ajustado ($k$ parâmetros):
+                \[ \bar{R}^2 = 1-(1-R^2)\frac{n-1}{n-k}. \]
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Viés de especificação (7.7)}
+                \scriptsize
+                Omitir $X_3$ correlacionado com $X_2$ \textbf{vicia} o coeficiente de $X_2$ na regressão simples (Cap. 13).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Formas funcionais (7.9--7.11)}
+                \scriptsize
+                Cobb--Douglas: $\ln Y = \beta_1+\beta_2\ln X_2+\beta_3\ln X_3$; \; $\beta_2+\beta_3$: retornos de escala.\\
+                Polinomial: $Y=\beta_1+\beta_2X+\beta_3X^2$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 7 -- Aplicação: salário, escolaridade e experiência}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            {\scriptsize Dados didáticos: salário (R\$/h), escolaridade e experiência (anos).}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import pandas as pd
+import statsmodels.formula.api as smf
+w = pd.DataFrame({
+  "salario": [12.6, 16.5, 16.7, 21.8, 20.5, 24.6,
+              23.9, 28.0, 22.7, 30.2, 26.5, 33.0],
+  "educ": [8, 9, 11, 11, 12, 13, 14, 15, 16, 16,
+           17, 18],
+  "exper": [10, 14, 8, 15, 10, 14, 9, 13, 4, 12,
+            6, 11]})
+m = smf.ols("salario ~ educ + exper", w).fit()
+s = smf.ols("salario ~ educ", w).fit()
+print(m.params, m.bse, m.rsquared_adj)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Resultado}
+                \scriptsize
+                \[
+                    \widehat{\text{Sal}} = \underset{(1{,}105)}{-11{,}37} + \underset{(0{,}057)}{1{,}979}\,\text{Educ} + \underset{(0{,}054)}{0{,}767}\,\text{Exper}
+                \]
+                $R^2=0{,}993$; \; $\bar{R}^2=0{,}991$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Interpretação \textit{ceteris paribus}}
+                \scriptsize
+                \begin{itemize}
+                    \item +1 ano de estudo, experiência fixa: \textbf{+R\$ 1,98/h} em média.
+                    \item +1 ano de experiência, escolaridade fixa: \textbf{+R\$ 0,77/h}.
+                    \item Previsão (Educ $=16$, Exper $=10$): $-11{,}37+1{,}979(16)+0{,}767(10)=\mathbf{27{,}98}$.
+                \end{itemize}
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Regressão simples}
+                \scriptsize
+                Só escolaridade: $\hat{\beta}_{\text{educ}} = 1{,}693$ (ep 0,244); \; $\bar{R}^2=0{,}810$.\\[2pt]
+                O efeito cai de 1,98 para 1,69: quem estudou mais tem \textbf{menos} experiência ($r_{23}=-0{,}35$), e a regressão simples mistura os dois efeitos (Cap. 13).
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 8
+\subsection{Cap. 8 -- Regressão múltipla: inferência}
+
+\begin{frame}{Cap. 8 -- Regressão múltipla: inferência}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Coeficientes individuais (8.3)}
+                \scriptsize
+                $t = (\hat{\beta}_j-\beta_j)/\text{ep}(\hat{\beta}_j) \sim t_{n-k}$, \; $k$ = nº de parâmetros com o intercepto.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Significância geral (8.4)}
+                \scriptsize
+                $H_0:\beta_2=\dots=\beta_k=0$:
+                \[
+                    F = \frac{\text{SQE}/(k-1)}{\text{SQR}/(n-k)} = \frac{R^2/(k-1)}{(1-R^2)/(n-k)} \sim F_{k-1,\,n-k}.
+                \]
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Igualdade de coeficientes (8.5)}
+                \scriptsize
+                $t = \dfrac{\hat{\beta}_2-\hat{\beta}_3}{\sqrt{\operatorname{var}\hat{\beta}_2+\operatorname{var}\hat{\beta}_3-2\operatorname{cov}(\hat{\beta}_2,\hat{\beta}_3)}}\sim t_{n-k}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Restrições lineares (8.6)}
+                \scriptsize
+                Modelo restrito (R) $\times$ não restrito (NR), $m$ restrições:
+                \[
+                    F = \frac{(\text{SQR}_R-\text{SQR}_{NR})/m}{\text{SQR}_{NR}/(n-k)} \sim F_{m,\,n-k}.
+                \]
+                Ex.: retornos constantes de escala, $\beta_2+\beta_3=1$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Chow e outros testes (8.7--8.10)}
+                \scriptsize
+                Estabilidade estrutural entre dois subperíodos:
+                \[
+                    F = \frac{[\text{SQR}_R-(\text{SQR}_1+\text{SQR}_2)]/k}{(\text{SQR}_1+\text{SQR}_2)/(n_1+n_2-2k)}.
+                \]
+                Também: previsão (8.8); RV, Wald e ML (8.9); linear $\times$ log-linear, teste MWD (8.10).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 8 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Ex. 1: testes no modelo do Cap. 7}
+                \scriptsize
+                gl $=12-3=9$; \; $t_{0{,}025;9}=2{,}262$; \; $F_{0{,}05;2,9}=4{,}26$.\\[2pt]
+                \textbf{(a)} $t_{\text{educ}}=34{,}9$; \; $t_{\text{exper}}=14{,}3$ $\Rightarrow$ ambos significantes.\\[2pt]
+                \textbf{(b)} $F = (0{,}9927/2)/(0{,}0073/9) = \mathbf{611{,}2} \gg 4{,}26$ $\Rightarrow$ rejeita $\beta_2=\beta_3=0$.\\[2pt]
+                \textbf{(c)} $H_0:\beta_{\text{educ}}=\beta_{\text{exper}}$; variâncias 0,003216 e 0,002899; cov. 0,001081:\\
+                $\text{ep}=\sqrt{0{,}003216+0{,}002899-2(0{,}001081)}=0{,}0629$\\
+                $t=(1{,}979-0{,}767)/0{,}0629=\mathbf{19{,}3}$: um ano de estudo vale mais que um de experiência.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Ex. 2: Cobb--Douglas restrita}
+                \scriptsize
+                10 firmas (dados didáticos):
+                \[
+                    \widehat{\ln Y} = 1{,}536 + \underset{(0{,}058)}{0{,}553}\ln L + \underset{(0{,}058)}{0{,}445}\ln K
+                \]
+                $\hat{\beta}_2+\hat{\beta}_3 = 0{,}998$. Restrito ($\beta_2+\beta_3=1$): $\ln(Y/L)$ sobre $\ln(K/L)$.\\
+                SQR$_{NR}=0{,}000399$; SQR$_R=0{,}000406$; $m=1$; gl $=7$:\\[2pt]
+                $F = \dfrac{(0{,}000406-0{,}000399)/1}{0{,}000399/7} = \mathbf{0{,}12} < F_{0{,}05;1,7}=5{,}59$
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                Não se rejeitam retornos constantes ($p=0{,}74$): dobrar $L$ e $K$ dobra a produção.
+            \end{block}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------- CAPÍTULO 9
+\subsection{Cap. 9 -- Variáveis binárias (dummies)}
+
+\begin{frame}{Cap. 9 -- Regressão com variáveis binárias}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Natureza e ANOVA (9.1--9.3)}
+                \scriptsize
+                $D_i\in\{0,1\}$ representa um atributo qualitativo (\textit{dummy}). Em $Y_i = \beta_1 + \beta_2D_i + u_i$:
+                $\beta_1$ é a média da categoria de \textbf{referência} ($D=0$); $\beta_2$, a \textbf{diferença} entre as médias.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{alertblock}{Armadilha da dummy}
+                \scriptsize
+                Com intercepto, use $m-1$ dummies para $m$ categorias; usar $m$ gera colinearidade perfeita.
+            \end{alertblock}
+            \vspace{-0.15cm}
+            \begin{block}{ANCOVA e interação (9.4--9.6)}
+                \scriptsize
+                \[ Y_i = \beta_1 + \beta_2D_i + \beta_3X_i + \beta_4(D_iX_i) + u_i \]
+                $\beta_2$: diferença de \textbf{intercepto}; $\beta_4$: de \textbf{inclinação}. Alternativa ao Chow (9.5).
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Outros usos (9.7--9.9)}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Sazonalidade:} 3 dummies trimestrais.
+                    \item \textbf{Segmentada:} $Y=\beta_1+\beta_2X+\beta_3(X-X^*)D$, \; $D=1$ se $X>X^*$.
+                    \item \textbf{Painel:} uma dummy por unidade (Cap. 16).
+                \end{itemize}
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Modelo semilog (9.10)}
+                \scriptsize
+                Em $\ln Y = \beta_1+\beta_2D+\dots$, o efeito percentual de $D$ é
+                \[ 100\,(e^{\hat{\beta}_2}-1)\%, \]
+                e não $100\hat{\beta}_2\%$; a diferença cresce com $|\hat{\beta}_2|$.
+            \end{block}
+            {\scriptsize Com $Y$ binária, o modelo passa a ser de resposta qualitativa (Cap. 15).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 9 -- Aplicação: sazonalidade nas vendas}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import pandas as pd
+import statsmodels.formula.api as smf
+v = pd.DataFrame({          # dados didaticos, R$ mil
+  "vendas": [52, 58, 61, 75, 56, 63, 65, 80,
+             60, 66, 70, 84, 63, 70, 74, 89],
+  "t": range(1, 17), "trim": [1, 2, 3, 4]*4})
+m = smf.ols("vendas ~ t + C(trim)", v).fit()
+r = smf.ols("vendas ~ t", v).fit()   # sem dummies
+F = ((r.ssr - m.ssr)/3) / (m.ssr/m.df_resid)
+print(m.params, m.bse, m.rsquared, F)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Resultado ($n=16$, gl $=11$)}
+                \scriptsize
+                \[
+                    \hat{V}_t = \underset{(0{,}39)}{50{,}49} + \underset{(0{,}03)}{1{,}04}\,t + \underset{(0{,}43)}{5{,}46}\,D_2 + \underset{(0{,}43)}{7{,}68}\,D_3 + \underset{(0{,}44)}{21{,}14}\,D_4
+                \]
+                $R^2=0{,}997$. \; Sem as dummies, $R^2=0{,}428$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Resolução}
+                \scriptsize
+                \textbf{(a) Sazonalidade conjunta} ($H_0$: $\beta_{D2}=\beta_{D3}=\beta_{D4}=0$):\\
+                $F=829{,}9 \gg F_{0{,}05;3,11}=3{,}59$ \;$\Rightarrow$ rejeita.\\[2pt]
+                \textbf{(b) Previsões:}\\
+                1º trim. ($t=17$): $50{,}49+1{,}04(17)=\mathbf{68{,}1}$\\
+                4º trim. ($t=20$): $50{,}49+1{,}04(20)+21{,}14=\mathbf{92{,}4}$
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item Tendência: +R\$ 1,04 mil por trimestre, descontada a sazonalidade.
+                    \item No 4º trimestre, as vendas ficam R\$ 21,1 mil acima do 1º, mantida a tendência.
+                    \item Omitir as dummies deixa a sazonalidade no erro e derruba o ajuste.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Parte 2]{Parte 2 -- Relaxamento das hipóteses do modelo clássico}
+%% ===========================================================================
+
+%% --------------------------------------------------------------- CAPÍTULO 10
+\subsection{Cap. 10 -- Multicolinearidade}
+
+\begin{frame}{Cap. 10 -- Multicolinearidade}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Natureza (10.1--10.3)}
+                \scriptsize
+                \textbf{Perfeita:} $\lambda_2X_{2i}+\lambda_3X_{3i}=0$ $\Rightarrow$ coeficientes indeterminados, variâncias infinitas.\\
+                \textbf{Alta, imperfeita:} $\lambda_2X_{2i}+\lambda_3X_{3i}+v_i=0$ $\Rightarrow$ estimável, mas impreciso (\textit{multicollinearity}).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Consequências (10.4--10.5)}
+                \scriptsize
+                MQO continua \textbf{MELNT}: o problema é da \textbf{amostra}, não do estimador.
+                \[
+                    \operatorname{var}(\hat{\beta}_2)=\frac{\sigma^2}{\sum x_{2i}^2}\cdot\text{FIV},\qquad \text{FIV}=\frac{1}{1-r_{23}^2}
+                \]
+                ICs largos; $t$ ``insignificantes''; $R^2$ alto com poucos $t$ significativos; estimativas sensíveis a pequenas mudanças nos dados.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Detecção (10.7)}
+                \scriptsize
+                \begin{itemize}
+                    \item $R^2$ alto e $F$ significativo com $t$ baixos.
+                    \item Correlações altas entre pares de regressores.
+                    \item Regressões auxiliares de $X_j$ sobre os demais: $R_j^2$.
+                    \item $\text{FIV}_j = 1/(1-R_j^2) > 10$ (regra prática).
+                \end{itemize}
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Medidas corretivas (10.8--10.9)}
+                \scriptsize
+                Não fazer nada; informação \textit{a priori}; mais dados; combinar corte transversal e séries temporais; transformar variáveis (diferenças, razões). Excluir uma variável relevante gera \textbf{viés de especificação}. Se o objetivo é só \textbf{prever}, o problema é menor.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 10 -- Aplicação: consumo, renda e riqueza}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            {\scriptsize Tabela 10.5 do livro (dados hipotéticos, $n=10$).}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import pandas as pd, statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.outliers_influence import \
+     variance_inflation_factor as vif
+c = pd.DataFrame({
+  "consumo": [70, 65, 90, 95, 110, 115, 120, 140,
+              155, 150],
+  "renda": list(range(80, 261, 20)),
+  "riqueza": [810, 1009, 1273, 1425, 1633, 1876,
+              2052, 2201, 2435, 2686]})
+m = smf.ols("consumo ~ renda + riqueza", c).fit()
+X = sm.add_constant(c[["renda", "riqueza"]])
+print([vif(X.values, j) for j in (1, 2)])
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Resultado (= Exemplo 10.1)}
+                \scriptsize
+                \[
+                    \hat{Y} = \underset{(6{,}75)}{24{,}77} + \underset{(0{,}823)}{0{,}9415}\,X_2 - \underset{(0{,}081)}{0{,}0424}\,X_3
+                \]
+                $t$: 1,14 e $-0{,}53$; \; $R^2=0{,}964$; \; $F=92{,}4$ ($p<0{,}001$).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Diagnóstico}
+                \scriptsize
+                $r_{23}=0{,}999$ \;$\Rightarrow$\; $\text{FIV}=1/(1-0{,}99793)=\mathbf{482}$.\\
+                Ep de $\hat{\beta}_2$ inflado $\sqrt{482}\approx 22$ vezes.\\[2pt]
+                Regressões simples:\\
+                $Y$ sobre renda: $0{,}509$ ($t=14{,}2$)\\
+                $Y$ sobre riqueza: $0{,}0498$ ($t=13{,}3$)
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item $F$ altíssimo, mas nenhum $t$ significativo: sintoma clássico.
+                    \item Riqueza com sinal \textbf{negativo}, contra a teoria: os dados não separam os dois efeitos.
+                    \item Isoladamente, cada variável é significativa; juntas, ``competem'' pela mesma variação.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 11
+\subsection{Cap. 11 -- Heterocedasticidade}
+
+\begin{frame}{Cap. 11 -- Heterocedasticidade}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Natureza (11.1)}
+                \scriptsize
+                $\operatorname{var}(u_i\mid X_i)=\sigma_i^2$ (\textit{heteroskedasticity}). Comum em corte transversal: empresas grandes variam mais seus gastos.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Consequências (11.2, 11.4)}
+                \scriptsize
+                MQO continua \textbf{não viesado e consistente}, mas \textbf{não é eficiente}:
+                \[
+                    \operatorname{var}(\hat{\beta}_2)=\frac{\sum x_i^2\sigma_i^2}{\left(\sum x_i^2\right)^2} \neq \frac{\sigma^2}{\sum x_i^2}.
+                \]
+                A fórmula usual fica errada: testes $t$ e $F$ \textbf{inválidos}.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{MQG / MQP (11.3, 11.6)}
+                \scriptsize
+                Dividir a equação por $\sigma_i$ equivale a minimizar $\sum w_i\hat{u}_i^2$ com $w_i=1/\sigma_i^2$: estimador MELNT.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=2.5cm, xmin=0, xmax=10, ymin=0, ymax=8, ticks=none,
+                    xlabel={\tiny $X$}, ylabel={\tiny $Y$}, xlabel style={yshift=6pt}, ylabel style={yshift=-6pt}]
+                    \addplot[gray, dashed, domain=0.5:9.5] {0.5+0.5*x+0.2*x};
+                    \addplot[gray, dashed, domain=0.5:9.5] {0.5+0.5*x-0.2*x};
+                    \addplot[red, thick, domain=0.5:9.5] {0.5+0.5*x};
+                    \addplot[only marks, mark=*, mark size=0.9pt, blue_theme] coordinates {
+                        (1,1.1) (1.5,1.1) (2,1.8) (2.5,1.5) (3,2.4) (3.5,1.8) (4,3.1) (4.5,2.2)
+                        (5,3.7) (5.5,2.6) (6,4.5) (6.5,2.9) (7,5.2) (7.5,3.4) (8,5.9) (8.5,3.6) (9,6.6) (9.3,3.9)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Dispersão em ``funil'': $\sigma_i$ cresce com $X$}
+            \begin{block}{Detecção (11.5)}
+                \scriptsize
+                Gráfico de $\hat{u}_i^2$; Park; Glejser; Spearman; Goldfeld--Quandt; Breusch--Pagan--Godfrey; \textbf{White}: regredir $\hat{u}_i^2$ em $X$, $X^2$ e produtos cruzados; $nR^2 \sim \chi^2_{gl}$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Sem conhecer $\sigma_i$ (11.6)}
+                \scriptsize
+                Erros padrão robustos de \textbf{White}; transformações (log; dividir por $X$ se $\sigma_i^2=\sigma^2X_i^2$).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 11 -- Aplicação: P\&D e vendas (simulado)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+rng = np.random.default_rng(2024)
+vendas = np.round(rng.uniform(5, 50, 50), 1) # R$ mi
+pd_gasto = (0.2 + 0.05*vendas
+            + rng.normal(0, 0.012*vendas))
+h = pd.DataFrame({"vendas": vendas, "pd": pd_gasto})
+m = smf.ols("pd ~ vendas", h).fit()
+print(sm.stats.het_breuschpagan(m.resid, m.model.exog))
+print(sm.stats.het_white(m.resid, m.model.exog))
+rob = smf.ols("pd ~ vendas", h).fit(cov_type="HC1")
+mqp = smf.wls("pd ~ vendas", h,
+              weights=1/h.vendas**2).fit()
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Testes ($n=50$)}
+                \scriptsize
+                Breusch--Pagan: LM $=9{,}29$ ($p=0{,}002$). \; White: LM $=9{,}55$ ($p=0{,}008$). \textbf{Rejeita-se} a homocedasticidade (simulada com $\sigma_i=0{,}012X_i$).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering\scriptsize
+            \textbf{Estimativas da inclinação (verdadeiro $=0{,}05$)}\\[2pt]
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Método & $\hat{\beta}_2$ & ep\\
+                \midrule
+                MQO, ep usual & 0,0487 & 0,0025\\
+                MQO, ep robusto (HC1) & 0,0487 & \textbf{0,0030}\\
+                MQP ($w=1/X^2$) & 0,0483 & 0,0024\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.1cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item A estimativa pontual do MQO quase não muda: ela não é viesada.
+                    \item O ep usual \textbf{subestima} a incerteza: o robusto é 20\% maior.
+                    \item MQP usa a forma de $\sigma_i$ e é o mais \textbf{eficiente}; no intercepto, o ep cai de 0,071 (MQO) para 0,036.
+                    \item R\$ 1 mi a mais de vendas: cerca de R\$ 48 mil a mais em P\&D.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 12
+\subsection{Cap. 12 -- Autocorrelação}
+
+\begin{frame}{Cap. 12 -- Autocorrelação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Natureza (12.1)}
+                \scriptsize
+                $\operatorname{cov}(u_t,u_s)\neq 0$, $t\neq s$ (\textit{autocorrelation}). Causas: inércia, variável omitida, forma errada, defasagens.\\
+                AR(1): $u_t=\rho u_{t-1}+\varepsilon_t$, \; $-1<\rho<1$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Consequências (12.2--12.4)}
+                \scriptsize
+                MQO \textbf{não viesado}, mas \textbf{ineficiente}; com $\rho>0$ a fórmula usual \textbf{subestima} variâncias e infla $t$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Correção (12.7--12.11)}
+                \scriptsize
+                Descartar antes a \textbf{má especificação} (12.8). MQG (diferença generalizada):
+                \[ Y_t-\rho Y_{t-1}=\beta_1(1-\rho)+\beta_2(X_t-\rho X_{t-1})+\varepsilon_t \]
+                com $\hat{\rho}$ (MQGF), ou ep de \textbf{Newey--West} (CHA).
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Durbin--Watson (12.6)}
+                \scriptsize
+                \[
+                    d=\frac{\sum_{t=2}^{n}(\hat{u}_t-\hat{u}_{t-1})^2}{\sum_{t=1}^{n}\hat{u}_t^2}\approx 2(1-\hat{\rho}),\qquad 0\le d\le 4.
+                \]
+            \end{block}
+            \centering
+            \begin{tikzpicture}[x=1.2cm, y=0.5cm, font=\tiny]
+                \fill[red!25] (0,0) rectangle (1.1,1); \fill[gray!25] (1.1,0) rectangle (1.6,1);
+                \fill[green_ufc!25] (1.6,0) rectangle (2.4,1); \fill[gray!25] (2.4,0) rectangle (2.9,1);
+                \fill[red!25] (2.9,0) rectangle (4,1);
+                \draw (0,0) rectangle (4,1);
+                \node at (0.55,0.5) {$\rho>0$}; \node at (1.35,0.5) {?}; \node at (2,0.5) {sem AC}; \node at (2.65,0.5) {?}; \node at (3.45,0.5) {$\rho<0$};
+                \foreach \x/\l in {0/0,1.1/$d_L$,1.6/$d_U$,2/2,2.4/$4{-}d_U$,2.9/$4{-}d_L$,4/4}{\node[below] at (\x,0) {\l};}
+            \end{tikzpicture}
+            \vspace{0.1cm}
+            \begin{block}{Limites do $d$ e alternativa}
+                \scriptsize
+                $d$ exige intercepto, $X$ não estocástico, AR(1) e \textbf{nenhum} $Y_{t-1}$ entre os regressores.\\
+                \textbf{Breusch--Godfrey:} regredir $\hat{u}_t$ em $X_t$ e $\hat{u}_{t-1},\dots,\hat{u}_{t-p}$; $(n-p)R^2\sim\chi^2_p$. Vale para AR($p$) e com $Y$ defasado.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 12 -- Aplicação: erros AR(1) simulados}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np, pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+rng = np.random.default_rng(12); T = 50
+u = np.zeros(T); e = rng.normal(0, 1, T)
+for t in range(1, T):
+    u[t] = 0.7*u[t-1] + e[t]          # erro AR(1)
+x = 20 + 0.4*np.arange(T) + rng.normal(0, 2, T)
+s = pd.DataFrame({"y": 10 + 1.5*x + u, "x": x})
+m = smf.ols("y ~ x", s).fit()
+print(sm.stats.durbin_watson(m.resid))
+print(sm.stats.acorr_breusch_godfrey(m, nlags=1))
+nw = smf.ols("y ~ x", s).fit(cov_type="HAC",
+                             cov_kwds={"maxlags": 3})
+g = sm.GLSAR(s.y, sm.add_constant(s.x), rho=1)
+g = g.iterative_fit(maxiter=20)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Diagnóstico ($n=50$, $k'=1$, $\alpha=5\%$)}
+                \scriptsize
+                $d=0{,}665 < d_L=1{,}503$ $\Rightarrow$ autocorrelação \textbf{positiva}; \; $\hat{\rho}\approx 1-0{,}665/2=0{,}67$.\\
+                Breusch--Godfrey (1 defasagem): LM $=22{,}1$, $p<0{,}001$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering\scriptsize
+            \textbf{Estimativas de $\beta_2$ (verdadeiro $=1{,}5$)}\\[2pt]
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                Método & $\hat{\beta}_2$ & ep\\
+                \midrule
+                MQO, ep usual & 1,448 & 0,030\\
+                MQO, Newey--West & 1,448 & 0,043\\
+                MQGF (\texttt{GLSAR}, $\hat{\rho}=0{,}69$) & 1,479 & 0,050\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.1cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item O ep usual (0,030) é \textbf{otimista}: $t$ e significância ficam inflados.
+                    \item Newey--West corrige só os erros padrão; MQGF reestima também os coeficientes.
+                    \item Com dados reais, teste antes variáveis omitidas e a forma funcional: a ``autocorrelação'' pode ser sintoma de especificação errada.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 13
+\subsection{Cap. 13 -- Especificação e diagnóstico}
+
+\begin{frame}{Cap. 13 -- Especificação de modelo e diagnóstico}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Tipos de erro (13.1--13.2)}
+                \scriptsize
+                Omitir variável relevante; incluir irrelevante; forma funcional errada; erros de medida; erro estocástico mal especificado.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Consequências (13.3)}
+                \scriptsize
+                \textbf{Omissão} de $X_3$ em $Y=\beta_1+\beta_2X_2+\beta_3X_3+u$:
+                \[ E(\hat{\alpha}_2)=\beta_2+\beta_3\,b_{32} \]
+                ($b_{32}$: inclinação de $X_3$ sobre $X_2$) $\Rightarrow$ viesado e \textbf{inconsistente}.\\
+                \textbf{Variável irrelevante:} não viesado, mas \textbf{ineficiente}.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Erros de medida (13.5)}
+                \scriptsize
+                Em $Y$: só aumentam a variância. Em $X$: \textbf{viés e inconsistência}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Testes (13.4, 13.7--13.8)}
+                \scriptsize
+                \begin{itemize}
+                    \item $t$ e $F$ para variáveis supérfluas.
+                    \item \textbf{RESET} de Ramsey: incluir $\hat{Y}^2,\hat{Y}^3$ e testar com $F$.
+                    \item Multiplicador de Lagrange: $nR^2\sim\chi^2$.
+                    \item Não aninhados: teste $J$ de Davidson--MacKinnon.
+                \end{itemize}
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Critérios de seleção (13.9)}
+                \scriptsize
+                \[
+                    \ln\text{CIA}=\frac{2k}{n}+\ln\frac{\text{SQR}}{n},\qquad \ln\text{CIS}=\frac{k}{n}\ln n+\ln\frac{\text{SQR}}{n}
+                \]
+                Menor é melhor; o CIS penaliza mais os parâmetros extras. Também: $\bar{R}^2$ e $C_p$ de Mallows. Ver ainda \textit{outliers} e influência (13.10).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 13 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Ex. 1: viés de variável omitida}
+                \scriptsize
+                Modelo do Cap. 7: $\hat{\beta}_{\text{educ}}=1{,}979$, $\hat{\beta}_{\text{exper}}=0{,}767$.\\
+                Regressão auxiliar de Exper sobre Educ: $b_{32}=-0{,}373$.\\
+                Previsto para a regressão simples (sem Exper):
+                \[ 1{,}979+0{,}767\times(-0{,}373)=\mathbf{1{,}693} \]
+                Estimado na regressão simples: $\hat{\alpha}_2=1{,}693$. \textbf{Confere.}
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                Sem a experiência, a escolaridade ``carrega'' o efeito negativo da menor experiência dos mais escolarizados: seu retorno aparece \textbf{14\% menor} do que é.
+            \end{block}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Ex. 2: CIA e CIS ($n=12$)}
+                \scriptsize
+                \begin{tabular}{@{}lccc@{}}
+                    \toprule
+                    Modelo & SQR & $\ln$CIA & $\ln$CIS\\
+                    \midrule
+                    Educ + Exper ($k=3$) & 2,85 & $\mathbf{-0{,}94}$ & $\mathbf{-0{,}82}$\\
+                    Só Educ ($k=2$) & 67,25 & 2,06 & 2,14\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                Ex.: $\ln$CIA $=\frac{6}{12}+\ln\frac{2{,}85}{12}=0{,}5-1{,}437=-0{,}94$.\\
+                Os dois critérios preferem o modelo completo.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Ex. 3: RESET}
+                \scriptsize
+                Incluindo $\hat{Y}^2$ e $\hat{Y}^3$ no modelo completo: $F=0{,}61$ (gl 2 e 7), $p=0{,}57$ $\Rightarrow$ sem evidência de forma funcional errada.
+            \end{exampleblock}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Parte 3]{Parte 3 -- Tópicos em econometria}
+%% ===========================================================================
+
+%% --------------------------------------------------------------- CAPÍTULO 14
+\subsection{Cap. 14 -- Regressão não linear}
+
+\begin{frame}{Cap. 14 -- Modelos de regressão não linear}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Linear $\times$ não linear (14.1)}
+                \scriptsize
+                \textbf{Intrinsecamente linear:} vira linear nos parâmetros após transformação. Ex.: $Y=\beta_1X^{\beta_2}e^{u}$ $\Rightarrow$ $\ln Y=\ln\beta_1+\beta_2\ln X+u$.\\[2pt]
+                \textbf{Intrinsecamente não linear:} nenhuma transformação lineariza. Ex.: $Y_i=\beta_1e^{\beta_2X_i}+u_i$ (erro \textbf{aditivo}).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Estimação (14.2)}
+                \scriptsize
+                Mínimos quadrados não lineares (MQNL):
+                \[ \min_{\beta}\ \sum_i\big[Y_i-f(X_i,\beta)\big]^2 \]
+                As equações normais são \textbf{não lineares} nos $\beta$: não há fórmula fechada; a solução é \textbf{iterativa}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Métodos (14.3--14.4)}
+                \scriptsize
+                \begin{itemize}
+                    \item Tentativa e erro: avaliar a SQR numa grade de valores.
+                    \item Otimização direta (gradiente).
+                    \item \textbf{Linearização iterativa} (Gauss--Newton): Taylor em torno de $\beta^{(0)}$,
+                \end{itemize}
+                \[
+                    f(X_i,\beta)\approx f(X_i,\beta^{(0)})+\sum_j\frac{\partial f}{\partial\beta_j}\Big|_{\beta^{(0)}}\big(\beta_j-\beta_j^{(0)}\big),
+                \]
+                MQO dos resíduos sobre as derivadas e atualização de $\beta$ até convergir. Newton--Raphson usa também as segundas derivadas.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{alertblock}{Cuidados}
+                \scriptsize
+                Valores iniciais, mínimos locais e convergência; $t$ e $F$ valem só em \textbf{grandes amostras}.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 14 -- Exemplo resolvido: crescimento exponencial}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Problema (dados didáticos)}
+                \scriptsize
+                Usuários de um aplicativo (mil), meses $X=1,\dots,7$:\\
+                $Y$ = 3,1; 4,0; 5,6; 7,4; 9,9; 13,6; 18,0.\\
+                Modelo: $Y_i=\beta_1e^{\beta_2X_i}+u_i$.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Gauss--Newton, passo a passo}
+                \scriptsize
+                \textbf{1.} Valores iniciais: $\beta^{(0)}=(2{,}0;\ 0{,}35)$.\\
+                \textbf{2.} Derivadas: $\partial f/\partial\beta_1=e^{\beta_2X}$, \; $\partial f/\partial\beta_2=\beta_1Xe^{\beta_2X}$.\\
+                \textbf{3.} Regredir $Y-f(X,\beta^{(0)})$ nas derivadas (MQO, sem intercepto).\\
+                \textbf{4.} Somar os coeficientes a $\beta^{(0)}$ e repetir até a SQR estabilizar.\\
+                {\tiny Iterações calculadas com NumPy; código não exibido.}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}cccc@{}}
+                \toprule
+                Iteração & $\beta_1$ & $\beta_2$ & SQR\\
+                \midrule
+                0 & 2,0000 & 0,3500 & 37,44\\
+                1 & 2,2109 & 0,3032 & 0,2735\\
+                2 & 2,2710 & 0,2962 & 0,0602\\
+                3 & 2,2720 & 0,2962 & 0,0602\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.1cm}
+            \begin{block}{Resultado e interpretação}
+                \scriptsize
+                $\hat{Y}=2{,}272\,e^{0{,}2962X}$; \; ep assintóticos: 0,040 e 0,0029.
+                \begin{itemize}
+                    \item Crescimento instantâneo de 29,6\% ao mês; composto: $e^{0{,}2962}-1=\mathbf{34{,}5\%}$.
+                    \item Previsão para $X=8$: $2{,}272\,e^{0{,}2962\times8}=24{,}3$ mil.
+                    \item Convergência em 3 iterações. O log-lin daria resultado próximo, mas supõe erro \textbf{multiplicativo}.
+                \end{itemize}
+            \end{block}
+            {\tiny Conferido com \texttt{scipy.optimize.curve\_fit}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 15
+\subsection{Cap. 15 -- Resposta qualitativa}
+
+\begin{frame}{Cap. 15 -- Modelos de resposta qualitativa}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{MPL (15.1--15.4)}
+                \scriptsize
+                Modelo de probabilidade linear, $Y_i\in\{0,1\}$: \; $E(Y_i\mid X_i)=P_i=\beta_1+\beta_2X_i$.\\
+                Problemas: $u_i$ não normal; $\operatorname{var}(u_i)=P_i(1-P_i)$ (heterocedástico); $\hat{P}_i$ pode sair de $[0,1]$; $R^2$ pouco útil.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Logit (15.5--15.8)}
+                \scriptsize
+                \[
+                    P_i=\frac{1}{1+e^{-Z_i}},\quad Z_i=\beta_1+\beta_2X_i,\qquad L_i=\ln\frac{P_i}{1-P_i}=Z_i.
+                \]
+                $\beta_2$: variação do \textbf{log da razão de chances}; $e^{\beta_2}$: razão de chances (\textit{odds ratio}).\\
+                Efeito marginal: $\partial P/\partial X=\beta_2P(1-P)$, que varia com $X$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.0cm, xmin=-6, xmax=6, ymin=-0.25, ymax=1.25, xtick=\empty,
+                    ytick={0,1}, tick label style={font=\tiny}, xlabel={\tiny $X$}, ylabel={\tiny $P$},
+                    xlabel style={yshift=6pt}, ylabel style={yshift=-8pt}, samples=60]
+                    \addplot[blue_theme, thick, domain=-6:6] {1/(1+exp(-x))};
+                    \addplot[red, dashed, domain=-6:6] {0.5+0.12*x};
+                    \addplot[gray, densely dotted, domain=-6:6] {0}; \addplot[gray, densely dotted, domain=-6:6] {1};
+                    \node[font=\tiny, blue_theme] at (axis cs:-3.2,0.25) {logit};
+                    \node[font=\tiny, red] at (axis cs:-4.3,-0.12) {MPL};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Probit e estimação (15.9--15.10)}
+                \scriptsize
+                Probit: $P_i=\Phi(\beta_1+\beta_2X_i)$. Coeficientes logit $\approx 1{,}6$ a $1{,}8\times$ os do probit. Estimação por \textbf{máxima verossimilhança}; ajuste: pseudo-$R^2$ e \% de acertos.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Outros (15.11--15.13)}
+                \scriptsize
+                Tobit (dados censurados); Poisson, $E(Y)=e^{\beta_1+\beta_2X}$ (contagens); ordinais e multinomiais.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 15 -- Aplicação: aprovação em seleção}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np, pandas as pd
+import statsmodels.formula.api as smf
+rng = np.random.default_rng(15); n = 300
+nota = np.round(rng.uniform(4, 10, n), 1)  # 0 a 10
+p = 1/(1 + np.exp(-(-6 + 0.9*nota)))
+c = pd.DataFrame({"aprov": rng.binomial(1, p),
+                  "nota": nota})
+lg = smf.logit("aprov ~ nota", c).fit(disp=0)
+pb = smf.probit("aprov ~ nota", c).fit(disp=0)
+mpl = smf.ols("aprov ~ nota", c).fit()
+print(lg.params, lg.bse, np.exp(lg.params))
+print(lg.get_margeff(at="mean").margeff)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Resultado (logit, $n=300$, simulado)}
+                \scriptsize
+                $\hat{L}=\underset{(0{,}816)}{-6{,}611}+\underset{(0{,}119)}{1{,}017}\,\text{Nota}$; \; $z=8{,}56$; \; pseudo-$R^2=0{,}30$; acertos: 78\%.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Resolução}
+                \scriptsize
+                Razão de chances: $e^{1{,}017}=\mathbf{2{,}77}$.\\
+                Nota $=8$: $\hat{P}=1/(1+e^{-(-6{,}611+1{,}017\times8)})=\mathbf{0{,}82}$.\\
+                Nota $=6$: $\hat{P}=\mathbf{0{,}38}$.\\
+                Efeito marginal na média ($\bar{X}=7{,}19$): $\mathbf{0{,}225}$.\\
+                Probit: $0{,}593$ \; (razão logit/probit $=1{,}71$).\\
+                MPL: $\hat{P}$ vai de 0,07 a \textbf{1,10} (fora de $[0,1]$).
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item +1 ponto na nota multiplica as \textbf{chances} de aprovação por 2,77.
+                    \item Na nota média, +1 ponto eleva a probabilidade em cerca de \textbf{22,5 p.p.}
+                    \item O efeito marginal \textbf{não é constante}: diminui nos extremos.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 16
+\subsection{Cap. 16 -- Dados em painel}
+
+\begin{frame}{Cap. 16 -- Modelos com dados em painel}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Por que painel? (16.1--16.2)}
+                \scriptsize
+                $N$ unidades em $T$ períodos: mais variabilidade, menos colinearidade, mais gl e controle da \textbf{heterogeneidade não observada}.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{MQO empilhado (16.3)}
+                \scriptsize
+                $Y_{it}=\beta_1+\beta_2X_{it}+u_{it}$: ignora as diferenças entre unidades; viesado se elas se correlacionam com $X$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Efeitos fixos (16.4--16.5)}
+                \scriptsize
+                $Y_{it}=\alpha_i+\beta_2X_{it}+u_{it}$: um intercepto por unidade (MQVD, com $N-1$ dummies), ou estimador \textbf{dentro do grupo}:
+                \[
+                    \tilde{Y}_{it}=Y_{it}-\bar{Y}_i,\quad \hat{\beta}_2=\frac{\sum\tilde{x}_{it}\tilde{y}_{it}}{\sum\tilde{x}_{it}^2}.
+                \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Efeitos aleatórios (16.6)}
+                \scriptsize
+                $\beta_{1i}=\beta_1+\varepsilon_i$ $\Rightarrow$ $Y_{it}=\beta_1+\beta_2X_{it}+w_{it}$, \; $w_{it}=\varepsilon_i+u_{it}$.
+                \[
+                    \operatorname{corr}(w_{it},w_{is})=\frac{\sigma_\varepsilon^2}{\sigma_\varepsilon^2+\sigma_u^2}
+                \]
+                Estimado por MQG. Exige $\operatorname{cov}(\varepsilon_i,X_{it})=0$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{EF ou EA? (16.7--16.8)}
+                \scriptsize
+                \textbf{Teste de Hausman}, $H_0$: $\varepsilon_i$ não correlacionado com $X$ (EF e EA próximos). Rejeitar $H_0$ $\Rightarrow$ preferir \textbf{efeitos fixos}, que porém não estimam efeitos de variáveis fixas no tempo (sexo, região).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 16 -- Aplicação: empilhado $\times$ efeitos fixos}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import pandas as pd
+import statsmodels.formula.api as smf
+p = pd.DataFrame({            # 3 firmas x 4 anos
+  "firma": ["A"]*4 + ["B"]*4 + ["C"]*4,
+  "invest": [2, 3, 4, 5, 5, 6, 7, 8, 8, 9, 10, 11],
+  "lucro": [20.5, 22, 24.5, 26, 14, 16.5, 18,
+            20.5, 8.5, 10, 12.5, 14]})
+emp = smf.ols("lucro ~ invest", p).fit()
+mqvd = smf.ols("lucro ~ invest + C(firma)", p).fit()
+g = p.groupby("firma")
+p["xd"] = p.invest - g.invest.transform("mean")
+p["yd"] = p.lucro - g.lucro.transform("mean")
+dg = smf.ols("yd ~ xd - 1", p).fit()
+print(emp.params, mqvd.params, dg.params)
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Resultados (dados didáticos)}
+                \scriptsize
+                Empilhado: $\hat{\beta}_2=\mathbf{-1{,}316}$ (0,475); \; $R^2=0{,}43$.\\
+                MQVD: $\hat{\beta}_2=\mathbf{1{,}967}$ (0,078); \; $R^2=0{,}998$.\\
+                Interceptos: A $=16{,}37$; B $=4{,}47$; C $=-7{,}43$.\\
+                Dentro do grupo: $\hat{\beta}_2=1{,}967$ (idêntico ao MQVD).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=2.9cm, xmin=1, xmax=12, ymin=5, ymax=29,
+                    tick label style={font=\tiny}, xlabel={\tiny Investimento}, ylabel={\tiny Lucro},
+                    xlabel style={yshift=5pt}, ylabel style={yshift=-6pt}]
+                    \addplot[only marks, mark=*, mark size=1.3pt, blue_theme] coordinates {(2,20.5) (3,22) (4,24.5) (5,26)};
+                    \addplot[only marks, mark=square*, mark size=1.3pt, green_ufc] coordinates {(5,14) (6,16.5) (7,18) (8,20.5)};
+                    \addplot[only marks, mark=triangle*, mark size=1.6pt, orange] coordinates {(8,8.5) (9,10) (10,12.5) (11,14)};
+                    \addplot[blue_theme, domain=1.5:5.5] {16.367+1.967*x};
+                    \addplot[green_ufc, domain=4.5:8.5] {4.467+1.967*x};
+                    \addplot[orange, domain=7.5:11.5] {-7.433+1.967*x};
+                    \addplot[red, dashed, thick, domain=1.5:11.5] {25.805-1.316*x} node[pos=0.1, below, font=\tiny] {empilhado};
+                \end{axis}
+            \end{tikzpicture}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item Dentro de cada firma, +1 de investimento eleva o lucro em \textbf{1,97}.
+                    \item Firmas que investem mais têm intercepto menor: essa heterogeneidade, correlacionada com $X$, \textbf{inverte o sinal} do empilhado.
+                    \item Interceptos iguais? $F=1065 \gg F_{0{,}05;2,8}=4{,}46$: rejeita.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 17
+\subsection{Cap. 17 -- Modelos dinâmicos}
+
+\begin{frame}{Cap. 17 -- Modelos econométricos dinâmicos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Defasagens (17.1--17.3)}
+                \scriptsize
+                $Y_t=\alpha+\beta_0X_t+\beta_1X_{t-1}+\beta_2X_{t-2}+\dots+u_t$\\
+                Curto prazo: $\beta_0$; longo prazo: $\sum\beta_i$. \textit{Ad hoc}: perde gl; multicolinearidade.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Koyck (17.4)}
+                \scriptsize
+                $\beta_k=\beta_0\lambda^k$, $0<\lambda<1$ $\Rightarrow$ $Y_t=\alpha(1-\lambda)+\beta_0X_t+\lambda Y_{t-1}+v_t$, \; $v_t=u_t-\lambda u_{t-1}$.\\
+                Longo prazo: $\beta_0/(1-\lambda)$; \; defasagem média: $\lambda/(1-\lambda)$; \; mediana: $-\ln 2/\ln\lambda$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Almon e Granger (17.13--17.14)}
+                \scriptsize
+                Almon: $\beta_i$ polinomiais em $i$. \textbf{Granger}: $X$ ``causa'' $Y$ se defasagens de $X$ melhoram a previsão de $Y$ (teste $F$); indica \textbf{precedência}, não causalidade estrita.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Justificativas de Koyck (17.5--17.7)}
+                \scriptsize
+                Expectativas adaptativas: $X^*_t-X^*_{t-1}=\gamma(X_t-X^*_{t-1})$.\\
+                Ajustamento parcial: $Y_t-Y_{t-1}=\delta(Y^*_t-Y_{t-1})$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Estimação (17.8--17.10)}
+                \scriptsize
+                $Y_{t-1}$ é estocástico e correlacionado com $v_t$ $\Rightarrow$ MQO \textbf{inconsistente}. Solução: \textbf{variáveis instrumentais} (ex.: $X_{t-1}$ como instrumento de $Y_{t-1}$).\\[2pt]
+                O $d$ é viesado para 2 com $Y_{t-1}$ entre os regressores; use o \textbf{$h$ de Durbin}:
+                \[ h=\hat{\rho}\sqrt{\frac{n}{1-n\operatorname{var}(\hat{\lambda})}}\sim N(0,1),\quad \hat{\rho}\approx 1-\frac{d}{2}. \]
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 17 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Ex. 1: Koyck (estimativas didáticas)}
+                \scriptsize
+                Vendas $V$ e propaganda $A$: \; $\hat{V}_t=15+0{,}3\,A_t+0{,}7\,V_{t-1}$.\\[2pt]
+                $\hat{\beta}_0=0{,}3$ e $\hat{\lambda}=0{,}7$:
+                \begin{itemize}
+                    \item Pesos: $\beta_1=0{,}3(0{,}7)=0{,}21$; \; $\beta_2=0{,}147$; \dots
+                    \item Longo prazo: $0{,}3/(1-0{,}7)=\mathbf{1{,}0}$.
+                    \item Defasagem média: $0{,}7/0{,}3=\mathbf{2{,}33}$ períodos.
+                    \item Mediana: $-\ln 2/\ln 0{,}7=\mathbf{1{,}94}$ período.
+                \end{itemize}
+                Só 30\% do efeito aparece no mesmo período; metade ocorre em menos de 2 períodos.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Ex. 2: $h$ de Durbin}
+                \scriptsize
+                $n=60$; $d=1{,}70$; $\text{ep}(\hat{\lambda})=0{,}06$.\\
+                $\hat{\rho}=1-1{,}70/2=0{,}15$\\
+                $h=0{,}15\sqrt{60/(1-60\times0{,}0036)}=0{,}15\sqrt{76{,}53}=\mathbf{1{,}31}$\\
+                $|h|<1{,}96$ $\Rightarrow$ não se rejeita a ausência de autocorrelação.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Ex. 3: Granger}
+                \scriptsize
+                $n=80$. Restrito (3 defasagens de $Y$): SQR$_R=250$. Não restrito (+3 defasagens de $X$; $k=7$): SQR$_{NR}=220$.
+                \[ F=\frac{(250-220)/3}{220/73}=\mathbf{3{,}32} > F_{0{,}05;3,73}=2{,}73 \]
+                $p=0{,}024$: $X$ Granger-causa $Y$ a 5\%.
+            \end{exampleblock}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Parte 4]{Parte 4 -- Equações simultâneas e séries temporais}
+%% ===========================================================================
+
+%% --------------------------------------------------------------- CAPÍTULO 18
+\subsection{Cap. 18 -- Equações simultâneas}
+
+\begin{frame}{Cap. 18 -- Modelos de equações simultâneas}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Natureza (18.1)}
+                \scriptsize
+                Causalidade em \textbf{duas vias}: $Y$ depende de $X$ e $X$ depende de $Y$.
+                \begin{itemize}
+                    \item \textbf{Endógenas:} determinadas dentro do modelo.
+                    \item \textbf{Predeterminadas:} exógenas e endógenas defasadas.
+                    \item \textbf{Forma estrutural} $\times$ \textbf{forma reduzida} (endógenas só em função das predeterminadas).
+                \end{itemize}
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Exemplos (18.2)}
+                \scriptsize
+                Oferta e demanda; modelo keynesiano de determinação da renda; salário--preço; IS--LM.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Viés de simultaneidade (18.3)}
+                \scriptsize
+                Keynesiano: \; $C_t=\beta_0+\beta_1Y_t+u_t$, \; $Y_t=C_t+I_t$.\\
+                $Y_t$ depende de $u_t$: \; $\operatorname{cov}(Y_t,u_t)=\dfrac{\sigma^2}{1-\beta_1}\neq 0$.
+                \[
+                    \operatorname{plim}\hat{\beta}_1=\beta_1+\frac{1}{1-\beta_1}\cdot\frac{\sigma^2}{\sigma_Y^2}>\beta_1
+                \]
+                MQO é \textbf{viesado e inconsistente}: o viés não desaparece com $n$ grande.
+            \end{block}
+            \alertbox{\scriptsize Regressor correlacionado com o erro viola a hipótese de $X$ independente de $u$ do MCRL. Soluções nos Caps. 19 e 20.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 18 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Ex. 1: forma reduzida}
+                \scriptsize
+                Substituindo $C_t$ em $Y_t=C_t+I_t$:
+                \[
+                    Y_t=\frac{\beta_0}{1-\beta_1}+\frac{1}{1-\beta_1}I_t+\frac{u_t}{1-\beta_1}.
+                \]
+                Com $\beta_1=0{,}75$: multiplicador $1/(1-0{,}75)=\mathbf{4}$.\\
+                O coeficiente da forma reduzida é o \textbf{efeito total} de $I$ sobre $Y$; ele pode ser estimado por MQO, pois $I$ é exógeno.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Ex. 2: tamanho do viés (didático)}
+                \scriptsize
+                $\beta_1=0{,}75$; \; $\sigma^2=5$; \; $\sigma_I^2=20$.\\
+                $\sigma_Y^2=\dfrac{\sigma_I^2+\sigma^2}{(1-\beta_1)^2}=\dfrac{25}{0{,}0625}=400$\\[2pt]
+                $\operatorname{plim}\hat{\beta}_1=0{,}75+4\times\dfrac{5}{400}=\mathbf{0{,}80}$
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item O MQO superestima a PMgC em 0,05, mesmo com amostra infinita.
+                    \item Multiplicador implícito: $1/(1-0{,}80)=5$, em vez de 4 (+25\%).
+                    \item Um erro desse tamanho distorce a avaliação da política fiscal.
+                \end{itemize}
+            \end{block}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 19
+\subsection{Cap. 19 -- Identificação}
+
+\begin{frame}{Cap. 19 -- O problema da identificação}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{O problema (19.1--19.2)}
+                \scriptsize
+                É possível recuperar os parâmetros \textbf{estruturais} a partir dos coeficientes da forma reduzida?
+                \begin{itemize}
+                    \item \textbf{Subidentificada:} não.
+                    \item \textbf{Exatamente identificada:} sim, com valores únicos.
+                    \item \textbf{Superidentificada:} sim, mas com mais de um valor.
+                \end{itemize}
+                Se oferta e demanda dependem só do preço, os dados mostram apenas pontos de equilíbrio: nenhuma curva é identificada.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Regras (19.3)}
+                \scriptsize
+                $M$, $K$: endógenas e predeterminadas do modelo; $m$, $k$: as incluídas na equação.\\[2pt]
+                \textbf{Condição de ordem} (necessária): $K-k\ge m-1$.\\
+                Igualdade: exatamente identificada; \; $>$: superidentificada.\\[2pt]
+                \textbf{Condição de posto} (necessária e suficiente): existe ao menos um determinante não nulo de ordem $(M-1)$ formado pelos coeficientes das variáveis \textbf{excluídas} da equação e presentes nas demais.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Testes (19.4--19.5)}
+                \scriptsize
+                \textbf{Hausman}: regredir a endógena nas predeterminadas, obter $\hat{v}$ e incluí-lo na equação estrutural; $t$ significativo $\Rightarrow$ simultaneidade.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 19 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.53\textwidth}
+            \begin{exampleblock}{Ex. 1: condição de ordem}
+                \scriptsize
+                Demanda: $Q_t=\alpha_0+\alpha_1P_t+\alpha_2R_t+u_{1t}$\\
+                Oferta: \; $Q_t=\beta_0+\beta_1P_t+\beta_2C_t+u_{2t}$\\
+                ($R$: renda; $C$: custo do insumo.) \; $M=2$; \; $K=2$.\\[3pt]
+                \begin{tabular}{@{}lcccl@{}}
+                    \toprule
+                    Equação & $m$ & $k$ & $K-k$ vs. $m-1$ & Diagnóstico\\
+                    \midrule
+                    Demanda & 2 & 1 & $1=1$ & \textbf{exata}\\
+                    Oferta & 2 & 1 & $1=1$ & \textbf{exata}\\
+                    \bottomrule
+                \end{tabular}\\[3pt]
+                \textbf{Variante:} acrescente a riqueza $W$ à demanda ($K=3$). Oferta: $K-k=2>1$ $\Rightarrow$ \textbf{superidentificada}; demanda: $1=1$, exata.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Ex. 2: condição de posto}
+                \scriptsize
+                Demanda exclui $C$, presente na oferta com coeficiente $\beta_2$. Posto $=1=M-1$ se $\beta_2\neq0$.\\
+                Oferta exclui $R$; posto $=1$ se $\alpha_2\neq0$.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Ex. 3: Hausman (didático)}
+                \scriptsize
+                Passo 1: $P_t$ sobre $R_t$ e $C_t$ $\Rightarrow$ resíduo $\hat{v}_t$.\\
+                Passo 2: $Q_t=\beta_0+\beta_1P_t+\beta_2C_t+\gamma\hat{v}_t+e_t$.\\
+                $t_{\hat{\gamma}}=3{,}1$ com $n=50$ $\Rightarrow$ rejeita-se a ausência de simultaneidade.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                O deslocador da \textbf{demanda} ($R$) identifica a \textbf{oferta}, e vice-versa. Com simultaneidade, usar MQI ou MQ2E (Cap. 20).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 20
+\subsection{Cap. 20 -- Métodos de equações simultâneas}
+
+\begin{frame}{Cap. 20 -- Métodos de equações simultâneas}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Abordagens (20.1--20.2)}
+                \scriptsize
+                \textbf{Equação única} (informação limitada): MQI, MQ2E. \; \textbf{Sistema} (informação completa): MQ3E, MVIC.\\[2pt]
+                \textbf{Modelos recursivos} (triangulares), com erros não correlacionados entre as equações: MQO é adequado.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{MQ indiretos -- MQI (20.3)}
+                \scriptsize
+                Para equação \textbf{exatamente identificada}:
+                \begin{enumerate}
+                    \item Obter a forma reduzida.
+                    \item Estimá-la por MQO.
+                    \item Recuperar os coeficientes estruturais.
+                \end{enumerate}
+                Consistente, mas viesado em amostras pequenas.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{MQ2E (20.4--20.5)}
+                \scriptsize
+                Mínimos quadrados em dois estágios: serve para equações exatamente \textbf{e} superidentificadas.\\[2pt]
+                \textbf{Estágio 1:} regredir a endógena explicativa em \textbf{todas} as predeterminadas: $\hat{P}_t=\hat{\Pi}_0+\hat{\Pi}_1R_t+\hat{\Pi}_2C_t$.\\
+                \textbf{Estágio 2:} trocar $P_t$ por $\hat{P}_t$ na equação estrutural e aplicar MQO.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{alertblock}{Cuidados}
+                \scriptsize
+                \begin{itemize}
+                    \item Consistente; na identificação exata, igual ao MQI.
+                    \item Ep do 2º estágio feito ``à mão'' estão errados: use rotina própria.
+                    \item Instrumentos fracos geram estimativas pouco confiáveis.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Cap. 20 -- Exemplos e exercícios resolvidos}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Ex. 1: MQI no modelo do Cap. 19}
+                \scriptsize
+                Forma reduzida estimada (didática):\\
+                $\hat{P}=18+0{,}2R+0{,}8C$; \quad $\hat{Q}=64+0{,}6R-1{,}6C$.\\[3pt]
+                \textbf{Oferta} ($R$ excluída): $\hat{\beta}_1=\dfrac{\Pi_{QR}}{\Pi_{PR}}=\dfrac{0{,}6}{0{,}2}=\mathbf{3}$;\\
+                $\hat{\beta}_2=-1{,}6-3(0{,}8)=\mathbf{-4}$; \; $\hat{\beta}_0=64-3(18)=\mathbf{10}$.\\[3pt]
+                \textbf{Demanda} ($C$ excluída): $\hat{\alpha}_1=\dfrac{\Pi_{QC}}{\Pi_{PC}}=\dfrac{-1{,}6}{0{,}8}=\mathbf{-2}$;\\
+                $\hat{\alpha}_2=0{,}6-(-2)(0{,}2)=\mathbf{1}$; \; $\hat{\alpha}_0=64-(-2)(18)=\mathbf{100}$.\\[3pt]
+                Estrutura: $Q=100-2P+R$ \; e \; $Q=10+3P-4C$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Ex. 2: conferência}
+                \scriptsize
+                Igualando as curvas: $100-2P+R=10+3P-4C$\\
+                $\Rightarrow P=18+0{,}2R+0{,}8C$. \textbf{Confere} com a forma reduzida.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item Oferta: +R\$ 1 no preço eleva a quantidade ofertada em 3 unidades.
+                    \item A renda desloca só a demanda e ``traça'' a oferta; o custo faz o inverso.
+                    \item Demanda: +R\$ 1 no preço reduz a quantidade em 2 unidades.
+                    \item Por MQ2E (identificação exata) os resultados seriam os mesmos.
+                \end{itemize}
+            \end{block}
+            {\tiny Python: não utilizado neste capítulo.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 21
+\subsection{Cap. 21 -- Séries temporais: conceitos}
+
+\begin{frame}{Cap. 21 -- Séries temporais: conceitos básicos}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estacionariedade (21.2--21.4)}
+                \scriptsize
+                \textbf{Fracamente estacionária:} média e variância constantes; covariância depende só da defasagem $k$.\\
+                \textbf{Passeio aleatório:} $Y_t=Y_{t-1}+u_t$ $\Rightarrow$ $\operatorname{var}(Y_t)=t\sigma^2$ (não estacionário). Com deriva: $+\delta$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Raiz unitária (21.4--21.6)}
+                \scriptsize
+                $Y_t=\rho Y_{t-1}+u_t$; $\rho=1$: raiz unitária. Tendência estacionária (TE) $\times$ diferença estacionária (DE). $I(d)$: estacionária após $d$ diferenças.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Regressão espúria (21.7)}
+                \scriptsize
+                Séries $I(1)$ independentes geram $t$ e $R^2$ altos. Sinal de alerta: $R^2>d$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Testes (21.8--21.9)}
+                \scriptsize
+                Correlograma: $\hat{\rho}_k=\hat{\gamma}_k/\hat{\gamma}_0$; ep $\approx1/\sqrt{n}$; $Q$ de Ljung--Box.\\[2pt]
+                \textbf{Dickey--Fuller:} $\Delta Y_t=\beta_1+\beta_2t+\delta Y_{t-1}+u_t$, \; $\delta=\rho-1$.\\
+                $H_0:\delta=0$ (raiz unitária); estatística $\tau$ com valores críticos \textbf{próprios}. \textbf{DFA}: inclui $\Delta Y_{t-i}$.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Cointegração (21.10--21.11)}
+                \scriptsize
+                $Y_t$ e $X_t$ $I(1)$ com $u_t=Y_t-\beta_1-\beta_2X_t$ estacionário: relação de \textbf{longo prazo} (teste: DF nos resíduos, Engle--Granger).\\
+                \textbf{Correção de erro:} $\Delta Y_t=\alpha_0+\alpha_1\Delta X_t+\alpha_2\hat{u}_{t-1}+\varepsilon_t$, \; $\alpha_2<0$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 21 -- Aplicação: raiz unitária e cointegração}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.tsa.stattools import adfuller, coint
+rng = np.random.default_rng(21); T = 150
+pa1 = np.cumsum(rng.normal(0, 1, T))  # passeio
+pa2 = np.cumsum(rng.normal(0, 1, T))  # independente
+y = 2 + 0.8*pa1 + rng.normal(0, 1, T) # cointegrada
+for s in (pa1, np.diff(pa1)):
+    print(adfuller(s, regression="c")[:2])
+esp = sm.OLS(pa2, sm.add_constant(pa1)).fit()
+print(esp.tvalues, esp.rsquared,
+      sm.stats.durbin_watson(esp.resid))
+print(coint(y, pa1)[:2], coint(pa2, pa1)[:2])
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{DFA ($\tau$ crítico a 5\%: $-2{,}88$)}
+                \scriptsize
+                \begin{tabular}{@{}lccl@{}}
+                    Passeio (nível) & $\tau=-0{,}57$ & $p=0{,}88$ & raiz unitária\\
+                    $\Delta$ passeio & $\tau=-11{,}18$ & $p<0{,}001$ & estacionária\\
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Regressão espúria}
+                \scriptsize
+                pa2 sobre pa1 (independentes): $\hat{\beta}=1{,}33$; $t=8{,}08$; $R^2=0{,}31$; $d=0{,}04$. Como $R^2>d$: \textbf{espúria}.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{exampleblock}{Cointegração (Engle--Granger)}
+                \scriptsize
+                $y$ e pa1: $\tau=-10{,}04$, $p<0{,}001$ $\Rightarrow$ \textbf{cointegradas}.\\
+                pa2 e pa1: $\tau=-1{,}87$, $p=0{,}60$ $\Rightarrow$ não cointegradas.
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item O passeio é $I(1)$: estacionário só na diferença.
+                    \item $t=8{,}08$ enganoso: as séries não têm relação.
+                    \item $I(1)$ cointegradas: regressão em nível válida.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% --------------------------------------------------------------- CAPÍTULO 22
+\subsection{Cap. 22 -- Séries temporais: previsão}
+
+\begin{frame}{Cap. 22 -- Séries temporais: previsão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Abordagens (22.1)}
+                \scriptsize
+                Suavização exponencial; regressão uniequacional; equações simultâneas; \textbf{ARIMA}; \textbf{VAR} (\textit{forecasting}).
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{Processos (22.2)}
+                \scriptsize
+                AR($p$): $Y_t-\delta=\alpha_1(Y_{t-1}-\delta)+\dots+\alpha_p(Y_{t-p}-\delta)+u_t$\\
+                MA($q$): $Y_t=\mu+\beta_0u_t+\beta_1u_{t-1}+\dots+\beta_qu_{t-q}$\\
+                ARMA($p,q$): combina os dois. \; ARIMA($p,d,q$): ARMA após $d$ diferenças.
+            \end{block}
+            \vspace{-0.15cm}
+            \begin{block}{VAR e volatilidade (22.9--22.10)}
+                \scriptsize
+                VAR: cada variável sobre defasagens próprias e das demais; defasagens por CIA/CIS. ARCH/GARCH: modelam a variância condicional (séries financeiras).
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Box--Jenkins (22.3--22.7)}
+                \scriptsize
+                \textbf{1. Identificação} (FAC e FACP); \textbf{2. Estimação}; \textbf{3. Diagnóstico} (resíduos devem ser ruído branco); \textbf{4. Previsão}.
+            \end{block}
+            \centering\scriptsize
+            \begin{tabular}{@{}lll@{}}
+                \toprule
+                Modelo & FAC & FACP\\
+                \midrule
+                AR($p$) & decai & corta após $p$\\
+                MA($q$) & corta após $q$ & decai\\
+                ARMA($p,q$) & decai & decai\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.1cm}
+            \alertbox{\scriptsize A série deve ser estacionária (Cap. 21). Previsões de longo prazo de um AR estacionário convergem para a média.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Cap. 22 -- Aplicação: identificação e previsão AR(2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\tiny, aboveskip=2pt, belowskip=2pt]
+import numpy as np
+import statsmodels.api as sm
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import acf, pacf
+rng = np.random.default_rng(13); T = 150
+y = np.zeros(T); e = rng.normal(0, 1, T)
+for t in range(2, T):
+    y[t] = 0.5*y[t-1] + 0.3*y[t-2] + e[t]
+y = 100 + y                       # serie simulada
+print(acf(y, nlags=3), pacf(y, nlags=3))
+for o in [(1, 0, 0), (2, 0, 0), (1, 0, 1)]:
+    print(o, ARIMA(y, order=o).fit().aic)
+md = ARIMA(y, order=(2, 0, 0)).fit()
+print(sm.stats.acorr_ljungbox(md.resid, lags=[10]))
+fc = md.get_forecast(3)
+print(fc.predicted_mean, fc.conf_int(alpha=0.05))
+\end{lstlisting}
+            \vspace{-0.75cm}
+            \begin{exampleblock}{Identificação e diagnóstico}
+                \scriptsize
+                FAC: 0,65; 0,60; 0,45 (decai). \; FACP: 0,66; 0,31; $-0{,}03$ (corta após 2).\\
+                CIA: AR(1) 433,3; \textbf{AR(2) 421,3}; ARMA(1,1) 423,5. \; Ljung--Box $Q(10)=4{,}27$, $p=0{,}93$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{exampleblock}{Estimação e previsão}
+                \scriptsize
+                $\hat{\mu}=100{,}51$; \; $\hat{\alpha}_1=0{,}457$ (0,078); \; $\hat{\alpha}_2=0{,}298$ (0,087).\\
+                Últimos valores: $Y_{T-1}=101{,}16$; \; $Y_T=101{,}46$.\\[2pt]
+                $\hat{Y}_{T+1}=100{,}51+0{,}457(0{,}94)+0{,}298(0{,}65)=\mathbf{101{,}14}$\\[3pt]
+                \begin{tabular}{@{}ccc@{}}
+                    \toprule
+                    $h$ & Previsão & IC 95\%\\
+                    \midrule
+                    1 & 101,14 & [99,26; 103,01]\\
+                    2 & 101,08 & [99,02; 103,14]\\
+                    3 & 100,96 & [98,69; 103,23]\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+            \vspace{-0.15cm}
+            \begin{block}{Interpretação}
+                \scriptsize
+                \begin{itemize}
+                    \item FAC e FACP apontam AR(2), e o CIA confirma.
+                    \item Previsões \textbf{voltam à média} 100,51; os intervalos \textbf{alargam} com o horizonte.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

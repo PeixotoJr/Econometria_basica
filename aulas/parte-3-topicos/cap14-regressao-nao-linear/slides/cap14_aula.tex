@@ -1,0 +1,674 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 14 (aula de 2h)
+%% Modelos de regressão não linear
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 14]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 14 -- Modelos de regressão não linear}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 14:} Modelos de regressão não linear.
+                    \item \textbf{Seções:} 14.1 a 14.5 e Apêndice 14A.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Os usuários de um aplicativo crescem exponencialmente. Se o erro é aditivo, não dá para ``tirar o log''. Como estimar a taxa de crescimento?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Modelos intrinsecamente lineares e não lineares
+                    \item Mínimos quadrados não lineares (MQNL)
+                    \item Tentativa e erro
+                    \item Otimização direta, Gauss-Newton e Newton-Raphson
+                    \item Exemplos e inferência
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Distinguir} modelos intrinsecamente lineares de intrinsecamente não lineares.
+            \item \textbf{Explicar} por que as equações normais do MQNL não têm solução fechada.
+            \item \textbf{Executar} iterações de Gauss-Newton à mão e em Python.
+            \item \textbf{Interpretar} estimativas de MQNL e seus erros padrão assintóticos.
+            \item \textbf{Comparar} MQNL com a estimação após linearização (log).
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Cap. 2 (linearidade nos parâmetros), Cap. 6 (formas funcionais e erro multiplicativo), série de Taylor de 1ª ordem, derivadas parciais.}
+\end{frame}
+
+%% ===========================================================================
+\section[Linear $\times$ não linear]{Intrinsecamente linear $\times$ não linear (14.1)}
+%% ===========================================================================
+
+\begin{frame}{Modelos intrinsecamente lineares e não lineares}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definições}
+                \footnotesize
+                \textbf{Intrinsecamente linear}: não linear nos parâmetros, mas \textbf{linearizável} por transformação.\\
+                Ex.: $Y_i=\beta_1X_i^{\beta_2}e^{u_i}\Rightarrow\ln Y_i=\ln\beta_1+\beta_2\ln X_i+u_i$.\\[3pt]
+                \textbf{Intrinsecamente não linear} (MRNL): nenhuma transformação o torna linear nos parâmetros.\\
+                Ex.: $Y_i=\beta_1e^{\beta_2X_i}+u_i$ (erro aditivo).
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplos do livro (14.1)}
+                \footnotesize
+                \begin{itemize}
+                    \item Cobb-Douglas com erro aditivo: $Y_i=\beta_1X_{2i}^{\beta_2}X_{3i}^{\beta_3}+u_i$.
+                    \item CES (elasticidade de substituição constante):\\
+                    $Y_i=A[\delta K_i^{-\beta}+(1-\delta)L_i^{-\beta}]^{-1/\beta}$.
+                    \item Crescimento logístico e de Gompertz.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \alertbox{\footnotesize O que decide é \textbf{como o erro entra}: o mesmo modelo exponencial é linearizável com erro multiplicativo e não linear com erro aditivo.}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 1: classifique}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelos}
+                \footnotesize
+                (a) $Y_i=e^{\beta_1+\beta_2X_i+u_i}$\\[2pt]
+                (b) $Y_i=\dfrac{1}{1+e^{\beta_1+\beta_2X_i+u_i}}$\\[2pt]
+                (c) $Y_i=\beta_1+(0{,}75-\beta_1)e^{-\beta_2(X_i-2)}+u_i$\\[2pt]
+                (d) $Y_i=\beta_1+\beta_2^3X_i+u_i$\\[2pt]
+                (e) $Y_i=\beta_1X_i^{\beta_2}+u_i$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 1: classifique}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Modelos}
+                \footnotesize
+                (a) $Y_i=e^{\beta_1+\beta_2X_i+u_i}$\\[2pt]
+                (b) $Y_i=\dfrac{1}{1+e^{\beta_1+\beta_2X_i+u_i}}$\\[2pt]
+                (c) $Y_i=\beta_1+(0{,}75-\beta_1)e^{-\beta_2(X_i-2)}+u_i$\\[2pt]
+                (d) $Y_i=\beta_1+\beta_2^3X_i+u_i$\\[2pt]
+                (e) $Y_i=\beta_1X_i^{\beta_2}+u_i$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Intrinsecamente linear: $\ln Y_i=\beta_1+\beta_2X_i+u_i$.\\[2pt]
+                \textbf{(b)} Intrinsecamente linear: $\ln\!\big(\tfrac{1}{Y_i}-1\big)=\beta_1+\beta_2X_i+u_i$ (forma logit).\\[2pt]
+                \textbf{(c)} Intrinsecamente \textbf{não linear}.\\[2pt]
+                \textbf{(d)} Linear em $\alpha=\beta_2^3$; recupera-se $\beta_2=\alpha^{1/3}$.\\[2pt]
+                \textbf{(e)} \textbf{Não linear} (erro aditivo).
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQNL]{Estimação por MQNL (14.2--14.3)}
+%% ===========================================================================
+
+\begin{frame}{Mínimos quadrados não lineares (14.2)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Problema}
+                \footnotesize
+                Modelo: $Y_i=\beta_1e^{\beta_2X_i}+u_i$ \hfill (14.2.2)
+                \[ \min\ S=\sum\big(Y_i-\beta_1e^{\beta_2X_i}\big)^2 \tag{14.2.3} \]
+                Condições de primeira ordem:
+                \[ \textstyle\sum Y_ie^{\hat{\beta}_2X_i}=\hat{\beta}_1\sum e^{2\hat{\beta}_2X_i} \]
+                \[ \textstyle\sum Y_iX_ie^{\hat{\beta}_2X_i}=\hat{\beta}_1\sum X_ie^{2\hat{\beta}_2X_i} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Diferença essencial}
+                \footnotesize
+                As incógnitas aparecem \textbf{dentro} de exponenciais: não há fórmula fechada para $\hat{\beta}_1$ e $\hat{\beta}_2$. A solução exige um procedimento \textbf{iterativo}.
+            \end{alertblock}
+            \simplebox{\footnotesize Sob normalidade, MQNL coincide com máxima verossimilhança. As propriedades (não viés, normalidade) valem apenas \textbf{assintoticamente}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo da aula: usuários de um aplicativo}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Dados didáticos}
+                \footnotesize
+                Mês $X$ = 1, 2, \dots, 7\\
+                $Y$ (mil) = 3,1; 4,0; 5,6; 7,4; 9,9; 13,6; 18,0
+            \end{block}
+            \begin{exampleblock}{Pergunta}
+                \footnotesize Qual a taxa de crescimento mensal? Supondo erro aditivo: $Y_i=\beta_1e^{\beta_2X_i}+u_i$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.8cm, height=4.0cm, xmin=0.5, xmax=7.5, ymin=0, ymax=20,
+                    xlabel={\tiny Mês}, ylabel={\tiny Usuários (mil)}, tick label style={font=\tiny}]
+                    \addplot[only marks, mark=*, mark size=1.4pt, blue_theme] coordinates {(1,3.1) (2,4.0) (3,5.6) (4,7.4) (5,9.9) (6,13.6) (7,18.0)};
+                    \addplot[red, thick, domain=0.8:7.2, samples=50] {2.272*exp(0.2962*x)};
+                \end{axis}
+            \end{tikzpicture}
+
+            {\tiny Curva ajustada por MQNL (resultado adiante).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Tentativa e erro (14.3)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Ideia}
+                \footnotesize
+                Calcular a SQR numa grade de $\beta_2$; para cada $\beta_2$, o melhor $\beta_1$ é:
+                \[ \beta_1(\beta_2)=\frac{\sum Y_ie^{\beta_2X_i}}{\sum e^{2\beta_2X_i}} \]
+            \end{block}
+            \begin{exampleblock}{Exemplo resolvido 2}
+                \footnotesize
+                \begin{tabular}{@{}ccc@{}}
+                    \toprule
+                    $\beta_2$ & $\beta_1(\beta_2)$ & SQR\\
+                    \midrule
+                    0,28 & 2,497 & 0,444\\
+                    0,30 & 2,222 & \textbf{0,081}\\
+                    0,32 & 1,972 & 0,826\\
+                    \bottomrule
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.4cm, height=3.0cm, xmin=0.24, xmax=0.36, ymin=0, ymax=4,
+                    xlabel={\tiny $\beta_2$}, ylabel={\tiny SQR}, tick label style={font=\tiny}]
+                    \addplot[blue_theme, thick, smooth, mark=*, mark size=1.2pt] coordinates {(0.25,3.359) (0.28,0.444) (0.2962,0.060) (0.30,0.081) (0.32,0.826) (0.35,3.744)};
+                \end{axis}
+            \end{tikzpicture}
+            \alertbox{\footnotesize Viável com poucos parâmetros. Mínimo em $\beta_2=0{,}2962$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Algoritmos]{Abordagens de estimação (14.4)}
+%% ===========================================================================
+
+\begin{frame}{Três abordagens (14.4)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{1. Busca direta (tentativa e erro)}
+                \footnotesize Sem derivadas; lenta e sensível à grade.
+            \end{block}
+            \begin{block}{2. Otimização direta}
+                \footnotesize
+                Método do \textbf{gradiente} (máxima descida): move os parâmetros na direção em que a SQR cai mais rápido, com passo ajustado.
+            \end{block}
+            \begin{block}{3. Linearização iterativa}
+                \footnotesize
+                Aproxima o modelo por Taylor em torno de valores iniciais e aplica MQO repetidamente: \textbf{Gauss-Newton}. \textbf{Newton-Raphson} usa também as segundas derivadas.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Questões práticas}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Valores iniciais}: da teoria, de um modelo linearizado ou de uma grade.
+                    \item \textbf{Mínimos locais}: tente vários pontos de partida.
+                    \item \textbf{Critério de parada}: variação pequena na SQR ou nos parâmetros.
+                    \item \textbf{Convergência} pode falhar com modelos mal especificados.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Gauss-Newton: a linearização (Apêndice 14A)}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Expansão de Taylor em torno de $\beta^{(0)}$}
+                \footnotesize
+                \[ f(X_i,\beta)\approx f(X_i,\beta^{(0)})+\sum_j\frac{\partial f}{\partial\beta_j}\Big|_{\beta^{(0)}}\big(\beta_j-\beta_j^{(0)}\big) \]
+                Definindo $r_i=Y_i-f(X_i,\beta^{(0)})$ e $Z_{ji}=\partial f/\partial\beta_j$:
+                \[ r_i\approx\sum_jZ_{ji}\,\delta_j+u_i,\qquad \delta_j=\beta_j-\beta_j^{(0)} \]
+                Regressão \textbf{linear} (sem intercepto) de $r_i$ em $Z_{ji}$; atualiza $\beta^{(1)}=\beta^{(0)}+\hat{\delta}$ e repete.
+            \end{block}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{exampleblock}{No modelo exponencial}
+                \footnotesize
+                \[ Z_{1i}=\frac{\partial f}{\partial\beta_1}=e^{\beta_2X_i} \]
+                \[ Z_{2i}=\frac{\partial f}{\partial\beta_2}=\beta_1X_ie^{\beta_2X_i} \]
+            \end{exampleblock}
+            \simplebox{\footnotesize Cada iteração é um MQO comum: o algoritmo reduz um problema não linear a uma sequência de problemas lineares.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3: iterações de Gauss-Newton}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Passo a passo}
+                \footnotesize
+                \textbf{1.} Valores iniciais: $\beta^{(0)}=(2{,}0;\ 0{,}35)$.\\
+                \textbf{2.} Calcule $r_i$, $Z_{1i}$ e $Z_{2i}$ para os 7 meses.\\
+                \textbf{3.} MQO de $r$ em $Z_1,Z_2$ (sem intercepto): $\hat{\delta}=(0{,}211;\ -0{,}047)$.\\
+                \textbf{4.} $\beta^{(1)}=(2{,}211;\ 0{,}303)$.\\
+                \textbf{5.} Repita até a SQR estabilizar.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \centering\footnotesize
+            \begin{tabular}{@{}cccc@{}}
+                \toprule
+                Iteração & $\beta_1$ & $\beta_2$ & SQR\\
+                \midrule
+                0 & 2,0000 & 0,3500 & 37,441\\
+                1 & 2,2109 & 0,3032 & 0,2735\\
+                2 & 2,2710 & 0,2962 & 0,0602\\
+                3 & 2,2720 & 0,2962 & 0,0602\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize Convergência em 3 iterações: a SQR cai de 37,4 para 0,060.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 3b: de onde vêm bons valores iniciais?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estratégia}
+                \footnotesize
+                Use o modelo \textbf{linearizado} como ponto de partida, mesmo que a hipótese sobre o erro seja diferente:
+                \[ \ln Y_i=\ln\beta_1+\beta_2X_i+v_i \]
+                MQO: $\widehat{\ln\beta_1}=0{,}8201$, $\hat{\beta}_2=0{,}2962$\\
+                $\Rightarrow\ \beta^{(0)}=(e^{0{,}8201};\ 0{,}2962)=(2{,}271;\ 0{,}2962)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Resultado}
+                \footnotesize
+                Partindo de $(2{,}271;\ 0{,}2962)$, o Gauss-Newton converge em \textbf{uma} iteração para $(2{,}272;\ 0{,}2962)$.\\[3pt]
+                Partindo de $(2{,}0;\ 0{,}35)$, foram necessárias três.
+            \end{exampleblock}
+            \alertbox{\footnotesize Outras fontes: teoria econômica (ex.: elasticidades próximas de 1), estudos anteriores, grade grosseira.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Newton-Raphson e outros}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Newton-Raphson}
+                \footnotesize
+                Aproximação de \textbf{2ª ordem} da SQR (ou do $\ln L$):
+                \[ \beta^{(k+1)}=\beta^{(k)}-\big[H(\beta^{(k)})\big]^{-1}g(\beta^{(k)}) \]
+                $g$: gradiente; $H$: hessiana (2ªs derivadas).\\
+                Converge mais rápido perto do ótimo, mas exige $H$ e pode divergir longe dele.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Na prática}
+                \footnotesize
+                \begin{itemize}
+                    \item Marquardt-Levenberg: híbrido entre gradiente e Gauss-Newton (usado em \texttt{scipy.optimize.curve\_fit}).
+                    \item BFGS: aproxima a hessiana (usado em MV pelo \texttt{statsmodels}).
+                    \item Os mesmos algoritmos estimam logit e probit (Cap. 15).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Inferência]{Resultados e inferência (14.4--14.5)}
+%% ===========================================================================
+
+\begin{frame}{Exemplo resolvido 4: resultados finais}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Estimativas de MQNL}
+                \footnotesize
+                \[ \hat{Y}_i=\underset{(0{,}040)}{2{,}272}\,e^{\underset{(0{,}0029)}{0{,}2962}X_i} \]
+                SQR $=0{,}0602$; $\hat{\sigma}^2=0{,}0602/5=0{,}0120$; $R^2=0{,}9997$.\\
+                Erros padrão \textbf{assintóticos}; $t$: 56,7 e 101,5.
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Crescimento instantâneo de 29,6\% ao mês.
+                    \item Crescimento composto: $e^{0{,}2962}-1=\mathbf{34{,}5\%}$ ao mês.
+                    \item Previsão para o mês 8: $2{,}272\,e^{0{,}2962(8)}=\mathbf{24{,}3}$ mil.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Inferência no MRNL}
+                \footnotesize
+                \begin{itemize}
+                    \item $t$ e $F$ valem só em \textbf{amostras grandes}; com $n=7$, interpretar com cautela.
+                    \item Resíduos não somam necessariamente zero.
+                    \item $R^2$ não tem a decomposição SQT $=$ SQE $+$ SQR; use-o só como descrição.
+                    \item Testes de restrições: RV ou Wald (Cap. 8).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 4b: testando uma restrição no MRNL}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Teste $H_0:\beta_2=0{,}30$ pela razão de verossimilhança.
+            \end{exampleblock}
+            \begin{block}{Resolução}
+                \footnotesize
+                Sob normalidade, $RV=n\ln(\text{SQR}_R/\text{SQR}_{NR})\sim\chi^2_m$.\\[3pt]
+                SQR$_{NR}=0{,}0602$ (MQNL livre)\\
+                SQR$_R=0{,}0805$ ($\beta_2=0{,}30$, $\beta_1$ ótimo $=2{,}222$)
+                \[ RV=7\ln\frac{0{,}0805}{0{,}0602}=\mathbf{2{,}03} \]
+                $\chi^2_{0{,}05;1}=3{,}84$ $\Rightarrow$ não rejeita $H_0$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Comentários}
+                \footnotesize
+                \begin{itemize}
+                    \item $t$ assintótico: $-1{,}30$; mesma conclusão.
+                    \item Em MRNL, testes $F$ ``exatos'' não existem; RV, Wald e ML são as ferramentas naturais.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{MQNL $\times$ log-linear}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering\scriptsize
+            \setlength{\tabcolsep}{3pt}
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                & MQNL & MQO em $\ln Y$\\
+                \midrule
+                $\hat{\beta}_1$ & 2,272 (0,040) & $e^{0{,}8201}=2{,}271$\\
+                $\hat{\beta}_2$ & 0,2962 (0,0029) & 0,2962 (0,0031)\\
+                Erro suposto & aditivo & multiplicativo\\
+                Inferência & assintótica & exata (normal)\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Aqui os resultados quase coincidem porque o ajuste é muito bom.
+                    \item Com mais ruído, as estimativas divergem: MQNL pesa mais os valores altos de $Y$; o log ``comprime'' a escala.
+                    \item A escolha deve refletir como o erro realmente entra (variância constante em nível ou em proporção?).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplos ilustrativos do livro (14.5)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Exemplo 14.1: taxas de administração de fundos}
+                \footnotesize
+                Taxa de administração em função dos ativos do fundo (Tabela 14.1), com o modelo exponencial (14.2.2): a taxa cai à medida que o fundo cresce. Estimado por MQNL até a convergência.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Exemplo 14.2: Cobb-Douglas do México}
+                \footnotesize
+                Cobb-Douglas com erro \textbf{aditivo} para o México, 1955--1974 (Tabela 14.3), estimada por MQNL após 32 iterações.
+            \end{exampleblock}
+            \begin{exampleblock}{Exemplo 14.3: população dos EUA}
+                \footnotesize Modelo \textbf{logístico} para a população total, 1970--2007, comparado com a regressão do log da população contra o tempo.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \simplebox{\footnotesize O livro reporta iterações, convergência e ep assintóticos.}
+\end{frame}
+
+\begin{frame}[fragile]{Python: MQNL com \texttt{scipy} e Gauss-Newton manual}
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import numpy as np
+from scipy.optimize import curve_fit
+X = np.arange(1, 8)
+Y = np.array([3.1, 4.0, 5.6, 7.4, 9.9, 13.6, 18.0])
+f = lambda x, b1, b2: b1 * np.exp(b2 * x)
+# Gauss-Newton manual
+b = np.array([2.0, 0.35])
+for it in range(4):
+    r = Y - f(X, *b)
+    Z = np.column_stack([np.exp(b[1]*X),
+                         b[0]*X*np.exp(b[1]*X)])
+    b = b + np.linalg.lstsq(Z, r, rcond=None)[0]
+print(b)
+p, cov = curve_fit(f, X, Y, p0=[2, 0.35])
+print(p, np.sqrt(np.diag(cov)))
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{block}{Saídas}
+                \footnotesize
+                Gauss-Newton: $[2{,}2720;\ 0{,}2962]$\\
+                \texttt{curve\_fit}: $[2{,}2720;\ 0{,}2962]$\\
+                ep: $[0{,}0400;\ 0{,}0029]$
+            \end{block}
+            \simplebox{\footnotesize \texttt{curve\_fit} retorna a matriz de covariâncias assintótica; a raiz da diagonal são os ep.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 5: logística de difusão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                A adoção de uma tecnologia segue
+                \[ Y_t=\frac{\beta_1}{1+e^{\beta_2-\beta_3t}}+u_t \]
+                (a) O modelo é intrinsecamente linear? (b) Interprete $\beta_1$. (c) Calcule as derivadas para Gauss-Newton. (d) Sugira valores iniciais se o maior $Y$ observado é 78\%.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 5: logística de difusão}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                A adoção de uma tecnologia segue
+                \[ Y_t=\frac{\beta_1}{1+e^{\beta_2-\beta_3t}}+u_t \]
+                (a) O modelo é intrinsecamente linear? (b) Interprete $\beta_1$. (c) Calcule as derivadas para Gauss-Newton. (d) Sugira valores iniciais se o maior $Y$ observado é 78\%.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Não: erro aditivo, $\beta$'s no denominador e no expoente.\\[2pt]
+                \textbf{(b)} Nível de saturação (assíntota) quando $t\to\infty$.\\[2pt]
+                \textbf{(c)} Com $D=1+e^{\beta_2-\beta_3t}$ e $E=e^{\beta_2-\beta_3t}$:\\
+                $\partial f/\partial\beta_1=1/D$; \; $\partial f/\partial\beta_2=-\beta_1E/D^2$; \; $\partial f/\partial\beta_3=\beta_1tE/D^2$.\\[2pt]
+                \textbf{(d)} $\beta_1^{(0)}\approx80$ a 90; $\beta_2,\beta_3$ de uma regressão de $\ln\!\big(\beta_1^{(0)}/Y_t-1\big)$ em $t$.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Conceitos}
+                \footnotesize
+                \begin{itemize}
+                    \item Intrinsecamente linear: linearizável; não linear: não.
+                    \item MQNL: minimiza SQR; equações normais não lineares.
+                    \item Solução iterativa: grade, gradiente, Gauss-Newton, Newton-Raphson.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Cuidados}
+                \footnotesize
+                \begin{itemize}
+                    \item Valores iniciais e mínimos locais.
+                    \item Inferência assintótica.
+                    \item $R^2$ apenas descritivo.
+                    \item A forma do erro decide entre MQNL e log.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 14.1: modelos intrinsecamente lineares e não lineares.
+                    \item Seções 14.3 e 14.4: tentativa e erro e algoritmos.
+                    \item Seção 14.5: exemplos ilustrativos.
+                    \item Apêndice 14A: derivação de Gauss-Newton.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com a série de casos acumulados de uma epidemia ou de clientes de uma fintech, ajuste um modelo logístico por \texttt{curve\_fit}. Teste diferentes valores iniciais e compare a saturação estimada.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 15: variável dependente binária: MPL, logit e probit.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}

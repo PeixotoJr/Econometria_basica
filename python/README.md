@@ -2,24 +2,25 @@
 
 | Pasta | Conteúdo |
 |---|---|
-| `econometria/` | Pacote reutilizável: `dados`, `estimacao`, `diagnostico`, `graficos` |
-| `capitulos/capNN/` | Um diretório por capítulo: `README.md`, `exemplo.py`, `exemplo.ipynb` |
-| `notebooks/` | Notebooks temáticos que combinam vários capítulos |
+| [`econometria/`](econometria/__init__.py) | Pacote reutilizável: `dados`, `estimacao`, `diagnostico`, `graficos`, `relatorio` |
+| [`capitulos/`](capitulos/README.md) | 22 exemplos, um por capítulo: `exemplo.py`, `exemplo.ipynb`, `README.md` |
+| `notebooks/` | Notebooks temáticos que combinam vários capítulos (em desenvolvimento) |
 
-Instalação do pacote em modo editável, a partir da raiz do repositório:
+Instalação, a partir da raiz do repositório:
 
 ```bash
 pip install -r requirements.txt
 pip install -e .
 ```
 
-Uso:
+Uso do pacote:
 
 ```python
 from econometria import dados, diagnostico, estimacao
 
-r = estimacao.mqo_simples([1, 2, 3, 4], [2, 4, 5, 8])
+d = dados.carregar("tabela_3_2_salario_educacao", colecao="livro")
+r = estimacao.mqo_simples(d["educ"], d["salario"])
 print(r.beta2_hat, r.ep_beta2, r.r2)
 ```
 
-O pacote já está implementado e testado (`tests/unitarios/`). Os exemplos por capítulo e os notebooks estão em desenvolvimento (Fase 2).
+Todos os exemplos têm a função `resultados()`, que devolve os números exibidos nos slides; `tests/reprodutibilidade/` confere 593 desses números contra o texto dos `.tex`.

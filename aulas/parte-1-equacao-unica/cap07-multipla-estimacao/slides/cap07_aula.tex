@@ -1,0 +1,818 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ECONOMETRIA -- AULA COMPLETA DO CAPÍTULO 7 (aula de 2h)
+%% Análise de regressão múltipla: o problema da estimação
+%% Livro-base: Gujarati e Porter (2011), Econometria Básica, 5ª ed.
+%% Curso: graduação -- nível intermediário -- Python complementar (statsmodels)
+%% Template: UNIFOR (libs/unifor_format.cls) -- compilar com pdflatex + biber
+%% Dados dos exemplos: identificados em cada slide (livro ou DIDÁTICOS/SIMULADOS)
+%% Resultados numéricos conferidos executando os cálculos em Python.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{libs/unifor_format}
+% Inserting the preamble file with the packages
+\input{libs/preamble.tex}
+% Inserting the references file
+\bibliography{lib}
+\bibliography{lib}
+% Referências específicas das aulas de Econometria
+\addbibresource{referencias_econometria.bib}
+\DeclareUnicodeCharacter{0301}{\'{e}}
+
+%% ---------------------------------------------------------------------------
+%% Pacotes adicionais desta aula (somente gráficos e tabelas; template intacto)
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{booktabs}
+% O template redefine \emph (vermelho/negrito); títulos da bibliografia voltam ao itálico
+\AtBeginBibliography{\renewcommand{\emph}[1]{\textit{#1}}}
+
+% Title
+\title[Econometria -- Cap. 7]{\huge\textbf{Econometria Básica}}
+% Subtitle
+\subtitle{Capítulo 7 -- Análise de regressão múltipla: o problema da estimação}
+% Author of the presentation
+\author{Professor: Me. JÚLIO PEIXOTO }
+% Institute's Name
+\institute[UNIFOR]{
+    % email for contact
+    \normalsize{\email{julio.peixoto@unifor.br}}
+    \newline
+    % Department Name
+    \department{CCG - Centro de Gestão e Comunicação}
+    \newline
+    % university name
+    \unifor
+}
+% date of the presentation
+\date{\today}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Start Document of the Presentation                                           %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+% insert the code style
+\input{libs/code_style}
+
+%% ---------------------------------------------------------------------------
+% First frame (with tile, subtitle, ...)
+\begin{frame}{}
+    \maketitle
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+\begin{frame}{Sumário}
+    \small
+    \tableofcontents
+\end{frame}
+
+%% ===========================================================================
+\section{Abertura}
+%% ===========================================================================
+
+\begin{frame}{Identificação da aula}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Conteúdo}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Capítulo 7:} Análise de regressão múltipla: o problema da estimação.
+                    \item \textbf{Seções:} 7.1 a 7.11.
+                    \item \textbf{Duração:} 2 horas.
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Pergunta-guia}
+                \footnotesize Qual o retorno de um ano de estudo \textbf{mantida constante} a experiência profissional? Por que a resposta difere da regressão simples?
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Roteiro}
+                \footnotesize
+                \begin{enumerate}
+                    \item Modelo de três variáveis e hipóteses
+                    \item Coeficientes parciais (\textit{ceteris paribus})
+                    \item Estimação por MQO e variâncias
+                    \item $R^2$, $\bar{R}^2$ e viés de especificação
+                    \item Cobb-Douglas e regressão polinomial
+                    \item Correlação parcial
+                    \item Síntese
+                \end{enumerate}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e pré-requisitos}
+    \begin{block}{Ao final da aula, o estudante deverá ser capaz de}
+        \footnotesize
+        \begin{enumerate}
+            \item \textbf{Formular} um modelo de regressão múltipla e suas hipóteses.
+            \item \textbf{Interpretar} coeficientes parciais como efeitos \textit{ceteris paribus}.
+            \item \textbf{Calcular} $\hat{\beta}_2$, $\hat{\beta}_3$, seus erros padrão, $R^2$ e $\bar{R}^2$.
+            \item \textbf{Explicar} o viés de variável omitida.
+            \item \textbf{Estimar} e \textbf{interpretar} Cobb-Douglas (retornos de escala) e modelos polinomiais.
+            \item \textbf{Distinguir} correlação simples de correlação parcial.
+        \end{enumerate}
+    \end{block}
+    \simplebox{\footnotesize \textbf{Pré-requisitos:} Caps. 3 e 6 (MQO, $r^2$, log-log); sistemas lineares $2\times2$; derivadas parciais.}
+\end{frame}
+
+%% ===========================================================================
+\section[Modelo]{Modelo de três variáveis (7.1--7.3)}
+%% ===========================================================================
+
+\begin{frame}{Motivação: um regressor só não basta}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Problema econômico}
+                \footnotesize
+                O salário depende da escolaridade \textbf{e} da experiência. Se pessoas mais escolarizadas entraram mais tarde no mercado, têm \textbf{menos} experiência: a regressão simples mistura os dois efeitos.
+            \end{block}
+            \begin{exampleblock}{Pergunta de pesquisa}
+                \footnotesize Qual o efeito de um ano de estudo sobre o salário, comparando pessoas com a \textbf{mesma} experiência?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \begin{tikzpicture}[v/.style={draw=blue_theme, fill=white, rounded corners, minimum width=1.9cm, minimum height=0.55cm, font=\scriptsize},
+                arr/.style={-{Stealth[length=2mm]}, thick}]
+                \node[v] (e) at (0,1.4) {Escolaridade};
+                \node[v] (x) at (0,0) {Experiência};
+                \node[v] (s) at (3,0.7) {Salário};
+                \draw[arr, blue_theme] (e) -- (s) node[midway, above, font=\tiny] {$\beta_2$};
+                \draw[arr, blue_theme] (x) -- (s) node[midway, below, font=\tiny] {$\beta_3$};
+                \draw[arr, red, dashed, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (e) -- (x) node[midway, left, font=\tiny] {$r_{23}<0$};
+            \end{tikzpicture}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize A regressão múltipla separa os efeitos quando os regressores são correlacionados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Notação e hipóteses (7.1)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{FRP com três variáveis}
+                \footnotesize
+                \[ Y_i = \beta_1 + \beta_2X_{2i} + \beta_3X_{3i} + u_i \tag{7.1.1} \]
+                \begin{itemize}
+                    \item $\beta_1$: intercepto; $E(Y)$ quando $X_2=X_3=0$.
+                    \item $\beta_2$, $\beta_3$: \textbf{coeficientes parciais de regressão}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Hipóteses (além das do Cap. 3)}
+                \footnotesize
+                \begin{itemize}
+                    \item Linear nos parâmetros; $X$ fixos ou independentes de $u$.
+                    \item $E(u_i\mid X_{2i},X_{3i})=0$; homocedasticidade; sem autocorrelação.
+                    \item $n$ maior que o número de parâmetros (3).
+                    \item \textbf{Sem colinearidade exata} entre $X_2$ e $X_3$: não existem $\lambda_2,\lambda_3$ não ambos nulos com $\lambda_2X_{2i}+\lambda_3X_{3i}=0$.
+                    \item Modelo corretamente especificado.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Interpretação dos coeficientes parciais (7.2--7.3)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Média condicional}
+                \footnotesize
+                \[ E(Y_i\mid X_{2i},X_{3i}) = \beta_1 + \beta_2X_{2i} + \beta_3X_{3i} \tag{7.2.1} \]
+                \[ \beta_2 = \frac{\partial E(Y\mid X_2,X_3)}{\partial X_2} \]
+                Variação de $E(Y)$ por unidade de $X_2$, \textbf{mantendo $X_3$ constante}.
+            \end{block}
+            \begin{exampleblock}{Efeito ``líquido''}
+                \footnotesize $\beta_2$ mede o efeito de $X_2$ \textbf{depois de remover} a influência de $X_3$ sobre $Y$ e sobre $X_2$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Como ``manter $X_3$ constante''?}
+                \footnotesize
+                Procedimento em três passos (teorema de Frisch-Waugh):
+                \begin{enumerate}
+                    \item Regrida $Y$ em $X_3$ e guarde os resíduos $\hat{u}_{1i}$.
+                    \item Regrida $X_2$ em $X_3$ e guarde os resíduos $\hat{u}_{2i}$.
+                    \item Regrida $\hat{u}_{1i}$ em $\hat{u}_{2i}$: a inclinação é $\hat{\beta}_2$.
+                \end{enumerate}
+            \end{block}
+            \alertbox{\footnotesize A regressão múltipla ``limpa'' $X_2$ da parte explicada por $X_3$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[MQO]{Estimação por MQO (7.4)}
+%% ===========================================================================
+
+\begin{frame}{Equações normais}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Minimizar}
+                \footnotesize
+                \[ \sum\hat{u}_i^2 = \sum\big(Y_i - \hat{\beta}_1 - \hat{\beta}_2X_{2i} - \hat{\beta}_3X_{3i}\big)^2 \tag{7.4.2} \]
+                Derivando em relação a $\hat{\beta}_1,\hat{\beta}_2,\hat{\beta}_3$ e igualando a zero:
+                \[ \bar{Y} = \hat{\beta}_1 + \hat{\beta}_2\bar{X}_2 + \hat{\beta}_3\bar{X}_3 \tag{7.4.3} \]
+                \[ \textstyle\sum Y_iX_{2i} = \hat{\beta}_1\sum X_{2i} + \hat{\beta}_2\sum X_{2i}^2 + \hat{\beta}_3\sum X_{2i}X_{3i} \]
+                \[ \textstyle\sum Y_iX_{3i} = \hat{\beta}_1\sum X_{3i} + \hat{\beta}_2\sum X_{2i}X_{3i} + \hat{\beta}_3\sum X_{3i}^2 \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Solução em desvios}
+                \footnotesize
+                \[ \hat{\beta}_1 = \bar{Y} - \hat{\beta}_2\bar{X}_2 - \hat{\beta}_3\bar{X}_3 \tag{7.4.6} \]
+                \[ \hat{\beta}_2 = \frac{\sum y_ix_{2i}\sum x_{3i}^2 - \sum y_ix_{3i}\sum x_{2i}x_{3i}}{\sum x_{2i}^2\sum x_{3i}^2 - (\sum x_{2i}x_{3i})^2} \tag{7.4.7} \]
+                \[ \hat{\beta}_3 = \frac{\sum y_ix_{3i}\sum x_{2i}^2 - \sum y_ix_{2i}\sum x_{2i}x_{3i}}{\sum x_{2i}^2\sum x_{3i}^2 - (\sum x_{2i}x_{3i})^2} \tag{7.4.8} \]
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Variâncias e erros padrão}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Fórmulas}
+                \footnotesize
+                \[ \operatorname{var}(\hat{\beta}_2) = \frac{\sigma^2}{\sum x_{2i}^2\,(1-r_{23}^2)} \tag{7.4.12} \]
+                \[ \operatorname{var}(\hat{\beta}_3) = \frac{\sigma^2}{\sum x_{3i}^2\,(1-r_{23}^2)} \tag{7.4.15} \]
+                \[ \hat{\sigma}^2 = \frac{\sum\hat{u}_i^2}{n-3} \tag{7.4.18} \]
+                $r_{23}$: correlação amostral entre $X_2$ e $X_3$; gl $=n-3$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{O papel de $r_{23}$}
+                \footnotesize
+                \begin{itemize}
+                    \item Quanto maior $|r_{23}|$, maiores as variâncias: os dados não separam bem os dois efeitos.
+                    \item $|r_{23}|\to1$: variâncias $\to\infty$ (colinearidade perfeita).
+                    \item $1/(1-r_{23}^2)$ é o \textbf{fator de inflação da variância} (Cap. 10).
+                \end{itemize}
+            \end{alertblock}
+            \simplebox{\footnotesize Propriedades numéricas: a FRA passa pelas médias; $\sum\hat{u}_i=0$; resíduos não correlacionados com $X_2$, $X_3$ e $\hat{Y}$. MQO continua MELNT.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: dados e somas}
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                Salário (R\$/h) & Educ (anos) & Exper (anos)\\
+                \midrule
+                12,6 & 8 & 10\\ 16,5 & 9 & 14\\ 16,7 & 11 & 8\\ 21,8 & 11 & 15\\
+                20,5 & 12 & 10\\ 24,6 & 13 & 14\\ 23,9 & 14 & 9\\ 28,0 & 15 & 13\\
+                22,7 & 16 & 4\\ 30,2 & 16 & 12\\ 26,5 & 17 & 6\\ 33,0 & 18 & 11\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Dados didáticos, $n=12$.}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Somas (em desvios)}
+                \footnotesize
+                Médias: $\bar{Y}=23{,}083$; $\bar{X}_2=13{,}333$; $\bar{X}_3=10{,}5$\\[3pt]
+                $\sum y_ix_{2i}=190{,}767$; \quad $\sum y_ix_{3i}=12{,}800$\\
+                $\sum x_{2i}^2=112{,}667$; \quad $\sum x_{3i}^2=125{,}0$\\
+                $\sum x_{2i}x_{3i}=-42{,}0$; \quad $\sum y_i^2=390{,}257$\\[3pt]
+                $r_{23}=-0{,}354$: mais estudo, menos experiência.
+            \end{block}
+            \begin{block}{Denominador comum}
+                \footnotesize
+                $112{,}667\times125 - (-42)^2 = 14.083{,}3 - 1.764 = 12.319{,}3$
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: coeficientes}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{exampleblock}{Cálculos}
+                \footnotesize
+                \[ \hat{\beta}_2 = \frac{190{,}767(125) - 12{,}8(-42)}{12.319{,}3} = \mathbf{1{,}979} \]
+                \[ \hat{\beta}_3 = \frac{12{,}8(112{,}667) - 190{,}767(-42)}{12.319{,}3} = \mathbf{0{,}767} \]
+                \[ \hat{\beta}_1 = 23{,}083 - 1{,}979(13{,}333) - 0{,}767(10{,}5) \]
+                \[ \hat{\beta}_1 = \mathbf{-11{,}37} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Interpretação \textit{ceteris paribus}}
+                \footnotesize
+                \begin{itemize}
+                    \item +1 ano de estudo, experiência constante: \textbf{+R\$ 1,98/h} em média.
+                    \item +1 ano de experiência, escolaridade constante: \textbf{+R\$ 0,77/h}.
+                    \item Intercepto: sem sentido econômico (ninguém tem 0 anos de estudo e 0 de experiência na amostra).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 1: precisão e ajuste}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Erros padrão}
+                \footnotesize
+                SQR $=2{,}852$ \; $\Rightarrow$ \; $\hat{\sigma}^2 = 2{,}852/9 = 0{,}317$\\[3pt]
+                $\operatorname{ep}(\hat{\beta}_2) = \sqrt{\dfrac{0{,}317}{112{,}667(1-0{,}125)}} = \mathbf{0{,}057}$\\[3pt]
+                $\operatorname{ep}(\hat{\beta}_3) = \sqrt{\dfrac{0{,}317}{125(1-0{,}125)}} = \mathbf{0{,}054}$
+            \end{exampleblock}
+            \begin{exampleblock}{Ajuste}
+                \footnotesize
+                \[ R^2 = \frac{\hat{\beta}_2\sum y_ix_{2i}+\hat{\beta}_3\sum y_ix_{3i}}{\sum y_i^2} = \frac{387{,}40}{390{,}26} = \mathbf{0{,}993} \]
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resultado reportado}
+                \footnotesize
+                \[ \widehat{\text{Sal}} = \underset{(1{,}105)}{-11{,}37} + \underset{(0{,}057)}{1{,}979}\,\text{Educ} + \underset{(0{,}054)}{0{,}767}\,\text{Exper} \]
+                $R^2=0{,}993$; \; $\bar{R}^2=0{,}991$; \; gl $=9$.
+            \end{block}
+            \begin{exampleblock}{Previsão}
+                \footnotesize Educ $=16$, Exper $=10$:\\ $-11{,}37+1{,}979(16)+0{,}767(10) = \mathbf{R\$\ 27{,}98/h}$.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo resolvido 1 em Python (e Frisch-Waugh)}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily\scriptsize]
+import pandas as pd
+import statsmodels.formula.api as smf
+w = pd.DataFrame({
+  "sal": [12.6, 16.5, 16.7, 21.8, 20.5, 24.6,
+          23.9, 28.0, 22.7, 30.2, 26.5, 33.0],
+  "educ": [8, 9, 11, 11, 12, 13, 14, 15, 16, 16, 17, 18],
+  "exper": [10, 14, 8, 15, 10, 14, 9, 13, 4, 12, 6, 11]})
+m = smf.ols("sal ~ educ + exper", w).fit()
+print(m.params, m.bse, m.rsquared, m.rsquared_adj)
+# Frisch-Waugh: "limpar" educ e sal de exper
+e_ed = smf.ols("educ ~ exper", w).fit().resid
+e_sa = smf.ols("sal ~ exper", w).fit().resid
+print((e_ed * e_sa).sum() / (e_ed**2).sum())
+\end{lstlisting}
+        \end{column}
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Saída}
+                \footnotesize
+                const $-11{,}365$ (1,105)\\
+                educ $1{,}979$ (0,057)\\
+                exper $0{,}767$ (0,054)\\
+                $R^2=0{,}9927$; $\bar{R}^2=0{,}9911$\\[3pt]
+                Frisch-Waugh: \textbf{1,979}
+            \end{block}
+            \simplebox{\footnotesize A regressão dos resíduos reproduz exatamente o coeficiente parcial: é isso que ``manter constante'' significa.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[$R^2$ e viés]{$R^2$, viés de especificação e $\bar{R}^2$ (7.5--7.8)}
+%% ===========================================================================
+
+\begin{frame}{Coeficiente de determinação múltiplo (7.5)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Decomposição}
+                \footnotesize
+                \[ \textstyle\sum y_i^2 = \hat{\beta}_2\sum y_ix_{2i} + \hat{\beta}_3\sum y_ix_{3i} + \sum\hat{u}_i^2 \]
+                \[ R^2 = \frac{\text{SQE}}{\text{SQT}} = \frac{\hat{\beta}_2\sum y_ix_{2i}+\hat{\beta}_3\sum y_ix_{3i}}{\sum y_i^2} \tag{7.5.5} \]
+                $R$ (correlação múltipla) $=\sqrt{R^2}$: correlação entre $Y$ e $\hat{Y}$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Propriedade crucial}
+                \footnotesize
+                $R^2$ \textbf{nunca diminui} quando se acrescenta um regressor, mesmo irrelevante: SQR não pode aumentar ao se ganhar mais um parâmetro para ajustar.
+            \end{alertblock}
+            \simplebox{\footnotesize Escolher o modelo pelo maior $R^2$ leva a incluir variáveis demais.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo 7.1 do livro: mortalidade infantil (7.6)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Dados e modelo}
+                \footnotesize
+                64 países: MI (mortes antes dos 5 anos por mil nascidos vivos), PNB$pc$ (US\$) e TAF (taxa de alfabetização feminina, \%).
+            \end{block}
+            \begin{exampleblock}{Resultados do livro}
+                \footnotesize
+                Coeficientes parciais: PNB$pc$ $=-0{,}0056$; TAF $=-2{,}2316$; intercepto $\approx263$; $R^2\approx0{,}71$.\\[3pt]
+                Padronizados (7.6.3): PNB$pc^{*}=-0{,}2026$; TAF$^{*}=-0{,}7639$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item TAF constante: +US\$ 1.000 no PNB$pc$ $\Rightarrow$ cerca de 5,6 mortes a menos por mil.
+                    \item PNB$pc$ constante: +1 p.p. de alfabetização feminina $\Rightarrow$ cerca de 2,23 mortes a menos por mil.
+                    \item Em desvios padrão, a alfabetização feminina tem efeito relativo bem maior.
+                    \item Mudança simultânea: some os efeitos: $-0{,}0056(1)-2{,}2316(1)$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Regressão simples no contexto da múltipla (7.7)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Viés de variável omitida}
+                \footnotesize
+                Modelo verdadeiro: $Y_i=\beta_1+\beta_2X_{2i}+\beta_3X_{3i}+u_i$.\\
+                Estimado: $Y_i=\alpha_1+\alpha_2X_{2i}+v_i$ (sem $X_3$).
+                \[ \hat{\alpha}_2 = \hat{\beta}_2 + \hat{\beta}_3\,b_{32} \]
+                $b_{32}$: inclinação da regressão de $X_3$ sobre $X_2$.\\
+                Em geral, $E(\hat{\alpha}_2)\neq\beta_2$: \textbf{viés de especificação}.
+            \end{block}
+            \begin{exampleblock}{No livro (7.7.2)}
+                \footnotesize Sem a TAF, o coeficiente do PNB$pc$ passa de $-0{,}0056$ para $-0{,}0114$ (quase o dobro); $r^2=0{,}1662$.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering\footnotesize
+            \textbf{Sinal do viés}\\[3pt]
+            \begin{tabular}{@{}lcc@{}}
+                \toprule
+                & $\operatorname{corr}(X_2,X_3)>0$ & $<0$\\
+                \midrule
+                $\beta_3>0$ & viés $+$ & viés $-$\\
+                $\beta_3<0$ & viés $-$ & viés $+$\\
+                \bottomrule
+            \end{tabular}
+            \vspace{0.2cm}
+            \alertbox{\footnotesize Não há viés se $\beta_3=0$ (variável irrelevante) ou se $X_2$ e $X_3$ não são correlacionados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 2: viés de omitir a experiência}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Cálculos}
+                \footnotesize
+                \textbf{Regressão auxiliar} de Exper em Educ:\\
+                $\widehat{\text{Exper}} = 15{,}47 - 0{,}373\,\text{Educ}$ \; $\Rightarrow$ $b_{32}=-0{,}373$.\\[3pt]
+                \textbf{Previsto para a regressão simples:}
+                \[ \hat{\alpha}_2 = 1{,}979 + 0{,}767(-0{,}373) = \mathbf{1{,}693} \]
+                \textbf{Estimado diretamente:}
+                \[ \widehat{\text{Sal}} = \underset{(3{,}34)}{0{,}507} + \underset{(0{,}244)}{1{,}693}\,\text{Educ}, \quad r^2=0{,}828 \]
+                Confere.
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item $\beta_3>0$ e $\operatorname{corr}(\text{Educ},\text{Exper})<0$ $\Rightarrow$ viés \textbf{negativo}.
+                    \item A regressão simples subestima o retorno da educação em $0{,}286$ (14\%).
+                    \item O ep na simples (0,244) é 4 vezes maior: o efeito da experiência fica no erro.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Na prática $X_3$ pode não ser observável (habilidade): o viés existe e não se corrige com mais dados.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{$R^2$ ajustado (7.8)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                Ajusta as somas pelos graus de liberdade:
+                \[ \bar{R}^2 = 1 - \frac{\sum\hat{u}_i^2/(n-k)}{\sum y_i^2/(n-1)} \tag{7.8.2} \]
+                \[ \bar{R}^2 = 1-(1-R^2)\frac{n-1}{n-k} \tag{7.8.4} \]
+                $k$: número de parâmetros, \textbf{incluindo} o intercepto.
+            \end{block}
+            \begin{block}{Propriedades}
+                \footnotesize
+                $\bar{R}^2\le R^2$ se $k>1$; pode ser \textbf{negativo}; só aumenta se o $|t|$ do novo regressor for maior que 1.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Exemplo resolvido 3}
+                \footnotesize
+                Modelo completo: $R^2=0{,}9927$, $n=12$, $k=3$:
+                \[ \bar{R}^2 = 1-0{,}0073\cdot\tfrac{11}{9} = \mathbf{0{,}991} \]
+                Só Educ: $r^2=0{,}8277$, $k=2$:
+                \[ \bar{R}^2 = 1-0{,}1723\cdot\tfrac{11}{10} = \mathbf{0{,}810} \]
+            \end{exampleblock}
+            \begin{alertblock}{Cuidados ao comparar}
+                \footnotesize Compare $\bar{R}^2$ só entre modelos com o \textbf{mesmo} $Y$ e o mesmo $n$. Teoria e sinais vêm antes de maximizar $\bar{R}^2$.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Cobb-Douglas]{Cobb-Douglas e polinômios (7.9--7.10)}
+%% ===========================================================================
+
+\begin{frame}{Função de produção Cobb-Douglas (7.9)}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modelo}
+                \footnotesize
+                \[ Y_i = \beta_1X_{2i}^{\beta_2}X_{3i}^{\beta_3}e^{u_i} \tag{7.9.1} \]
+                \[ \ln Y_i = \beta_0 + \beta_2\ln X_{2i} + \beta_3\ln X_{3i} + u_i \tag{7.9.2} \]
+                $Y$: produto; $X_2$: trabalho; $X_3$: capital; $\beta_0=\ln\beta_1$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item $\beta_2$: elasticidade-produto do trabalho (capital constante).
+                    \item $\beta_3$: elasticidade-produto do capital (trabalho constante).
+                    \item $\beta_2+\beta_3$: \textbf{retornos de escala}.
+                \end{itemize}
+                \centering
+                \begin{tabular}{@{}ll@{}}
+                    $\beta_2+\beta_3=1$ & constantes\\
+                    $>1$ & crescentes\\
+                    $<1$ & decrescentes\\
+                \end{tabular}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \simplebox{\footnotesize No livro, a Cobb-Douglas é estimada para o setor de transformação dos EUA (2005), com soma das elasticidades próxima de 1.}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 4: Cobb-Douglas de 10 firmas}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \centering\scriptsize
+            \begin{tabular}{@{}ccc@{}}
+                \toprule
+                $L$ & $K$ & $Y$\\
+                \midrule
+                10 & 20 & 61,22\\ 12 & 22 & 70,86\\ 15 & 30 & 91,58\\ 18 & 28 & 97,54\\ 20 & 40 & 121,89\\
+                25 & 45 & 144,53\\ 30 & 50 & 169,30\\ 35 & 65 & 210,04\\ 40 & 70 & 229,47\\ 50 & 90 & 290,13\\
+                \bottomrule
+            \end{tabular}\\
+            {\tiny Dados simulados: $L$ (trabalhadores), $K$ e $Y$ (R\$ mil).}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Estimação (MQO nos logs)}
+                \footnotesize
+                \[ \widehat{\ln Y} = \underset{(0{,}029)}{1{,}480} + \underset{(0{,}031)}{0{,}527}\ln L + \underset{(0{,}032)}{0{,}474}\ln K \]
+                $R^2 = 0{,}9998$
+            \end{exampleblock}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item +1\% de trabalho (capital fixo) $\Rightarrow$ +0,53\% de produção.
+                    \item +1\% de capital (trabalho fixo) $\Rightarrow$ +0,47\% de produção.
+                    \item $\hat{\beta}_2+\hat{\beta}_3 = 1{,}001$: retornos \textbf{constantes} de escala (o teste formal é no Cap. 8).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Modelos de regressão polinomial (7.10)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Função de custo total cúbica}
+                \footnotesize
+                \[ Y_i = \beta_0 + \beta_1X_i + \beta_2X_i^2 + \beta_3X_i^3 + u_i \tag{7.10.4} \]
+                \begin{itemize}
+                    \item Uma só variável explicativa, em várias potências.
+                    \item Linear nos parâmetros: estima-se por MQO.
+                    \item $X$, $X^2$, $X^3$ são correlacionados, mas \textbf{não} exatamente (não é colinearidade perfeita).
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Restrições da teoria de custos}
+                \footnotesize
+                Para curvas de custo médio e marginal em forma de U:
+                \[ \beta_0,\beta_1,\beta_3>0;\quad \beta_2<0;\quad \beta_2^2<3\beta_1\beta_3 \]
+                Custo marginal: $CMg = \beta_1 + 2\beta_2X + 3\beta_3X^2$.
+            \end{exampleblock}
+            \simplebox{\footnotesize O livro ilustra com dados de custo total e produção (Tabela 7.4).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 5: custo total cúbico}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Dados simulados}
+                \scriptsize
+                $Q$ = 1, 2, \dots, 10\\
+                $C$ = 246,0; 277,0; 293,1; 298,0; 305,4; 314,7; 323,8; 355,3; 399,2; 474,1
+            \end{exampleblock}
+            \begin{block}{Estimação}
+                \footnotesize
+                \[ \hat{C} = \underset{(4{,}27)}{195{,}34} + \underset{(3{,}20)}{62{,}43}Q - \underset{(0{,}66)}{12{,}75}Q^2 + \underset{(0{,}040)}{0{,}929}Q^3 \]
+                $R^2=0{,}9993$
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Verificação e interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Sinais conforme a teoria; $\hat{\beta}_2^2 = 162{,}6 < 3(62{,}43)(0{,}929) = 174{,}0$. \checkmark
+                    \item Custo fixo estimado: R\$ 195,3.
+                    \item CMg mínimo em $Q^{*} = -\hat{\beta}_2/(3\hat{\beta}_3) = 12{,}75/2{,}786 = \mathbf{4{,}58}$.
+                    \item $CMg(Q^{*}) = 62{,}43 - 25{,}50(4{,}58) + 2{,}786(4{,}58)^2 = \mathbf{4{,}06}$.
+                \end{itemize}
+            \end{block}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[width=5.0cm, height=2.6cm, xmin=0.5, xmax=10.5, ymin=200, ymax=500, tick label style={font=\tiny}, xlabel={\tiny $Q$}, ylabel={\tiny $C$}]
+                    \addplot[only marks, mark=*, mark size=1pt, blue_theme] coordinates {(1,246) (2,277) (3,293.1) (4,298) (5,305.4) (6,314.7) (7,323.8) (8,355.3) (9,399.2) (10,474.1)};
+                    \addplot[red, thick, domain=1:10, samples=50] {195.3433+62.4279*x-12.7525*x^2+0.9287*x^3};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section[Correlação parcial]{Correlação parcial (7.11)}
+%% ===========================================================================
+
+\begin{frame}{Coeficientes de correlação parcial}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Definição}
+                \footnotesize
+                $r_{12.3}$: correlação entre $Y$ e $X_2$ \textbf{mantendo $X_3$ constante}.
+                \[ r_{12.3} = \frac{r_{12}-r_{13}r_{23}}{\sqrt{(1-r_{13}^2)(1-r_{23}^2)}} \tag{7.11.1} \]
+                \[ r_{13.2} = \frac{r_{13}-r_{12}r_{23}}{\sqrt{(1-r_{12}^2)(1-r_{23}^2)}} \tag{7.11.2} \]
+                Correlações simples ($r_{12}$ etc.): \textbf{coeficientes de ordem zero}; $r_{12.3}$: de \textbf{primeira ordem}.
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{alertblock}{Lições}
+                \footnotesize
+                \begin{itemize}
+                    \item $r_{12}$ e $r_{12.3}$ podem ter sinais diferentes.
+                    \item $r_{12}=0$ não implica $r_{12.3}=0$.
+                    \item $r_{12.3}$ e $\hat{\beta}_2$ têm sempre o mesmo sinal.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exemplo resolvido 6: correlações parciais}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{exampleblock}{Correlações simples (dados do Ex. 1)}
+                \footnotesize
+                $r_{12}$ (Sal, Educ) $=0{,}910$; \; $r_{13}$ (Sal, Exper) $=0{,}058$; \; $r_{23}$ (Educ, Exper) $=-0{,}354$.
+            \end{exampleblock}
+            \begin{block}{Cálculo}
+                \footnotesize
+                \[ r_{13.2} = \frac{0{,}058 - 0{,}910(-0{,}354)}{\sqrt{(1-0{,}828)(1-0{,}125)}} = \frac{0{,}380}{0{,}388} = \mathbf{0{,}979} \]
+                \[ r_{12.3} = \frac{0{,}910 - 0{,}058(-0{,}354)}{\sqrt{(1-0{,}003)(1-0{,}125)}} = \mathbf{0{,}996} \]
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Interpretação}
+                \footnotesize
+                \begin{itemize}
+                    \item Sozinha, a experiência quase não se correlaciona com o salário ($r_{13}=0{,}06$).
+                    \item Controlando a escolaridade, a correlação parcial é \textbf{0,98}.
+                    \item Motivo: experiência e escolaridade andam em sentidos opostos e mascaram uma à outra.
+                \end{itemize}
+            \end{block}
+            \alertbox{\footnotesize Correlações simples podem enganar quando há outras variáveis relevantes.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ===========================================================================
+\section{Síntese}
+%% ===========================================================================
+
+\begin{frame}{Exercício resolvido 7: lendo uma regressão múltipla}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda de uma rede de cafeterias ($n=40$ lojas):\\
+                $\widehat{\ln Q} = 3{,}2 - 1{,}25\ln P + 0{,}40\ln P_{chá} + 0{,}85\ln R$\\
+                $R^2=0{,}80$. ($P$: preço do café; $P_{chá}$: preço do chá; $R$: renda média do bairro.)\\
+                (a) Interprete cada coeficiente. (b) Calcule $\bar{R}^2$. (c) Café e chá são substitutos?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Exercício resolvido 7: lendo uma regressão múltipla}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{exampleblock}{Enunciado}
+                \footnotesize
+                Demanda de uma rede de cafeterias ($n=40$ lojas):\\
+                $\widehat{\ln Q} = 3{,}2 - 1{,}25\ln P + 0{,}40\ln P_{chá} + 0{,}85\ln R$\\
+                $R^2=0{,}80$. ($P$: preço do café; $P_{chá}$: preço do chá; $R$: renda média do bairro.)\\
+                (a) Interprete cada coeficiente. (b) Calcule $\bar{R}^2$. (c) Café e chá são substitutos?
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Resolução}
+                \footnotesize
+                \textbf{(a)} Elasticidade-preço $=-1{,}25$ (elástica); cruzada $=0{,}40$; renda $=0{,}85$ (bem normal); cada uma com as demais constantes.\\[3pt]
+                \textbf{(b)} $k=4$: $\bar{R}^2 = 1-0{,}20\cdot\frac{39}{36} = \mathbf{0{,}783}$.\\[3pt]
+                \textbf{(c)} Sim: elasticidade cruzada positiva (preço do chá sobe $\Rightarrow$ demanda de café sobe). A significância é testada no Cap. 8.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Síntese: pontos-chave}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Estimação}
+                \footnotesize
+                \begin{itemize}
+                    \item Coeficiente parcial: efeito \textit{ceteris paribus} (Frisch-Waugh).
+                    \item $\operatorname{var}(\hat{\beta}_2)=\sigma^2/[\sum x_{2i}^2(1-r_{23}^2)]$.
+                    \item $\hat{\sigma}^2=\sum\hat{u}_i^2/(n-k)$.
+                    \item Omitir variável relevante e correlacionada vicia os coeficientes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Ajuste e formas}
+                \footnotesize
+                \begin{itemize}
+                    \item $R^2$ não cai com novos regressores; use $\bar{R}^2$ com cautela.
+                    \item Cobb-Douglas: elasticidades parciais; soma $=$ retornos de escala.
+                    \item Polinômios: curvatura, ainda linear nos parâmetros.
+                    \item Correlação parcial $\neq$ correlação simples.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Roteiro de estudo e exercícios recomendados}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Revisão no livro}
+                \footnotesize
+                \begin{itemize}
+                    \item Seção 7.3: significado dos coeficientes parciais.
+                    \item Seção 7.4: Equações (7.4.7), (7.4.8), (7.4.12) e (7.4.15).
+                    \item Seções 7.6 e 7.7: Exemplo 7.1 e viés de especificação.
+                    \item Seção 7.8: $\bar{R}^2$ e suas advertências.
+                    \item Seções 7.9 a 7.11.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Atividade com dados}
+                \footnotesize
+                Com microdados da PNAD Contínua, estime $\ln(\text{rendimento})$ em anos de estudo e idade (\textit{proxy} de experiência). Compare com a regressão só com estudo e explique a diferença usando a fórmula do viés.
+            \end{exampleblock}
+            \begin{block}{Próxima aula}
+                \footnotesize Cap. 8: testes $t$ e $F$ na regressão múltipla, restrições lineares e teste de Chow.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Reference frames
+\section{Referências}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Referências}
+    \nocite{gujarati2011,seabold2010statsmodels,mckinney2010pandas}
+    \printbibliography[heading=none]
+\end{frame}
+
+%% ---------------------------------------------------------------------------
+% Final frame
+\section{Fim}
+\begin{frame}{}
+    \centering
+    \huge{\textbf{\example{Obrigado(a) pela Atenção!}}}
+
+    \vspace{1cm}
+
+    \Large{\textbf{Contato:}}
+    \newline
+    \vspace*{0.5cm}
+    \large{\email{julio.peixoto@unifor.br}}
+\end{frame}
+
+\end{document}
