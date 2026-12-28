@@ -16,6 +16,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import os
 import subprocess
@@ -133,8 +134,14 @@ def main() -> int:
             script.parent / "README.md": readme(cap, fonte, executar(script)),
         }
         for p, texto in alvos.items():
-            if not p.exists() or p.read_text(encoding="utf-8") != texto:
+            atual = p.read_text(encoding="utf-8") if p.exists() else ""
+            if atual != texto:
                 difs.append(p)
+                if args.check:  # mostra o que mudou (ajuda a diagnosticar no CI)
+                    linhas = difflib.unified_diff(
+                        atual.splitlines(), texto.splitlines(), str(p.name), "gerado", lineterm=""
+                    )
+                    print("\n".join(list(linhas)[:40]))
                 if not args.check:
                     p.write_text(texto, encoding="utf-8")
     for p in difs:

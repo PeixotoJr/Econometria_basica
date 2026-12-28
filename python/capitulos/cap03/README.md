@@ -44,7 +44,7 @@ r²: 0,9078
 SQR: 9,6928
 SQT: 105,1183
 sigma² estimado: 0,8812
-Fórmulas do livro e statsmodels diferem em 5.6e-16.
+Fórmulas do livro e statsmodels coincidem (tolerância 1e-10).
 
 == Monte Carlo (10000 amostras, semente 3) ==
 MQO: média 0,7211, dp 0,0707 (teórico 0,0703)

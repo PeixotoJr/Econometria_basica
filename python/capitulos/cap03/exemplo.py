@@ -99,7 +99,9 @@ def relatorio(r: dict) -> None:
     linha("SQR", r["sqr"], 4)
     linha("SQT", r["sqt"], 4)
     linha("sigma² estimado", r["sigma2"], 4)
-    print(f"Fórmulas do livro e statsmodels diferem em {r['dif_manual']:.1e}.")
+    # a diferença é da ordem do epsilon da máquina e varia com o processador
+    acordo = "coincidem" if r["dif_manual"] < 1e-10 else f"diferem em {r['dif_manual']:.1e}"
+    print(f"Fórmulas do livro e statsmodels {acordo} (tolerância 1e-10).")
     titulo(f"Monte Carlo ({REPLICACOES} amostras, semente {SEMENTE})")
     print(
         f"MQO: média {num(r['mc_media_mqo'], 4)}, dp {num(r['mc_dp_mqo'], 4)} "
