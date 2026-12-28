@@ -35,7 +35,7 @@ Antes de existir o repositório no GitHub, os quatro workflows foram verificados
 
 - [`actionlint`](https://github.com/rhysd/actionlint) 1.7.12 (com `shellcheck`): sem problemas;
 - execução com [`act`](https://github.com/nektos/act) 0.2.99 em modo *self-hosted* numa máquina Ubuntu 24.04 (o mesmo sistema do *runner*), a partir de um clone limpo. O servidor de artefatos do `act` não aceita o protocolo do `upload-artifact@v7`, por isso, só nesse teste, a ação foi trocada pela `v4`, que tem as mesmas entradas:
-  - **Validação Python:** todos os passos (653 testes, 22 scripts e 22 notebooks), artefato enviado;
+  - **Validação Python:** todos os passos (654 testes, 22 scripts e 22 notebooks), artefato enviado;
   - **Compilação Beamer:** 24/24 documentos, PDFs enviados como artefato;
   - **Validação dos laboratórios:** todos os passos, 17/17 laboratórios no Chrome;
   - **Publicação do portal:** geração, validação de links (50 páginas, 0 problema) e teste dos laboratórios passaram. `configure-pages`, `upload-pages-artifact` e `deploy-pages` dependem da API do GitHub e só podem ser verificados no próprio GitHub (Fase 5).

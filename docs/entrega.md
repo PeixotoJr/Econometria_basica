@@ -48,7 +48,7 @@ Econometria_basica/
 ## 5. Testes Python e de reprodutibilidade
 
 - `ruff` (estilo e formatação): sem problemas.
-- `pytest`: 653 testes, incluindo **593 números dos slides** conferidos contra a saída do código (tolerância de meia unidade na última casa exibida); 22 notebooks executados (`pytest -m lento`).
+- `pytest`: 654 testes, incluindo **593 números dos slides** conferidos contra a saída do código (tolerância de meia unidade na última casa exibida); 22 notebooks executados (`pytest -m lento`).
 - Os 22 scripts executam sem erro; os notebooks também foram executados fora do repositório (simulando o Colab), com os mesmos resultados.
 - Laboratórios: 13 testes de cálculo (Node.js), ESLint e 17/17 laboratórios no Chrome sem interface.
 
@@ -58,20 +58,20 @@ Econometria_basica/
 
 ## 7. GitHub Actions
 
-Situação na publicação de 28/12/2026:
+Situação em 28/12/2026, após as correções (commit "Arredondamento dos relatórios independente do processador"):
 
-| Workflow | Primeira execução | Após as correções |
+| Workflow | Situação | Observação |
 |---|---|---|
-| Validação Python | falhou: `pdftotext` não existe no *runner* | ver [Actions](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-python.yml) |
-| Compilação Beamer | aprovado (24/24) | ver [Actions](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/build-beamer.yml) |
-| Validação dos laboratórios | falhou: `referencias.json` comparado como texto; o BLAS do *runner* muda os últimos dígitos | ver [Actions](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-laboratorios.yml) |
-| Publicação do portal | aprovado | ver [Actions](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/deploy-pages.yml) |
+| Validação Python | ✅ aprovado | 654 testes e 22 notebooks no *runner* |
+| Compilação Beamer | ✅ aprovado | 24/24 documentos; roda quando um `.tex` ou o compilador muda |
+| Validação dos laboratórios | ✅ aprovado | 17/17 laboratórios no Chrome do *runner* |
+| Publicação do portal | ✅ aprovado | publica a cada *push* na `main` |
 
-Correções: o workflow Python instala `poppler-utils`, e a verificação das referências passou a comparar números com tolerância relativa de 10⁻⁸. Os selos no topo do [README](../README.md) mostram a situação atual.
+A primeira execução revelou três diferenças entre a máquina de testes e o *runner* (falta de `pdftotext`, últimos dígitos do BLAS e arredondamento de valores exatamente no meio), corrigidas e descritas em [automacao.md](automacao.md#primeira-execução-no-github-28122026). Os selos no topo do [README](../README.md) mostram a situação atual.
 
 ## 8. GitHub Pages
 
-Publicado pelo workflow `deploy-pages.yml` (fonte "GitHub Actions") em <https://peixotojr.github.io/Econometria_basica/>, atualizado a cada *push* na `main`.
+Publicado pelo workflow `deploy-pages.yml` (fonte "GitHub Actions") em <https://peixotojr.github.io/Econometria_basica/>, atualizado a cada *push* na `main`. Conferido num navegador: página inicial, páginas de capítulo (com links para slides, notebook, Colab, Binder e laboratório) e um laboratório em funcionamento. O link do Colab abre o notebook; a execução no Colab exige conta Google e foi simulada localmente (notebook executado fora do repositório). O Binder não foi aberto: a primeira construção do ambiente leva vários minutos.
 
 ## 9. Instruções de atualização
 
