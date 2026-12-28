@@ -60,7 +60,7 @@ Cap. 4 (máxima verossimilhança), Cap. 9 (dummies como regressores), Cap. 11 (M
 | Script Python | [exemplo.py](../../../python/capitulos/cap15/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap15/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [logit-probit](../../../laboratorios/modulos/logit-probit/index.html) |
 
 ## Roteiro de estudo
 

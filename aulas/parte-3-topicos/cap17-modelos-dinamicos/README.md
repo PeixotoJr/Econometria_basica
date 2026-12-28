@@ -61,7 +61,7 @@ Cap. 12 (autocorrelação, $d$), Cap. 13 (regressor correlacionado com o erro), 
 | Script Python | [exemplo.py](../../../python/capitulos/cap17/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap17/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [defasagens-koyck](../../../laboratorios/modulos/defasagens-koyck/index.html) |
 
 ## Roteiro de estudo
 

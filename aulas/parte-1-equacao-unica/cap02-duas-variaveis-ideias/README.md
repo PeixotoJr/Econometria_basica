@@ -62,7 +62,7 @@ valor esperado $E(Y)=\sum Y_j\,p(Y_j)$; probabilidade condicional; noção de am
 | Script Python | [exemplo.py](../../../python/capitulos/cap02/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap02/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [mqo-ajuste](../../../laboratorios/modulos/mqo-ajuste/index.html) |
 
 ## Roteiro de estudo
 

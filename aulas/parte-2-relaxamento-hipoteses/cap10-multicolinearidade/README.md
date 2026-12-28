@@ -61,7 +61,7 @@ Cap. 7 ($\operatorname{var}(\hat{\beta}_2)=\sigma^2/[\sum x_{2i}^2(1-r_{23}^2)]$
 | Script Python | [exemplo.py](../../../python/capitulos/cap10/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap10/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [multicolinearidade](../../../laboratorios/modulos/multicolinearidade/index.html) |
 
 ## Roteiro de estudo
 

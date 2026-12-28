@@ -59,7 +59,7 @@ Cap. 18 (forma estrutural e reduzida, viés de simultaneidade); determinantes e 
 | Script Python | [exemplo.py](../../../python/capitulos/cap19/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap19/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [simultaneidade](../../../laboratorios/modulos/simultaneidade/index.html) |
 
 ## Roteiro de estudo
 

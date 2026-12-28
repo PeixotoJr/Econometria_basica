@@ -28,7 +28,12 @@ AVISO = "*Gerado por `scripts/gerar_exercicios.py`. Não edite à mão.*"
 
 
 def limpar(titulo: str) -> str:
-    t = re.sub(r"\$[^$]*\$", "", titulo)
+    def matematica(m):
+        dentro = re.sub(r"\\(times|cdot)", " × ", m.group(1))
+        dentro = re.sub(r"\\[a-zA-Z]+", "", dentro)
+        return re.sub(r"[{}^_]", "", dentro)
+
+    t = re.sub(r"\$([^$]*)\$", matematica, titulo)
     t = re.sub(r"\\[a-zA-Z]+\{([^{}]*)\}", r"\1", t)
     return re.sub(r"\s+", " ", t.replace("\\", "")).strip()
 

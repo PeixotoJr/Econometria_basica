@@ -60,7 +60,7 @@ Caps. 3 a 11 (hipótese 5 do MCRL, MQG do Cap. 11); noções de séries temporai
 | Script Python | [exemplo.py](../../../python/capitulos/cap12/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap12/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [autocorrelacao](../../../laboratorios/modulos/autocorrelacao/index.html) |
 
 ## Roteiro de estudo
 

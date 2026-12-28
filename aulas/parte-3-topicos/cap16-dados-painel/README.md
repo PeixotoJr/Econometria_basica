@@ -59,7 +59,7 @@ Cap. 9 (dummies), Cap. 7 (viés de variável omitida), Caps. 11 e 12 (MQG).
 | Script Python | [exemplo.py](../../../python/capitulos/cap16/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap16/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [dados-painel](../../../laboratorios/modulos/dados-painel/index.html) |
 
 ## Roteiro de estudo
 

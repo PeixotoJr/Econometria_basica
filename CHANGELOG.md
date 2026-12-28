@@ -6,8 +6,24 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Planejado
 
-- Fase 3: portal (GitHub Pages) e laboratórios interativos.
-- Fases 4 e 5: GitHub Actions, testes de reprodutibilidade e publicação.
+- Fase 4: GitHub Actions (estilo, testes, notebooks, compilação dos slides, portal).
+- Fase 5: publicação no GitHub e no GitHub Pages.
+
+## [2027.1.0-fase3] — 2026-12-28
+
+### Adicionado
+
+- 17 laboratórios interativos em `laboratorios/modulos/` (MQO, distribuição amostral, IC e testes, formas funcionais, regressão múltipla, binárias, multicolinearidade, heterocedasticidade, autocorrelação, viés de omissão, Gauss-Newton, logit/probit, painel, Koyck, simultaneidade, raiz unitária, ARIMA), com execução passo a passo, pausa, reinício e controle de velocidade.
+- Biblioteca comum `econ.js` (cálculos), `grafico.js` (canvas) e `ui.js` (controles acessíveis); KaTeX 0.16.11 incluído localmente (MIT), sem dependência de CDN.
+- Validação dos cálculos contra statsmodels, SciPy e linearmodels (`tests/laboratorios/`), teste de interface em Chrome sem interface e ESLint (`package.json`).
+- Portal estático: `scripts/gerar_site.py` gera `_site/` com 11 áreas e 22 páginas de capítulo; `scripts/validar_site.py` verifica links, âncoras e requisitos básicos de acessibilidade.
+- Modelo de laboratório em `templates/laboratorios/`.
+- `markdown==3.7` em `requirements.txt` (gerador do portal).
+
+### Alterado
+
+- Títulos dos exercícios resolvidos preservam o conteúdo das fórmulas (por exemplo, "tendência linear × log-lin").
+- `validar-projeto.sh` inclui os geradores dos laboratórios, o portal e os testes em JavaScript.
 
 ## [2027.1.0-fase2] — 2026-12-28
 

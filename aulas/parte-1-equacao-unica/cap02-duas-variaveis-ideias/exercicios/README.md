@@ -10,7 +10,7 @@ Slides: [`cap02_aula.pdf`](../slides/cap02_aula.pdf). Nos exercícios com enunci
 | Exercício resolvido 2: da média condicional à incondicional | 8 | 9 |
 | Exercício resolvido 3: classifique os modelos | 15 | 16 |
 | Exercício resolvido 4: decompondo o consumo | 18 | 19 |
-| Exercício resolvido 5: amostra população | 30 | 31 |
+| Exercício resolvido 5: amostra × população | 30 | 31 |
 
 ## Exercícios recomendados do livro
 

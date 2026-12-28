@@ -74,7 +74,7 @@ $$
 | Script Python | [exemplo.py](../../../python/capitulos/cap08/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap08/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [regressao-multipla](../../../laboratorios/modulos/regressao-multipla/index.html) |
 
 ## Roteiro de estudo
 

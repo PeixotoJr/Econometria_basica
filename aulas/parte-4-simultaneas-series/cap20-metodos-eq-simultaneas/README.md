@@ -59,7 +59,7 @@ Caps. 18 e 19 (viés de simultaneidade, forma reduzida, identificação); Cap. 1
 | Script Python | [exemplo.py](../../../python/capitulos/cap20/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap20/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [simultaneidade](../../../laboratorios/modulos/simultaneidade/index.html) |
 
 ## Roteiro de estudo
 

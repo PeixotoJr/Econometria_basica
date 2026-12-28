@@ -59,7 +59,7 @@ Cap. 21 (estacionariedade, raiz unitária, correlograma, Ljung-Box), Cap. 12 (AR
 | Script Python | [exemplo.py](../../../python/capitulos/cap22/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap22/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [arima-previsao](../../../laboratorios/modulos/arima-previsao/index.html) |
 
 ## Roteiro de estudo
 

@@ -60,7 +60,7 @@ Caps. 3 a 8 (hipóteses do MCRL, Gauss-Markov, testes $t$ e $F$); distribuição
 | Script Python | [exemplo.py](../../../python/capitulos/cap11/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap11/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [heterocedasticidade](../../../laboratorios/modulos/heterocedasticidade/index.html) |
 
 ## Roteiro de estudo
 

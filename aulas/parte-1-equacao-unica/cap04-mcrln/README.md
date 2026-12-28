@@ -61,7 +61,7 @@ Cap. 3 (estimadores de MQO, variâncias, $\hat{\sigma}^2$); distribuição norma
 | Script Python | [exemplo.py](../../../python/capitulos/cap04/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap04/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [distribuicao-amostral](../../../laboratorios/modulos/distribuicao-amostral/index.html) |
 
 ## Roteiro de estudo
 

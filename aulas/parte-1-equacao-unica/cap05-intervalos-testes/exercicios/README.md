@@ -7,7 +7,7 @@ Slides: [`cap05_aula.pdf`](../slides/cap05_aula.pdf). Nos exercícios com enunci
 | Exercício | Enunciado (pág.) | Resolução (pág.) |
 |---|---|---|
 | Exemplo resolvido 1: ICs no modelo salarial | 9 | 10 |
-| Exemplo resolvido 4: testes no modelo salarial | 15 | 16 |
+| Exemplo resolvido 4: testes t no modelo salarial | 15 | 16 |
 | Exercício resolvido 6: o poder do teste | 20 | 21 |
 | Exemplo resolvido 8: previsões do salário | 25 | 25 (mesma página) |
 | Exemplo resolvido 9: avaliando o modelo salarial | 28 | 28 (mesma página) |

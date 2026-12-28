@@ -63,7 +63,7 @@ Cap. 7 (regressão múltipla) e Cap. 8 (testes $t$ e $F$, teste de Chow); modelo
 | Script Python | [exemplo.py](../../../python/capitulos/cap09/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap09/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [variaveis-binarias](../../../laboratorios/modulos/variaveis-binarias/index.html) |
 
 ## Roteiro de estudo
 

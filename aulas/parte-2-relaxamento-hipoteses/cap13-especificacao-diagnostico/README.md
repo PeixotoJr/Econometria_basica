@@ -63,7 +63,7 @@ Caps. 7 e 8 (viés de omissão, testes $F$, RV/Wald/ML) e Caps. 11 e 12 (diagnó
 | Script Python | [exemplo.py](../../../python/capitulos/cap13/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap13/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [vies-omissao](../../../laboratorios/modulos/vies-omissao/index.html) |
 
 ## Roteiro de estudo
 

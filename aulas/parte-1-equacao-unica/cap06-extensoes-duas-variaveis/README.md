@@ -63,7 +63,7 @@ Caps. 3 a 5; logaritmo natural, $\ln(1+g)\approx g$ para $g$ pequeno; derivada $
 | Script Python | [exemplo.py](../../../python/capitulos/cap06/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap06/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [formas-funcionais](../../../laboratorios/modulos/formas-funcionais/index.html) |
 
 ## Roteiro de estudo
 

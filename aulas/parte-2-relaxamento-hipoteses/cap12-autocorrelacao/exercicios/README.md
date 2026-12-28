@@ -6,7 +6,7 @@ Slides: [`cap12_aula.pdf`](../slides/cap12_aula.pdf). Nos exercícios com enunci
 
 | Exercício | Enunciado (pág.) | Resolução (pág.) |
 |---|---|---|
-| Exercício resolvido 8: usando o | 22 | 23 |
+| Exercício resolvido 8: usando o d | 22 | 23 |
 
 ## Exercícios recomendados do livro
 

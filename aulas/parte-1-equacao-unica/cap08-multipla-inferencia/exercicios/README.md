@@ -6,10 +6,10 @@ Slides: [`cap08_aula.pdf`](../slides/cap08_aula.pdf). Nos exercícios com enunci
 
 | Exercício | Enunciado (pág.) | Resolução (pág.) |
 |---|---|---|
-| Exemplo resolvido 1: testes no modelo salarial | 7 | 8 |
+| Exemplo resolvido 1: testes t no modelo salarial | 7 | 8 |
 | Exemplo resolvido 4: estudo vale mais que experiência? | 14 | 15 |
 | Exemplo resolvido 5: retornos constantes de escala? | 17 | 17 (mesma página) |
-| Exercício resolvido: a restrição via teste | 18 | 19 |
+| Exercício resolvido: a restrição via teste t | 18 | 19 |
 | Exemplo resolvido 6: teste de Chow | 21 | 21 (mesma página) |
 | Exercício resolvido 10: lendo testes conjuntos | 28 | 29 |
 

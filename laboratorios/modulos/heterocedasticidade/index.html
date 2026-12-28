@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heterocedasticidade: funil e erros padrão robustos — Econometria</title>
+  <link rel="stylesheet" href="../../css/lab.css">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/contrib/auto-render.min.js"
+    onload="Lab && Lab.renderizarMatematica(document.body)"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="../../../index.html">ECONOMETRIA</a>
+  <nav aria-label="Navegação principal"><ul>
+    <li><a href="../../../aulas.html">Aulas</a></li>
+    <li><a href="../../index.html">Laboratórios</a></li>
+    <li><a href="../../../python.html">Python</a></li>
+    <li><a href="../../../dados.html">Dados</a></li>
+  </ul></nav>
+</header>
+<main id="conteudo" class="lab">
+  <p class="trilha"><a href="../../index.html">Laboratórios</a> › Heterocedasticidade: funil e erros padrão robustos</p>
+  <h1>Heterocedasticidade: funil e erros padrão robustos</h1>
+  <p class="meta">Cap. 11 · Gujarati e Porter (2011), Seções 11.1 a 11.6</p>
+  <section class="cartao" aria-labelledby="t-conceito">
+    <h2 id="t-conceito">Conceito</h2>
+    <p>O desvio padrão do erro é $\sigma_i=0{,}3\,(X_i/25)^{\gamma}$. Com $\gamma=0$ há homocedasticidade. Cada passo sorteia uma amostra, aplica os testes e verifica se os ICs de 95% com ep usual e com ep de White (HC1) contêm o $\beta_2$ verdadeiro.</p>
+      <p>$$\operatorname{var}(\hat\beta_2)=\frac{\sum x_i^2\sigma_i^2}{(\sum x_i^2)^2}$$</p>
+      <p>$$\text{BP: } nR^2_{\text{aux}}\sim\chi^2_{k-1}$$</p>
+  </section>
+  <div class="grade">
+    <section class="cartao" aria-labelledby="t-param">
+      <h2 id="t-param">Parâmetros</h2>
+      <div id="parametros"></div>
+      <h2>Execução</h2>
+      <div id="controles"></div>
+    </section>
+    <section class="cartao painel-grafico" aria-labelledby="t-graf">
+      <h2 id="t-graf">Simulação</h2>
+      <figure>
+        <canvas id="g1" role="img" aria-label="Última amostra com a reta de MQO."></canvas>
+        <figcaption>Última amostra com a reta de MQO.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="g2" role="img" aria-label="Resíduos ao quadrado contra X."></canvas>
+        <figcaption>Resíduos ao quadrado contra X.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <section class="cartao" aria-labelledby="t-res">
+    <h2 id="t-res">Resultados</h2>
+    <div id="resultados" aria-live="polite"></div>
+  </section>
+  <section class="cartao" aria-labelledby="t-obs">
+    <h2 id="t-obs">O que observar</h2>
+    <ul><li>Com $\gamma>0$ a cobertura do IC usual fica abaixo de 95%; a do robusto aproxima-se de 95% em amostras grandes.</li><li>As estimativas pontuais continuam não viesadas.</li></ul>
+  </section>
+  <section class="cartao" aria-labelledby="t-rel">
+    <h2 id="t-rel">Relação com a aula e o código</h2>
+    <ul>
+        <li><a href="../../../capitulos/cap11.html">ECO-CH11 — Heterocedasticidade: o que acontece se a variância do erro não é constante?</a> · <a href="../../../python/capitulos/cap11/exemplo.ipynb">notebook</a></li>
+    </ul>
+    <p class="nota">Os cálculos deste laboratório usam <code>laboratorios/js/econ.js</code>, validado contra o statsmodels em <code>tests/laboratorios/</code>.</p>
+  </section>
+</main>
+<footer class="rodape">Econometria — UNIFOR · Material sob CC BY-NC-SA 4.0 · código sob MIT · <a href="../../../python/capitulos/cap11/exemplo.ipynb">notebook do capítulo</a></footer>
+<script src="../../js/econ.js"></script>
+<script src="../../js/grafico.js"></script>
+<script src="../../js/ui.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

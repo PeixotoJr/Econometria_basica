@@ -58,7 +58,7 @@ Cap. 2 (linearidade nos parâmetros), Cap. 6 (formas funcionais e erro multiplic
 | Script Python | [exemplo.py](../../../python/capitulos/cap14/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap14/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [mq-nao-lineares](../../../laboratorios/modulos/mq-nao-lineares/index.html) |
 
 ## Roteiro de estudo
 

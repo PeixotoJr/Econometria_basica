@@ -72,7 +72,7 @@ $$
 | Script Python | [exemplo.py](../../../python/capitulos/cap03/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap03/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [mqo-ajuste](../../../laboratorios/modulos/mqo-ajuste/index.html) |
 
 ## Roteiro de estudo
 

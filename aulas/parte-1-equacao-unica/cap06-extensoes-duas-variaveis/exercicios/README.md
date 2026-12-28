@@ -10,7 +10,7 @@ Slides: [`cap06_aula.pdf`](../slides/cap06_aula.pdf). Nos exercícios com enunci
 | Exemplo resolvido 2: mudando as unidades do salário | 9 | 9 (mesma página) |
 | Exemplo resolvido 4: elasticidade-preço da demanda | 13 | 13 (mesma página) |
 | Exemplo resolvido 5: crescimento da receita | 15 | 15 (mesma página) |
-| Exercício resolvido: tendência linear log-lin | 16 | 17 |
+| Exercício resolvido: tendência linear × log-lin | 16 | 17 |
 | Exemplo resolvido 6: curva de Engel | 19 | 19 (mesma página) |
 | Exemplo resolvido 7: curva de Phillips | 21 | 21 (mesma página) |
 | Exercício resolvido 8: escolha e interpretação | 26 | 27 |

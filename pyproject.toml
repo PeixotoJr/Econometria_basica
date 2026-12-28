@@ -58,6 +58,8 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "scripts/**" = ["D103"]
+# textos HTML longos (conteúdo dos laboratórios e moldes de página)
+"scripts/{labs_registro,gerar_site}.py" = ["D103", "E501"]
 "python/capitulos/**" = ["E402", "D100", "D103", "N816", "E741"]
 "templates/**" = ["E402", "D100", "D103"]
 

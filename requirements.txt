@@ -17,6 +17,9 @@ nbformat==5.11.1
 nbclient==0.11.0
 nbconvert==7.18.0
 
+# Portal (gerador estático)
+markdown==3.7
+
 # Qualidade e testes
 pytest==9.2.0
 ruff==0.17.8

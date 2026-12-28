@@ -58,7 +58,7 @@ Cap. 3 (hipótese de $X$ não correlacionado com $u$), Cap. 13 (regressores esto
 | Script Python | [exemplo.py](../../../python/capitulos/cap18/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap18/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [simultaneidade](../../../laboratorios/modulos/simultaneidade/index.html) |
 
 ## Roteiro de estudo
 

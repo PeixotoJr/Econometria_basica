@@ -6,9 +6,9 @@ Slides: [`cap04_aula.pdf`](../slides/cap04_aula.pdf). Nos exercícios com enunci
 
 | Exercício | Enunciado (pág.) | Resolução (pág.) |
 |---|---|---|
-| Exemplo resolvido 2: probabilidade com | 14 | 15 |
+| Exemplo resolvido 2: probabilidade com Z | 14 | 15 |
 | Exercício resolvido 3: intervalo de probabilidade para $hat{beta | 16 | 17 |
-| Exercício resolvido 4: probabilidade com | 19 | 20 |
+| Exercício resolvido 4: probabilidade com 2 | 19 | 20 |
 | Exemplo resolvido 6: MV nos dados salariais | 26 | 26 (mesma página) |
 | Exercício resolvido 7: integrando os conceitos | 29 | 30 |
 

@@ -62,7 +62,7 @@ Caps. 3 e 6 (MQO, $r^2$, log-log); sistemas lineares $2\times2$; derivadas parci
 | Script Python | [exemplo.py](../../../python/capitulos/cap07/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap07/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [regressao-multipla](../../../laboratorios/modulos/regressao-multipla/index.html) |
 
 ## Roteiro de estudo
 

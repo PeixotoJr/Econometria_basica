@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passeio aleatório e regressão espúria — Econometria</title>
+  <link rel="stylesheet" href="../../css/lab.css">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/contrib/auto-render.min.js"
+    onload="Lab && Lab.renderizarMatematica(document.body)"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="../../../index.html">ECONOMETRIA</a>
+  <nav aria-label="Navegação principal"><ul>
+    <li><a href="../../../aulas.html">Aulas</a></li>
+    <li><a href="../../index.html">Laboratórios</a></li>
+    <li><a href="../../../python.html">Python</a></li>
+    <li><a href="../../../dados.html">Dados</a></li>
+  </ul></nav>
+</header>
+<main id="conteudo" class="lab">
+  <p class="trilha"><a href="../../index.html">Laboratórios</a> › Passeio aleatório e regressão espúria</p>
+  <h1>Passeio aleatório e regressão espúria</h1>
+  <p class="meta">Cap. 21 · Gujarati e Porter (2011), Seções 21.3 a 21.9</p>
+  <section class="cartao" aria-labelledby="t-conceito">
+    <h2 id="t-conceito">Conceito</h2>
+    <p>Cada passo gera duas séries independentes $Y_t=\rho Y_{t-1}+u_t$ e regride uma na outra. Com $\rho=1$ (raiz unitária), o $|t|$ supera 2 com muito mais frequência que 5%: regressão espúria. Ative a cointegração para gerar $Y=2+0{,}8X+u$.</p>
+      <p>$$\Delta Y_t=\beta_1+\delta Y_{t-1}+u_t,\qquad H_0:\delta=0$$</p>
+  </section>
+  <div class="grade">
+    <section class="cartao" aria-labelledby="t-param">
+      <h2 id="t-param">Parâmetros</h2>
+      <div id="parametros"></div>
+      <h2>Execução</h2>
+      <div id="controles"></div>
+    </section>
+    <section class="cartao painel-grafico" aria-labelledby="t-graf">
+      <h2 id="t-graf">Simulação</h2>
+      <figure>
+        <canvas id="g1" role="img" aria-label="As duas séries da última amostra."></canvas>
+        <figcaption>As duas séries da última amostra.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="g2" role="img" aria-label="Distribuição dos |t| das regressões simuladas."></canvas>
+        <figcaption>Distribuição dos |t| das regressões simuladas.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <section class="cartao" aria-labelledby="t-res">
+    <h2 id="t-res">Resultados</h2>
+    <div id="resultados" aria-live="polite"></div>
+  </section>
+  <section class="cartao" aria-labelledby="t-obs">
+    <h2 id="t-obs">O que observar</h2>
+    <ul><li>Sinal de alerta: $R^2>d$.</li><li>Com $\rho<1$ a taxa de rejeição volta perto de 5%.</li></ul>
+  </section>
+  <section class="cartao" aria-labelledby="t-rel">
+    <h2 id="t-rel">Relação com a aula e o código</h2>
+    <ul>
+        <li><a href="../../../capitulos/cap21.html">ECO-CH21 — Econometria de séries temporais: alguns conceitos básicos</a> · <a href="../../../python/capitulos/cap21/exemplo.ipynb">notebook</a></li>
+    </ul>
+    <p class="nota">Os cálculos deste laboratório usam <code>laboratorios/js/econ.js</code>, validado contra o statsmodels em <code>tests/laboratorios/</code>.</p>
+  </section>
+</main>
+<footer class="rodape">Econometria — UNIFOR · Material sob CC BY-NC-SA 4.0 · código sob MIT · <a href="../../../python/capitulos/cap21/exemplo.ipynb">notebook do capítulo</a></footer>
+<script src="../../js/econ.js"></script>
+<script src="../../js/grafico.js"></script>
+<script src="../../js/ui.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

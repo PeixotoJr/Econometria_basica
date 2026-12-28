@@ -7,7 +7,7 @@ Slides: [`cap16_aula.pdf`](../slides/cap16_aula.pdf). Nos exercícios com enunci
 | Exercício | Enunciado (pág.) | Resolução (pág.) |
 |---|---|---|
 | Exemplo resolvido 2: MQVD | 9 | 9 (mesma página) |
-| Exemplo resolvido 4: painel simulado (, ) | 13 | 13 (mesma página) |
+| Exemplo resolvido 4: painel simulado (N=50, T=8) | 13 | 13 (mesma página) |
 | Exercício resolvido 6: escolha do modelo | 20 | 21 |
 
 ## Exercícios recomendados do livro

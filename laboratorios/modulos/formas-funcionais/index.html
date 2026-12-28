@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formas funcionais — Econometria</title>
+  <link rel="stylesheet" href="../../css/lab.css">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/contrib/auto-render.min.js"
+    onload="Lab && Lab.renderizarMatematica(document.body)"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="../../../index.html">ECONOMETRIA</a>
+  <nav aria-label="Navegação principal"><ul>
+    <li><a href="../../../aulas.html">Aulas</a></li>
+    <li><a href="../../index.html">Laboratórios</a></li>
+    <li><a href="../../../python.html">Python</a></li>
+    <li><a href="../../../dados.html">Dados</a></li>
+  </ul></nav>
+</header>
+<main id="conteudo" class="lab">
+  <p class="trilha"><a href="../../index.html">Laboratórios</a> › Formas funcionais</p>
+  <h1>Formas funcionais</h1>
+  <p class="meta">Cap. 6 · Gujarati e Porter (2011), Seções 6.4 a 6.8</p>
+  <section class="cartao" aria-labelledby="t-conceito">
+    <h2 id="t-conceito">Conceito</h2>
+    <p>Escolha uma base e uma forma funcional. O modelo é estimado por MQO na escala transformada e desenhado na escala original. <strong>Passo</strong> percorre as formas. Atenção: o $r^2$ de modelos com $Y$ e com $\ln Y$ não é comparável.</p>
+      <p>$$\ln Y=\beta_1+\beta_2\ln X\ (\text{elasticidade }\beta_2)$$</p>
+      <p>$$\ln Y=\beta_1+\beta_2 t\ (\text{crescimento }e^{\beta_2}-1)$$</p>
+      <p>$$Y=\beta_1+\beta_2\ln X,\qquad Y=\beta_1+\beta_2\tfrac{1}{X}$$</p>
+  </section>
+  <div class="grade">
+    <section class="cartao" aria-labelledby="t-param">
+      <h2 id="t-param">Parâmetros</h2>
+      <div id="parametros"></div>
+      <h2>Execução</h2>
+      <div id="controles"></div>
+    </section>
+    <section class="cartao painel-grafico" aria-labelledby="t-graf">
+      <h2 id="t-graf">Simulação</h2>
+      <figure>
+        <canvas id="g1" role="img" aria-label="Dados e curva ajustada pela forma funcional escolhida."></canvas>
+        <figcaption>Dados e curva ajustada pela forma funcional escolhida.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <section class="cartao" aria-labelledby="t-res">
+    <h2 id="t-res">Resultados</h2>
+    <div id="resultados" aria-live="polite"></div>
+  </section>
+  <section class="cartao" aria-labelledby="t-obs">
+    <h2 id="t-obs">O que observar</h2>
+    <ul><li>No log-log a elasticidade é constante; no linear, varia ao longo da curva.</li><li>O recíproco tem assíntota em $\beta_1$.</li></ul>
+  </section>
+  <section class="cartao" aria-labelledby="t-rel">
+    <h2 id="t-rel">Relação com a aula e o código</h2>
+    <ul>
+        <li><a href="../../../capitulos/cap06.html">ECO-CH06 — Extensões do modelo de regressão linear de duas variáveis</a> · <a href="../../../python/capitulos/cap06/exemplo.ipynb">notebook</a></li>
+    </ul>
+    <p class="nota">Os cálculos deste laboratório usam <code>laboratorios/js/econ.js</code>, validado contra o statsmodels em <code>tests/laboratorios/</code>.</p>
+  </section>
+</main>
+<footer class="rodape">Econometria — UNIFOR · Material sob CC BY-NC-SA 4.0 · código sob MIT · <a href="../../../python/capitulos/cap06/exemplo.ipynb">notebook do capítulo</a></footer>
+<script src="../../js/econ.js"></script>
+<script src="../../js/grafico.js"></script>
+<script src="../../js/ui.js"></script>
+<script src="../../js/dados.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

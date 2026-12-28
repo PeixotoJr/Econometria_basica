@@ -61,7 +61,7 @@ Cap. 12 (AR(1), $d$ de Durbin-Watson), Cap. 6 (modelos log-lin de tendência), C
 | Script Python | [exemplo.py](../../../python/capitulos/cap21/exemplo.py) |
 | Notebook | [exemplo.ipynb](../../../python/capitulos/cap21/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
-| Laboratório interativo | em desenvolvimento |
+| Laboratório interativo | [raiz-unitaria-espuria](../../../laboratorios/modulos/raiz-unitaria-espuria/index.html) |
 
 ## Roteiro de estudo
 

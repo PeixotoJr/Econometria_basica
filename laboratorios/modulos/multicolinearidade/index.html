@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multicolinearidade e FIV — Econometria</title>
+  <link rel="stylesheet" href="../../css/lab.css">
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <script defer src="../../assets/katex/katex.min.js"></script>
+  <script defer src="../../assets/katex/contrib/auto-render.min.js"
+    onload="Lab && Lab.renderizarMatematica(document.body)"></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="../../../index.html">ECONOMETRIA</a>
+  <nav aria-label="Navegação principal"><ul>
+    <li><a href="../../../aulas.html">Aulas</a></li>
+    <li><a href="../../index.html">Laboratórios</a></li>
+    <li><a href="../../../python.html">Python</a></li>
+    <li><a href="../../../dados.html">Dados</a></li>
+  </ul></nav>
+</header>
+<main id="conteudo" class="lab">
+  <p class="trilha"><a href="../../index.html">Laboratórios</a> › Multicolinearidade e FIV</p>
+  <h1>Multicolinearidade e FIV</h1>
+  <p class="meta">Cap. 10 · Gujarati e Porter (2011), Seções 10.4 a 10.7</p>
+  <section class="cartao" aria-labelledby="t-conceito">
+    <h2 id="t-conceito">Conceito</h2>
+    <p>Cada passo sorteia uma amostra com $\operatorname{corr}(X_2,X_3)=r_{23}$ e estima o modelo. O histograma de $\hat\beta_2$ alarga-se quando $r_{23}\to1$, embora o estimador continue não viesado. O FIV mede quanto a variância aumenta.</p>
+      <p>$$\operatorname{var}(\hat\beta_2)=\frac{\sigma^2}{\sum x_{2i}^2}\cdot\frac{1}{1-r_{23}^2},\qquad \text{FIV}=\frac{1}{1-r_{23}^2}$$</p>
+  </section>
+  <div class="grade">
+    <section class="cartao" aria-labelledby="t-param">
+      <h2 id="t-param">Parâmetros</h2>
+      <div id="parametros"></div>
+      <h2>Execução</h2>
+      <div id="controles"></div>
+    </section>
+    <section class="cartao painel-grafico" aria-labelledby="t-graf">
+      <h2 id="t-graf">Simulação</h2>
+      <figure>
+        <canvas id="g1" role="img" aria-label="Histograma das estimativas de β̂₂ nas amostras simuladas."></canvas>
+        <figcaption>Histograma das estimativas de β̂₂ nas amostras simuladas.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="g2" role="img" aria-label="FIV em função de r₂₃, com o valor atual marcado."></canvas>
+        <figcaption>FIV em função de r₂₃, com o valor atual marcado.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <section class="cartao" aria-labelledby="t-res">
+    <h2 id="t-res">Resultados</h2>
+    <div id="resultados" aria-live="polite"></div>
+  </section>
+  <section class="cartao" aria-labelledby="t-obs">
+    <h2 id="t-obs">O que observar</h2>
+    <ul><li>Com $r_{23}=0{,}9$ o FIV é 5,3; com 0,99, cerca de 50.</li><li>A média das estimativas continua em $\beta_2$: o problema é de precisão, não de viés.</li></ul>
+  </section>
+  <section class="cartao" aria-labelledby="t-rel">
+    <h2 id="t-rel">Relação com a aula e o código</h2>
+    <ul>
+        <li><a href="../../../capitulos/cap10.html">ECO-CH10 — Multicolinearidade: o que acontece se os regressores estiverem correlacionados?</a> · <a href="../../../python/capitulos/cap10/exemplo.ipynb">notebook</a></li>
+    </ul>
+    <p class="nota">Os cálculos deste laboratório usam <code>laboratorios/js/econ.js</code>, validado contra o statsmodels em <code>tests/laboratorios/</code>.</p>
+  </section>
+</main>
+<footer class="rodape">Econometria — UNIFOR · Material sob CC BY-NC-SA 4.0 · código sob MIT · <a href="../../../python/capitulos/cap10/exemplo.ipynb">notebook do capítulo</a></footer>
+<script src="../../js/econ.js"></script>
+<script src="../../js/grafico.js"></script>
+<script src="../../js/ui.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
