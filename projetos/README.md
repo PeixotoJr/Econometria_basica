@@ -8,4 +8,4 @@
 
 Cada projeto terá enunciado, base de dados documentada, entregáveis e rubrica.
 
-Situação: **em desenvolvimento (Fase 2)**.
+Situação: **em desenvolvimento** — estrutura criada; o conteúdo está entre as [pendências](../docs/entrega.md#10-pendências).

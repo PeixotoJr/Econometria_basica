@@ -59,7 +59,7 @@ Cap. 7 ($\operatorname{var}(\hat{\beta}_2)=\sigma^2/[\sum x_{2i}^2(1-r_{23}^2)]$
 | Fonte LaTeX | [cap10_aula.tex](slides/cap10_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap10/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap10/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap10/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap10/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [multicolinearidade](../../../laboratorios/modulos/multicolinearidade/index.html) |
 

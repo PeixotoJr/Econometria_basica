@@ -58,7 +58,7 @@ Cap. 4 (máxima verossimilhança), Cap. 9 (dummies como regressores), Cap. 11 (M
 | Fonte LaTeX | [cap15_aula.tex](slides/cap15_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap15/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap15/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap15/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap15/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [logit-probit](../../../laboratorios/modulos/logit-probit/index.html) |
 

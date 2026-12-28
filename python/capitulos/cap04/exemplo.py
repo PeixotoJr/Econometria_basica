@@ -24,7 +24,14 @@ import sys
 from pathlib import Path
 
 _base = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-RAIZ = next(p for p in [_base, *_base.parents] if (p / "pyproject.toml").exists())
+RAIZ = next((p for p in [_base, *_base.parents] if (p / "pyproject.toml").exists()), None)
+if RAIZ is None:  # Google Colab (ou outro ambiente sem o repositório): baixa uma cópia
+    import subprocess
+
+    RAIZ = Path.cwd() / "Econometria_basica"
+    if not RAIZ.exists():
+        _url = "https://github.com/PeixotoJr/Econometria_basica"
+        subprocess.run(["git", "clone", "-q", "--depth", "1", _url, str(RAIZ)], check=True)
 sys.path.insert(0, str(RAIZ / "python"))
 # %%
 import numpy as np

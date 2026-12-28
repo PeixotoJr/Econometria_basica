@@ -1,6 +1,11 @@
 # Econometria Básica
 
 <!-- SELOS:INICIO -->
+[![Validação Python](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-python.yml/badge.svg)](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-python.yml)
+[![Compilação Beamer](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/build-beamer.yml/badge.svg)](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/build-beamer.yml)
+[![Validação dos laboratórios](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-laboratorios.yml/badge.svg)](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/test-laboratorios.yml)
+[![Publicação do portal](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/PeixotoJr/Econometria_basica/actions/workflows/deploy-pages.yml)
+[![Portal](https://img.shields.io/badge/portal-GitHub%20Pages-132190)](https://peixotojr.github.io/Econometria_basica/)
 <!-- SELOS:FIM -->
 
 **Da teoria aos dados: aprendendo a formular, estimar e interpretar modelos econométricos.**
@@ -10,7 +15,7 @@ Professor: Me. Júlio Peixoto · <julio.peixoto@unifor.br>
 
 Material didático, slides, códigos em Python, bases de dados e laboratórios interativos da disciplina Econometria, baseada em Gujarati e Porter, *Econometria Básica* (5ª ed.).
 
-> **Situação do repositório:** em construção, por fases. Concluídas: **Fase 1 (estruturação)**, **Fase 2 (migração)** — 22 aulas, 22 exemplos em Python com notebooks, 33 bases de dados e testes de reprodutibilidade — e **Fase 3 (portal e laboratórios)** — 17 laboratórios interativos e o gerador do portal. **Fase 4 (automação)** — quatro workflows do GitHub Actions ([docs/automacao.md](docs/automacao.md)). A publicação no GitHub e no GitHub Pages vem na Fase 5. Veja o [CHANGELOG](CHANGELOG.md).
+> **Portal da disciplina:** <https://peixotojr.github.io/Econometria_basica/> · 22 aulas, 22 notebooks (com links para Colab e Binder), 33 bases de dados, 17 laboratórios interativos e integração contínua ([docs/automacao.md](docs/automacao.md)). Relatório de entrega em [docs/entrega.md](docs/entrega.md); histórico no [CHANGELOG](CHANGELOG.md).
 
 ## Sumário
 
@@ -194,7 +199,7 @@ python scripts/gerar_site.py     # gera _site/
 python scripts/validar_site.py   # links, âncoras e acessibilidade básica
 ```
 
-Abra `_site/index.html` para navegar localmente. A publicação no GitHub Pages está prevista para a Fase 5; o endereço será informado aqui só depois de publicado. Veja [site/README.md](site/README.md).
+Abra `_site/index.html` para navegar localmente. A versão publicada, atualizada automaticamente a cada *push* na `main`, está em <https://peixotojr.github.io/Econometria_basica/>. Veja [site/README.md](site/README.md).
 
 ## Integração contínua
 

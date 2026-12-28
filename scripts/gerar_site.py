@@ -12,7 +12,7 @@ referências.
 Uso:
     python scripts/gerar_site.py            # gera _site/
     python scripts/gerar_site.py --saida X  # outro diretório
-    python scripts/gerar_site.py --repositorio usuario/econometria-basica
+    python scripts/gerar_site.py --repositorio PeixotoJr/Econometria_basica
         # links para Colab e Binder (o workflow de publicação usa o repositório real)
 """
 

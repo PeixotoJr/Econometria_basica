@@ -57,7 +57,7 @@ Cap. 21 (estacionariedade, raiz unitária, correlograma, Ljung-Box), Cap. 12 (AR
 | Fonte LaTeX | [cap22_aula.tex](slides/cap22_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap22/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap22/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap22/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap22/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [arima-previsao](../../../laboratorios/modulos/arima-previsao/index.html) |
 

@@ -56,7 +56,7 @@ Cap. 3 (hipótese de $X$ não correlacionado com $u$), Cap. 13 (regressores esto
 | Fonte LaTeX | [cap18_aula.tex](slides/cap18_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap18/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap18/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap18/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap18/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [simultaneidade](../../../laboratorios/modulos/simultaneidade/index.html) |
 

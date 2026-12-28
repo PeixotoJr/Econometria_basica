@@ -4,9 +4,19 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não publicado]
 
-### Planejado
+## [2027.1.0] — 2026-12-28
 
-- Fase 5: publicação no GitHub e no GitHub Pages, validação final e documentação de entrega.
+### Adicionado
+
+- Publicação em <https://github.com/PeixotoJr/Econometria_basica> e do portal em <https://peixotojr.github.io/Econometria_basica/>.
+- Selos dos workflows no README, links para Colab e Binder nas páginas e READMEs dos capítulos, `repository-code` e `url` no `CITATION.cff`.
+- `docs/entrega.md`: relatório de entrega (componentes, testes, compilação, Actions, Pages, instruções de atualização, pendências e limitações).
+- Notebooks funcionam fora do repositório (Colab): a primeira célula baixa uma cópia do repositório e, nos Caps. 16, 17 e 20, instala o `linearmodels`.
+
+### Corrigido
+
+- Workflow Python: instala `poppler-utils` (`pdftotext`), ausente no *runner*.
+- `gerar_referencias.py --check`: comparação numérica com tolerância relativa de 10⁻⁸ (o BLAS do *runner* muda os últimos dígitos).
 
 ## [2027.1.0-fase4] — 2026-12-28
 

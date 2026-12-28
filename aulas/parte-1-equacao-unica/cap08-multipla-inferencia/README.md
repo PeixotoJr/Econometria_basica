@@ -72,7 +72,7 @@ $$
 | Fonte LaTeX | [cap08_aula.tex](slides/cap08_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap08/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap08/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap08/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap08/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [regressao-multipla](../../../laboratorios/modulos/regressao-multipla/index.html) |
 

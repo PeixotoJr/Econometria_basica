@@ -60,7 +60,7 @@ Caps. 3 e 6 (MQO, $r^2$, log-log); sistemas lineares $2\times2$; derivadas parci
 | Fonte LaTeX | [cap07_aula.tex](slides/cap07_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap07/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap07/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap07/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap07/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [regressao-multipla](../../../laboratorios/modulos/regressao-multipla/index.html) |
 

@@ -169,12 +169,38 @@ def gerar() -> dict:
     return ref
 
 
+TOL_REL = 1e-8  # BLAS/LAPACK de máquinas diferentes mudam só os últimos dígitos
+
+
+def diferencas(a, b, caminho: str = "") -> list[str]:
+    """Compara duas estruturas JSON com tolerância relativa nos números."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        if a.keys() != b.keys():
+            return [f"{caminho}: chaves diferentes"]
+        return [d for k in a for d in diferencas(a[k], b[k], f"{caminho}/{k}")]
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return [f"{caminho}: tamanhos {len(a)} e {len(b)}"]
+        pares = enumerate(zip(a, b, strict=True))
+        return [d for i, (x, y) in pares for d in diferencas(x, y, f"{caminho}[{i}]")]
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        ok = abs(a - b) <= TOL_REL * max(1.0, abs(a), abs(b))
+        return [] if ok else [f"{caminho}: {a!r} != {b!r}"]
+    return [] if a == b else [f"{caminho}: {a!r} != {b!r}"]
+
+
 def main() -> int:
-    texto = json.dumps(gerar(), indent=1) + "\n"
+    atual = gerar()
+    texto = json.dumps(atual, indent=1) + "\n"
     if "--check" in sys.argv:
-        ok = DESTINO.exists() and DESTINO.read_text() == texto
-        print("atualizado" if ok else "desatualizado: tests/laboratorios/referencias.json")
-        return 0 if ok else 1
+        if not DESTINO.exists():
+            print("desatualizado: tests/laboratorios/referencias.json (ausente)")
+            return 1
+        difs = diferencas(json.loads(texto), json.loads(DESTINO.read_text()))
+        for d in difs[:20]:
+            print(f"  {d}")
+        print("atualizado" if not difs else "desatualizado: tests/laboratorios/referencias.json")
+        return 1 if difs else 0
     DESTINO.write_text(texto)
     print(f"gravado {DESTINO.relative_to(RAIZ)}")
     return 0

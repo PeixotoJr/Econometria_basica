@@ -1,6 +1,6 @@
 {
-  "repositorio_github": "",
+  "repositorio_github": "PeixotoJr/Econometria_basica",
   "branch": "main",
-  "url_portal": "",
-  "_comentario": "Preencha repositorio_github (ex.: usuario/econometria-basica) e url_portal somente depois de criar o repositório e publicar o GitHub Pages. Enquanto vazios, nenhum link para Colab, Binder ou portal é gerado."
+  "url_portal": "https://peixotojr.github.io/Econometria_basica/",
+  "_comentario": "repositorio_github e url_portal habilitam os links para Colab, Binder, selos e portal. Valores conferidos na publicação de 28/12/2026."
 }

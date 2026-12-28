@@ -61,7 +61,7 @@ Caps. 7 e 8 (viés de omissão, testes $F$, RV/Wald/ML) e Caps. 11 e 12 (diagnó
 | Fonte LaTeX | [cap13_aula.tex](slides/cap13_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap13/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap13/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap13/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap13/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [vies-omissao](../../../laboratorios/modulos/vies-omissao/index.html) |
 

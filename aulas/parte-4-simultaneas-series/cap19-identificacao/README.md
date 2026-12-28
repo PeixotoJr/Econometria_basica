@@ -57,7 +57,7 @@ Cap. 18 (forma estrutural e reduzida, viés de simultaneidade); determinantes e 
 | Fonte LaTeX | [cap19_aula.tex](slides/cap19_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap19/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap19/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap19/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap19/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [simultaneidade](../../../laboratorios/modulos/simultaneidade/index.html) |
 

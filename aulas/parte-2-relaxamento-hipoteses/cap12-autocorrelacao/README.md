@@ -58,7 +58,7 @@ Caps. 3 a 11 (hipótese 5 do MCRL, MQG do Cap. 11); noções de séries temporai
 | Fonte LaTeX | [cap12_aula.tex](slides/cap12_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap12/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap12/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap12/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap12/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [autocorrelacao](../../../laboratorios/modulos/autocorrelacao/index.html) |
 

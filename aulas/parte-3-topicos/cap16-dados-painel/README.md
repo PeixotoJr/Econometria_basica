@@ -57,7 +57,7 @@ Cap. 9 (dummies), Cap. 7 (viés de variável omitida), Caps. 11 e 12 (MQG).
 | Fonte LaTeX | [cap16_aula.tex](slides/cap16_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap16/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap16/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap16/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap16/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [dados-painel](../../../laboratorios/modulos/dados-painel/index.html) |
 

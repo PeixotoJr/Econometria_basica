@@ -7,7 +7,7 @@ Não no início. Os exemplos em Python são acompanhados de explicação linha a
 Python 3.11 ou superior. Instale as dependências com `pip install -r requirements.txt`; as versões estão fixadas para que todos obtenham os mesmos números.
 
 **Posso usar o Google Colab?**
-Sim. Os links "Abrir no Colab" aparecerão nas páginas dos capítulos quando o repositório estiver publicado. O notebook procura a raiz do repositório (o arquivo `pyproject.toml`) para achar o pacote e os dados; no Colab, clone o repositório antes (`!git clone <url>` e `%cd econometria-basica`).
+Sim. Use os links "Abrir no Colab" das páginas dos capítulos. Fora do repositório (como no Colab), a primeira célula baixa uma cópia de <https://github.com/PeixotoJr/Econometria_basica> para achar o pacote `econometria` e os dados; nos Caps. 16, 17 e 20 ela também instala o `linearmodels`. O Binder já abre com o repositório e o `requirements.txt`.
 
 **Posso usar as tabelas do livro que estão em `dados/livro/`?**
 Sim, para estudar. Só as quatro tabelas usadas nas aulas foram incluídas, com citação; elas continuam sob os direitos da editora e não estão cobertas pelas licenças do repositório. Veja [dados/livro/README.md](../dados/livro/README.md).

@@ -61,7 +61,7 @@ Cap. 7 (regressão múltipla) e Cap. 8 (testes $t$ e $F$, teste de Chow); modelo
 | Fonte LaTeX | [cap09_aula.tex](slides/cap09_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap09/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap09/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap09/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap09/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [variaveis-binarias](../../../laboratorios/modulos/variaveis-binarias/index.html) |
 

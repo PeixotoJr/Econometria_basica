@@ -60,7 +60,7 @@ valor esperado $E(Y)=\sum Y_j\,p(Y_j)$; probabilidade condicional; noção de am
 | Fonte LaTeX | [cap02_aula.tex](slides/cap02_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap02/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap02/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap02/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap02/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [mqo-ajuste](../../../laboratorios/modulos/mqo-ajuste/index.html) |
 

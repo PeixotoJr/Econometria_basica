@@ -56,7 +56,7 @@ Cap. 2 (linearidade nos parâmetros), Cap. 6 (formas funcionais e erro multiplic
 | Fonte LaTeX | [cap14_aula.tex](slides/cap14_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap14/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap14/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap14/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap14/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [mq-nao-lineares](../../../laboratorios/modulos/mq-nao-lineares/index.html) |
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +40,8 @@ def limpar(titulo: str) -> str:
 
 
 def paginas_pdf(pdf: Path) -> list[str]:
+    if not shutil.which("pdftotext"):
+        sys.exit("ERRO: pdftotext não encontrado (Ubuntu/Debian: apt install poppler-utils).")
     txt = subprocess.run(
         ["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True
     ).stdout

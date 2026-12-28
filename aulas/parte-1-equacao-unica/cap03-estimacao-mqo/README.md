@@ -70,7 +70,7 @@ $$
 | Fonte LaTeX | [cap03_aula.tex](slides/cap03_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap03/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap03/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap03/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap03/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [mqo-ajuste](../../../laboratorios/modulos/mqo-ajuste/index.html) |
 

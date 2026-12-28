@@ -9,7 +9,7 @@ python scripts/gerar_site.py      # gera _site/ (não versionado)
 python scripts/validar_site.py    # links, âncoras, título, um <h1>, lang, alt
 ```
 
-Abra `_site/index.html` no navegador para conferir localmente. A publicação no GitHub Pages fica para a Fase 5 (workflow que gera e publica `_site/`).
+Abra `_site/index.html` no navegador para conferir localmente. A cada *push* na `main`, o workflow `deploy-pages.yml` gera, valida e publica o portal em <https://peixotojr.github.io/Econometria_basica/>.
 
 ## Fontes de cada página
 
@@ -24,7 +24,7 @@ Abra `_site/index.html` no navegador para conferir localmente. A publicação no
 | `projetos.html`, `avaliacoes.html` | README das pastas |
 | `referencias.html` | `docs/referencias.md`, `docs/notacao.md`, `docs/faq.md` |
 
-O link "Abrir no Colab" só aparece quando `repositorio_github` está preenchido em `scripts/config.json` (não inventamos endereços). Notas de aula aparecem como "em desenvolvimento".
+Os links "Abrir no Colab" e "Abrir no Binder" usam o repositório de `scripts/config.json` (ou `--repositorio`). Notas de aula aparecem como "em desenvolvimento".
 
 ## Acessibilidade
 

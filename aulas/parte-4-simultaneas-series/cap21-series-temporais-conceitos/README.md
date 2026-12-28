@@ -59,7 +59,7 @@ Cap. 12 (AR(1), $d$ de Durbin-Watson), Cap. 6 (modelos log-lin de tendência), C
 | Fonte LaTeX | [cap21_aula.tex](slides/cap21_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap21/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap21/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap21/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap21/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [raiz-unitaria-espuria](../../../laboratorios/modulos/raiz-unitaria-espuria/index.html) |
 

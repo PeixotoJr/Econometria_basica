@@ -58,7 +58,7 @@ Caps. 3 a 8 (hipóteses do MCRL, Gauss-Markov, testes $t$ e $F$); distribuição
 | Fonte LaTeX | [cap11_aula.tex](slides/cap11_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap11/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap11/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap11/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap11/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | [heterocedasticidade](../../../laboratorios/modulos/heterocedasticidade/index.html) |
 

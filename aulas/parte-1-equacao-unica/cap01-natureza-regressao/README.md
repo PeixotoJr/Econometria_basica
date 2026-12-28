@@ -71,7 +71,7 @@ $$
 | Fonte LaTeX | [cap01_aula.tex](slides/cap01_aula.tex) |
 | Notas de aula | em desenvolvimento |
 | Script Python | [exemplo.py](../../../python/capitulos/cap01/exemplo.py) |
-| Notebook | [exemplo.ipynb](../../../python/capitulos/cap01/exemplo.ipynb) |
+| Notebook | [exemplo.ipynb](../../../python/capitulos/cap01/exemplo.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/PeixotoJr/Econometria_basica/blob/main/python/capitulos/cap01/exemplo.ipynb) |
 | Exercícios | [exercicios](exercicios/README.md) |
 | Laboratório interativo | não previsto |
 
