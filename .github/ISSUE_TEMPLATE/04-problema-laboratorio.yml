@@ -1,0 +1,35 @@
+name: Problema em laboratório interativo
+description: Erro de cálculo, de exibição ou de funcionamento em um laboratório.
+title: "[Lab] "
+labels: ["laboratório"]
+body:
+  - type: input
+    id: modulo
+    attributes:
+      label: Laboratório
+      placeholder: "heterocedasticidade"
+    validations: { required: true }
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de problema
+      options: [Resultado numérico incorreto, Animação ou gráfico, Controles (parâmetros, velocidade, reinício), Acessibilidade, Não carrega]
+    validations: { required: true }
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Defina n = 50 e rho = 0,8\n2. Clique em Simular\n3. ..."
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado e obtido
+      description: Se for numérico, informe o valor de referência (statsmodels) e o exibido.
+    validations: { required: true }
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e sistema
+      placeholder: "Chrome 131, Windows 11"
+    validations: { required: true }

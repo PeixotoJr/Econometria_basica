@@ -1,0 +1,35 @@
+name: Novo exercício ou base de dados
+description: Solicitar ou propor exercício, projeto ou base de dados.
+title: "[Novo] "
+labels: ["novo-conteúdo"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [Exercício de nível 1 (compreensão), Exercício de nível 2 (cálculo e estimação), Exercício de nível 3 (aplicação com dados), Base de dados didática, Base de dados pública, Projeto]
+    validations: { required: true }
+  - type: input
+    id: capitulos
+    attributes:
+      label: Capítulos relacionados
+      placeholder: "ECO-CH09, ECO-CH11"
+    validations: { required: true }
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: Objetivo didático, conceito trabalhado e, se houver, rascunho do enunciado.
+    validations: { required: true }
+  - type: textarea
+    id: dados
+    attributes:
+      label: Dados (se aplicável)
+      description: Fonte, URL, período, data de coleta e licença. Tabelas do livro não podem ser enviadas.
+  - type: checkboxes
+    id: direitos
+    attributes:
+      label: Direitos
+      options:
+        - label: O material proposto é autoral ou de fonte com licença que permite a redistribuição.
+          required: true

@@ -1,0 +1,1811 @@
+{
+ "partes": {
+  "1": {
+   "slug": "parte-1-equacao-unica",
+   "titulo": "Parte 1 — Modelos de regressão com equação única"
+  },
+  "2": {
+   "slug": "parte-2-relaxamento-hipoteses",
+   "titulo": "Parte 2 — Relaxamento das hipóteses do modelo clássico"
+  },
+  "3": {
+   "slug": "parte-3-topicos",
+   "titulo": "Parte 3 — Tópicos em econometria"
+  },
+  "4": {
+   "slug": "parte-4-simultaneas-series",
+   "titulo": "Parte 4 — Equações simultâneas e econometria de séries temporais"
+  }
+ },
+ "capitulos": {
+  "01": {
+   "secoes": "1.1 a 1.7, com a metodologia da econometria da Introdução (I.3) como motivação",
+   "pergunta": "Quando a renda de uma família aumenta R\\$ 100, **em média**, quanto aumenta o seu consumo? E como medir isso com dados?",
+   "roteiro": [
+    "Motivação e metodologia",
+    "Origem e sentido moderno da regressão",
+    "Estatística $\\times$ determinística",
+    "Regressão $\\times$ causação",
+    "Regressão $\\times$ correlação",
+    "Terminologia e notação",
+    "Natureza e fontes dos dados",
+    "Síntese e roteiro de estudo"
+   ],
+   "objetivos": [
+    "**Explicar** o que é análise de regressão e o conceito de média condicional $E(Y\\mid X)$.",
+    "**Diferenciar** relações estatísticas de relações determinísticas.",
+    "**Distinguir** regressão, correlação e causação.",
+    "**Calcular** e **interpretar** o coeficiente de correlação $r$.",
+    "**Identificar** variável dependente e variáveis explicativas em um problema econômico.",
+    "**Classificar** dados (série temporal, corte transversal, painel) e escalas de medida."
+   ],
+   "prereq": "Média, variância e desvio padrão; Covariância entre duas variáveis; Ideia de variável aleatória e de distribuição de probabilidade; Valor esperado: $E(Y)$ como média populacional; Equação da reta: $Y = a + bX$; Inclinação como taxa de variação $\\Delta Y/\\Delta X$; Somatório: $\\sum_{i=1}^{n} X_i$; Notação de desvios: $x_i = X_i - \\bar{X}$.",
+   "secoes_aula": [
+    "Motivação",
+    "O que é regressão",
+    "Estatística $\\times$ determinística",
+    "Regressão $\\times$ causação",
+    "Regressão $\\times$ correlação",
+    "Terminologia e notação",
+    "Natureza dos dados",
+    "Aplicação"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Regressão: dependência da **média** de $Y$ em relação a $X$, $E(Y\\mid X_i)=f(X_i)$.",
+      "Relações econômicas são **estatísticas**, não determinísticas.",
+      "Associação estatística **não** prova causalidade; a direção causal vem da teoria.",
+      "Correlação: simétrica e linear; regressão: assimétrica."
+     ]
+    ],
+    [
+     "Ferramentas",
+     [
+      "$$ r = \\frac{\\sum x_iy_i}{\\sqrt{\\sum x_i^2\\sum y_i^2}}, \\quad -1\\le r\\le 1 $$ $$ b_{YX}\\cdot b_{XY} = r^2 $$"
+     ]
+    ],
+    [
+     "Dados",
+     [
+      "Séries temporais, corte transversal e painel; escalas de razão, intervalo, ordinal e nominal; qualidade dos dados limita as conclusões."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Introdução, I.3: as 8 etapas da metodologia econométrica.",
+      "Seções 1.2 a 1.5: média condicional, regressão $\\times$ causação e correlação.",
+      "Seção 1.7: tipos, fontes e precisão dos dados."
+     ]
+    ],
+    [
+     "Exercícios do Cap. 1",
+     [
+      "1.1 e 1.2: inflação a partir de índices de preços.",
+      "1.5: formular um modelo econômico de atividades criminosas."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Baixe do Ipeadata ou do SGS/BCB duas séries (ex.: renda e vendas no varejo).",
+      "Faça o gráfico de dispersão e calcule $r$ em Python.",
+      "Responda: a associação observada pode ser lida como causal? Por quê?"
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 2: função de regressão populacional, termo de erro e função de regressão amostral."
+     ]
+    ]
+   ],
+   "id": "ECO-CH01",
+   "slug": "cap01-natureza-regressao",
+   "titulo": "A natureza da análise de regressão",
+   "curto": "Natureza da análise de regressão",
+   "parte": 1,
+   "hipoteses": [
+    "A regressão estuda a dependência estatística de $Y$ em relação a $X$, não a causalidade em si.",
+    "Regressores são tratados como fixos em amostras repetidas (abordagem do livro)."
+   ]
+  },
+  "02": {
+   "secoes": "2.1 a 2.7",
+   "pergunta": "Se conhecêssemos **toda** a população, como descreveríamos a relação entre renda e consumo? E o que muda quando temos só uma **amostra**?",
+   "roteiro": [
+    "Um exemplo hipotético (população)",
+    "Função de regressão populacional",
+    "O significado de \"linear\"",
+    "Especificação estocástica e erro",
+    "Função de regressão amostral",
+    "Exemplos ilustrativos e Python",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Calcular** médias condicionais $E(Y\\mid X_i)$ a partir de uma tabela populacional.",
+    "**Explicar** o conceito de função de regressão populacional (FRP).",
+    "**Distinguir** linearidade nas variáveis de linearidade nos parâmetros.",
+    "**Interpretar** o termo de erro estocástico $u_i$ e as razões de sua existência.",
+    "**Diferenciar** FRP e função de regressão amostral (FRA); erro e resíduo; parâmetro e estimador."
+   ],
+   "prereq": "valor esperado $E(Y)=\\sum Y_j\\,p(Y_j)$; probabilidade condicional; noção de amostra aleatória; Cap. 1 (média condicional).",
+   "secoes_aula": [
+    "Um exemplo hipotético (2.1)",
+    "Função de regressão populacional (2.2)",
+    "O significado do termo linear (2.3)",
+    "Especificação estocástica e erro (2.4–2.5)",
+    "Função de regressão amostral (2.6)",
+    "Exemplos ilustrativos (2.7)"
+   ],
+   "sintese": [
+    [
+     "População",
+     [
+      "FRP: $E(Y\\mid X_i)=\\beta_1+\\beta_2X_i$, o lugar das médias condicionais.",
+      "Forma estocástica: $Y_i=\\beta_1+\\beta_2X_i+u_i$, com $E(u_i\\mid X_i)=0$.",
+      "\"Linear\" $=$ linear nos **parâmetros**.",
+      "O erro capta teoria incompleta, dados faltantes, aleatoriedade, *proxies* e forma funcional."
+     ]
+    ],
+    [
+     "Amostra",
+     [
+      "FRA: $\\hat{Y}_i=\\hat{\\beta}_1+\\hat{\\beta}_2X_i$.",
+      "$Y_i=\\hat{Y}_i+\\hat{u}_i$: resíduo estima o erro.",
+      "Cada amostra produz uma FRA diferente.",
+      "Estimador (regra) $\\neq$ estimativa (número)."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Tabelas 2.1 e 2.2: médias e probabilidades condicionais.",
+      "Equações (2.2.2), (2.4.2), (2.4.5), (2.6.1) e (2.6.2).",
+      "Seção 2.5: as razões para o termo de erro."
+     ]
+    ],
+    [
+     "Exercícios do Cap. 2",
+     [
+      "2.2 a 2.5: questões conceituais (FRP, FRA, erro, linearidade).",
+      "2.6 e 2.7: linearidade nos parâmetros e nas variáveis."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com microdados da PNAD Contínua (ou uma amostra fornecida no AVA), agrupe os trabalhadores por anos de estudo e calcule o rendimento médio de cada grupo com `groupby`. As médias condicionais parecem lineares?"
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 3: como obter $\\hat{\\beta}_1$ e $\\hat{\\beta}_2$ (mínimos quadrados ordinários) e por que esse método é bom."
+     ]
+    ]
+   ],
+   "id": "ECO-CH02",
+   "slug": "cap02-duas-variaveis-ideias",
+   "titulo": "Análise de regressão com duas variáveis: algumas ideias básicas",
+   "curto": "Regressão com duas variáveis: ideias básicas",
+   "parte": 1,
+   "hipoteses": [
+    "A função de regressão populacional (FRP) $E(Y\\mid X_i)=\\beta_1+\\beta_2X_i$ é linear nos parâmetros.",
+    "O erro $u_i=Y_i-E(Y\\mid X_i)$ resume as influências omitidas e tem média condicional zero."
+   ]
+  },
+  "03": {
+   "secoes": "3.1 a 3.8",
+   "pergunta": "Dada uma amostra, **qual** reta usar para estimar a FRP? E por que essa reta é a \"melhor\"?",
+   "roteiro": [
+    "Motivação: retorno da educação",
+    "Mínimos quadrados ordinários",
+    "Hipóteses do modelo clássico",
+    "Precisão e erros padrão",
+    "Teorema de Gauss-Markov",
+    "Coeficiente de determinação",
+    "Exemplo numérico completo",
+    "Monte Carlo e síntese"
+   ],
+   "objetivos": [
+    "**Derivar** os estimadores de MQO a partir da minimização de $\\sum\\hat{u}_i^2$.",
+    "**Calcular** $\\hat{\\beta}_1$, $\\hat{\\beta}_2$, seus erros padrão, $\\hat{\\sigma}^2$ e $r^2$ à mão e em Python.",
+    "**Enunciar** as hipóteses do modelo clássico de regressão linear (MCRL).",
+    "**Explicar** o teorema de Gauss-Markov (MQO é MELNT/BLUE).",
+    "**Interpretar** coeficientes e $r^2$ sem confundir ajuste com causalidade."
+   ],
+   "prereq": "Cap. 2 (FRP, FRA, erro e resíduo); derivadas parciais e condição de mínimo; somatórios; variância de combinações lineares, $\\operatorname{var}(\\sum k_iY_i)=\\sum k_i^2\\operatorname{var}(Y_i)$ se independentes.",
+   "secoes_aula": [
+    "Motivação",
+    "Mínimos quadrados ordinários (3.1)",
+    "O modelo clássico (3.2)",
+    "Precisão dos estimadores (3.3)",
+    "Gauss-Markov (3.4)",
+    "Coeficiente de determinação (3.5)",
+    "Exemplo numérico (3.6–3.7)",
+    "Experimento de Monte Carlo (3.8)"
+   ],
+   "sintese": [
+    [
+     "Fórmulas centrais",
+     [
+      "$$ \\hat{\\beta}_2=\\frac{\\sum x_iy_i}{\\sum x_i^2},\\quad \\hat{\\beta}_1=\\bar{Y}-\\hat{\\beta}_2\\bar{X} $$ $$ \\operatorname{var}(\\hat{\\beta}_2)=\\frac{\\sigma^2}{\\sum x_i^2},\\quad \\hat{\\sigma}^2=\\frac{\\sum\\hat{u}_i^2}{n-2} $$ $$ \\text{SQT}=\\text{SQE}+\\text{SQR},\\quad r^2=\\frac{\\text{SQE}}{\\text{SQT}} $$"
+     ]
+    ],
+    [
+     "Ideias",
+     [
+      "MQO minimiza a soma dos quadrados dos resíduos.",
+      "As propriedades numéricas valem sempre; as estatísticas dependem das hipóteses do MCRL.",
+      "Gauss-Markov: MQO é MELNT (BLUE).",
+      "$r^2$ mede ajuste, não causalidade."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 3.1: derivação das equações normais.",
+      "Seção 3.2: as hipóteses do MCRL (Tabela 3.4 como lista de verificação).",
+      "Seções 3.3 a 3.5: variâncias, Gauss-Markov e $r^2$."
+     ]
+    ],
+    [
+     "Exercícios do Cap. 3",
+     [
+      "3.18: notas de dez estudantes (Tabela 3.5).",
+      "3.24: verificar a Equação (3.7.1) com a Tabela I.1.",
+      "3.27: estudo de Monte Carlo para sala de aula."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Estime a relação entre consumo das famílias e PIB do Brasil (Contas Nacionais, IBGE, valores reais). Compare a PMgC estimada com a do livro (0,72) e discuta o $r^2$."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 4: hipótese de normalidade do erro e o método de máxima verossimilhança."
+     ]
+    ]
+   ],
+   "id": "ECO-CH03",
+   "slug": "cap03-estimacao-mqo",
+   "titulo": "Modelo de regressão de duas variáveis: o problema da estimação",
+   "curto": "Estimação por MQO",
+   "parte": 1,
+   "hipoteses": [
+    "Hipóteses do MCRL: linearidade nos parâmetros; $X$ fixo ou independente de $u$; $E(u_i\\mid X_i)=0$; homocedasticidade; ausência de autocorrelação; $n>k$; variabilidade em $X$.",
+    "Sob essas hipóteses, MQO é MELNT (BLUE) — teorema de Gauss-Markov."
+   ]
+  },
+  "04": {
+   "secoes": "4.1 a 4.4 e Apêndice 4A (máxima verossimilhança)",
+   "pergunta": "Estimamos $\\hat{\\beta}_2 = 0{,}7241$. Com que **probabilidade** uma estimativa assim apareceria se o verdadeiro $\\beta_2$ fosse, digamos, 0,60?",
+   "roteiro": [
+    "Da estimação à inferência",
+    "Distribuição dos erros",
+    "A hipótese de normalidade",
+    "Propriedades do MQO sob normalidade",
+    "Máxima verossimilhança",
+    "MQO $\\times$ MV e síntese"
+   ],
+   "objetivos": [
+    "**Explicar** por que a distribuição dos erros determina a distribuição de $\\hat{\\beta}_1$ e $\\hat{\\beta}_2$.",
+    "**Justificar** a hipótese de normalidade pelo teorema central do limite.",
+    "**Enunciar** as distribuições de $\\hat{\\beta}_2$ (normal) e de $(n-2)\\hat{\\sigma}^2/\\sigma^2$ (qui-quadrado).",
+    "**Calcular** probabilidades com a padronização $Z$ e com a distribuição $\\chi^2$.",
+    "**Derivar** os estimadores de máxima verossimilhança e **comparar** com o MQO."
+   ],
+   "prereq": "Cap. 3 (estimadores de MQO, variâncias, $\\hat{\\sigma}^2$); distribuição normal e padronização; logaritmo e derivadas; noção de independência.",
+   "secoes_aula": [
+    "Da estimação à inferência",
+    "Distribuição dos erros (4.1)",
+    "A hipótese de normalidade (4.2)",
+    "Propriedades sob normalidade (4.3)",
+    "Máxima verossimilhança (4.4)"
+   ],
+   "sintese": [
+    [
+     "MCRLN",
+     [
+      "Hipótese adicional: $u_i\\sim\\text{NID}(0,\\sigma^2)$.",
+      "Justificada pelo TCL; testável (Jarque-Bera).",
+      "$\\hat{\\beta}_2\\sim N(\\beta_2,\\sigma^2/\\sum x_i^2)$.",
+      "$(n-2)\\hat{\\sigma}^2/\\sigma^2\\sim\\chi^2_{n-2}$, independente de $\\hat{\\beta}$.",
+      "MQO passa a ser o melhor entre **todos** os não viesados."
+     ]
+    ],
+    [
+     "Máxima verossimilhança",
+     [
+      "Escolhe os parâmetros que tornam a amostra mais provável.",
+      "Sob normalidade: $\\tilde{\\beta}=\\hat{\\beta}$.",
+      "$\\tilde{\\sigma}^2=\\sum\\hat{u}_i^2/n$: viesado, mas consistente."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 4.2: justificativas da normalidade.",
+      "Seção 4.3: propriedades e Equações (4.3.3) a (4.3.9).",
+      "Apêndice 4A: derivação da MV e exemplo de alimentação na Índia (4A.2)."
+     ]
+    ],
+    [
+     "Exercícios do Apêndice 4A",
+     [
+      "4.1: independência $\\times$ correlação zero.",
+      "4.2: condições de segunda ordem da MV.",
+      "4.3: MV para a distribuição exponencial."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Refaça a simulação do TCL somando 2, 5 e 30 choques exponenciais. A partir de quantos choques a soma parece normal? Faça histogramas com `matplotlib`."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 5: intervalos de confiança, testes $t$, $F$ e $\\chi^2$, previsão e avaliação dos resultados."
+     ]
+    ]
+   ],
+   "id": "ECO-CH04",
+   "slug": "cap04-mcrln",
+   "titulo": "Modelo clássico de regressão linear normal (MCRLN)",
+   "curto": "Modelo clássico de regressão linear normal",
+   "parte": 1,
+   "hipoteses": [
+    "Às hipóteses do MCRL soma-se a normalidade: $u_i\\sim N(0,\\sigma^2)$.",
+    "Com normalidade, os estimadores de MQO coincidem com os de máxima verossimilhança para $\\beta$."
+   ]
+  },
+  "05": {
+   "secoes": "5.1 a 5.12",
+   "pergunta": "O retorno estimado da educação, US\\$ 0,72/hora, é **estatisticamente diferente** de zero? E de US\\$ 0,50? Quão precisa é essa estimativa?",
+   "roteiro": [
+    "Intervalos de confiança",
+    "Teste de hipóteses: IC e significância",
+    "Aspectos práticos e valor $p$",
+    "Regressão e ANOVA",
+    "Previsão",
+    "Apresentação e avaliação dos resultados",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Construir** e **interpretar** intervalos de confiança para $\\beta_1$, $\\beta_2$ e $\\sigma^2$.",
+    "**Testar** hipóteses pelas abordagens do intervalo de confiança e da significância.",
+    "**Calcular** e **interpretar** o valor $p$; distinguir significância estatística de relevância econômica.",
+    "**Montar** a tabela ANOVA e o teste $F$.",
+    "**Prever** a média e um valor individual de $Y$, com intervalos.",
+    "**Avaliar** a normalidade dos resíduos (Jarque-Bera)."
+   ],
+   "prereq": "Cap. 4 ($\\hat{\\beta}_2$ normal; $(n-2)\\hat{\\sigma}^2/\\sigma^2\\sim\\chi^2_{n-2}$); distribuições $t$, $\\chi^2$ e $F$ (Apêndice A do livro); leitura de tabelas estatísticas.",
+   "secoes_aula": [
+    "Intervalos de confiança (5.2–5.4)",
+    "Teste de hipóteses (5.5–5.7)",
+    "Aspectos práticos e valor $p$ (5.8)",
+    "Regressão e ANOVA (5.9)",
+    "Previsão (5.10)",
+    "Apresentação e avaliação (5.11–5.12)"
+   ],
+   "sintese": [
+    [
+     "Fórmulas",
+     [
+      "$$ \\hat{\\beta}_2 \\pm t_{\\alpha/2;\\,n-2}\\operatorname{ep}(\\hat{\\beta}_2) $$ $$ t = \\frac{\\hat{\\beta}_2-\\beta_2^{*}}{\\operatorname{ep}(\\hat{\\beta}_2)} \\sim t_{n-2} $$ $$ \\chi^2 = \\frac{(n-2)\\hat{\\sigma}^2}{\\sigma^2}\\sim\\chi^2_{n-2}, \\quad F = \\frac{\\text{SQE}/1}{\\text{SQR}/(n-2)} $$"
+     ]
+    ],
+    [
+     "Ideias",
+     [
+      "IC e teste de significância são equivalentes.",
+      "Não rejeitar $\\neq$ aceitar.",
+      "Valor $p$: nível exato de significância.",
+      "Significância estatística $\\neq$ relevância econômica.",
+      "Previsão individual é mais incerta que a da média; ambas pioram longe de $\\bar{X}$.",
+      "Verifique a normalidade (JB)."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seções 5.3 e 5.7: ICs e testes $t$ (Tabela 5.1).",
+      "Seção 5.8: valor $p$, escolha de $\\alpha$, significância $\\times$ relevância.",
+      "Seções 5.9 e 5.10: ANOVA e previsão.",
+      "Seção 5.12: Jarque-Bera."
+     ]
+    ],
+    [
+     "Exercícios sugeridos",
+     [
+      "Questões conceituais do início da lista do Cap. 5 (verdadeiro/falso sobre ICs e testes).",
+      "Refaça os Exemplos 3.1 e 3.2 (Cap. 3) com ICs, testes $t$, $F$ e JB.",
+      "Com dados do Brasil, teste $H_0$: PMgC $=1$ na função consumo."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 6: regressão pela origem, escalas, variáveis padronizadas e formas funcionais (log-log, semilog, recíproco)."
+     ]
+    ]
+   ],
+   "id": "ECO-CH05",
+   "slug": "cap05-intervalos-testes",
+   "titulo": "Regressão de duas variáveis: estimativa de intervalo e teste de hipóteses",
+   "curto": "Estimação de intervalo e teste de hipóteses",
+   "parte": 1,
+   "hipoteses": [
+    "MCRLN (Cap. 4): normalidade dos erros garante as distribuições $t$, $\\chi^2$ e $F$ das estatísticas de teste."
+   ]
+  },
+  "06": {
+   "secoes": "6.1 a 6.9",
+   "pergunta": "Como medir uma **elasticidade**, uma **taxa de crescimento** ou um efeito que **se esgota**, usando ainda um modelo linear nos parâmetros?",
+   "roteiro": [
+    "Regressão pela origem",
+    "Escalas e unidades de medida",
+    "Variáveis padronizadas",
+    "Modelo log-log (elasticidade)",
+    "Modelos semilog: log-lin e lin-log",
+    "Modelos recíprocos",
+    "Escolha da forma funcional e o termo de erro"
+   ],
+   "objetivos": [
+    "**Estimar** e **avaliar** uma regressão pela origem e o $r^2$ bruto.",
+    "**Prever** o efeito de mudanças de unidade sobre coeficientes, erros padrão, $t$ e $r^2$.",
+    "**Interpretar** coeficientes padronizados (coeficientes beta).",
+    "**Interpretar** $\\beta_2$ nos modelos log-log, log-lin, lin-log e recíproco.",
+    "**Calcular** elasticidades e taxas de crescimento (instantânea e composta).",
+    "**Escolher** uma forma funcional com base na teoria e nos dados."
+   ],
+   "prereq": "Caps. 3 a 5; logaritmo natural, $\\ln(1+g)\\approx g$ para $g$ pequeno; derivada $d\\ln Y = dY/Y$; elasticidade $\\varepsilon = (dY/Y)/(dX/X)$.",
+   "secoes_aula": [
+    "Regressão pela origem (6.1)",
+    "Escalas e padronização (6.2–6.3)",
+    "Formas funcionais: log-log (6.4–6.5)",
+    "Modelos semilogarítmicos (6.6)",
+    "Modelos recíprocos (6.7)",
+    "Escolha da forma funcional (6.8–6.9)"
+   ],
+   "sintese": [
+    [
+     "Extensões",
+     [
+      "Pela origem: só com forte razão teórica; $r^2$ bruto; gl $=n-1$.",
+      "Escalas mudam coeficientes e ep, não $t$ nem $r^2$.",
+      "Coeficiente padronizado: efeito em desvios padrão."
+     ]
+    ],
+    [
+     "Formas funcionais",
+     [
+      "Log-log: $\\beta_2$ = elasticidade constante.",
+      "Log-lin: $100\\beta_2$ = crescimento % por unidade de $X$.",
+      "Lin-log: $0{,}01\\beta_2$ = $\\Delta Y$ por 1% em $X$.",
+      "Recíproco: efeito que se esgota; assíntota $\\beta_1$.",
+      "Não compare $r^2$ com dependentes diferentes."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 6.1: CAPM e o $r^2$ bruto.",
+      "Seção 6.2: Equações (6.2.15) a (6.2.20).",
+      "Seções 6.5 a 6.7 e Tabela 6.6: inclinações e elasticidades.",
+      "Seção 6.9: termo de erro aditivo $\\times$ multiplicativo."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com o PIB real do Brasil (IBGE), estime a taxa de crescimento anual por log-lin (2000–2023).",
+      "Compare a taxa composta com a média das variações anuais.",
+      "Discuta: a tendência é estável em todo o período?"
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 7: regressão múltipla, coeficientes parciais e $\\bar{R}^2$."
+     ]
+    ]
+   ],
+   "id": "ECO-CH06",
+   "slug": "cap06-extensoes-duas-variaveis",
+   "titulo": "Extensões do modelo de regressão linear de duas variáveis",
+   "curto": "Extensões do modelo de duas variáveis",
+   "parte": 1,
+   "hipoteses": [
+    "Modelos lineares nos parâmetros após transformação (log-log, log-lin, lin-log, recíproco).",
+    "Regressão pela origem só se justifica quando há forte razão teórica para $\\beta_1=0$."
+   ]
+  },
+  "07": {
+   "secoes": "7.1 a 7.11",
+   "pergunta": "Qual o retorno de um ano de estudo **mantida constante** a experiência profissional? Por que a resposta difere da regressão simples?",
+   "roteiro": [
+    "Modelo de três variáveis e hipóteses",
+    "Coeficientes parciais (*ceteris paribus*)",
+    "Estimação por MQO e variâncias",
+    "$R^2$, $\\bar{R}^2$ e viés de especificação",
+    "Cobb-Douglas e regressão polinomial",
+    "Correlação parcial",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Formular** um modelo de regressão múltipla e suas hipóteses.",
+    "**Interpretar** coeficientes parciais como efeitos *ceteris paribus*.",
+    "**Calcular** $\\hat{\\beta}_2$, $\\hat{\\beta}_3$, seus erros padrão, $R^2$ e $\\bar{R}^2$.",
+    "**Explicar** o viés de variável omitida.",
+    "**Estimar** e **interpretar** Cobb-Douglas (retornos de escala) e modelos polinomiais.",
+    "**Distinguir** correlação simples de correlação parcial."
+   ],
+   "prereq": "Caps. 3 e 6 (MQO, $r^2$, log-log); sistemas lineares $2\\times2$; derivadas parciais.",
+   "secoes_aula": [
+    "Modelo de três variáveis (7.1–7.3)",
+    "Estimação por MQO (7.4)",
+    "$R^2$, viés de especificação e $\\bar{R}^2$ (7.5–7.8)",
+    "Cobb-Douglas e polinômios (7.9–7.10)",
+    "Correlação parcial (7.11)"
+   ],
+   "sintese": [
+    [
+     "Estimação",
+     [
+      "Coeficiente parcial: efeito *ceteris paribus* (Frisch-Waugh).",
+      "$\\operatorname{var}(\\hat{\\beta}_2)=\\sigma^2/[\\sum x_{2i}^2(1-r_{23}^2)]$.",
+      "$\\hat{\\sigma}^2=\\sum\\hat{u}_i^2/(n-k)$.",
+      "Omitir variável relevante e correlacionada vicia os coeficientes."
+     ]
+    ],
+    [
+     "Ajuste e formas",
+     [
+      "$R^2$ não cai com novos regressores; use $\\bar{R}^2$ com cautela.",
+      "Cobb-Douglas: elasticidades parciais; soma $=$ retornos de escala.",
+      "Polinômios: curvatura, ainda linear nos parâmetros.",
+      "Correlação parcial $\\neq$ correlação simples."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 7.3: significado dos coeficientes parciais.",
+      "Seção 7.4: Equações (7.4.7), (7.4.8), (7.4.12) e (7.4.15).",
+      "Seções 7.6 e 7.7: Exemplo 7.1 e viés de especificação.",
+      "Seção 7.8: $\\bar{R}^2$ e suas advertências.",
+      "Seções 7.9 a 7.11."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com microdados da PNAD Contínua, estime $\\ln(\\text{rendimento})$ em anos de estudo e idade (*proxy* de experiência). Compare com a regressão só com estudo e explique a diferença usando a fórmula do viés."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 8: testes $t$ e $F$ na regressão múltipla, restrições lineares e teste de Chow."
+     ]
+    ]
+   ],
+   "id": "ECO-CH07",
+   "slug": "cap07-multipla-estimacao",
+   "titulo": "Análise de regressão múltipla: o problema da estimação",
+   "curto": "Regressão múltipla: estimação",
+   "parte": 1,
+   "hipoteses": [
+    "MCRL com $k$ regressores: ausência de colinearidade exata entre os $X$.",
+    "Coeficientes parciais medem efeitos *ceteris paribus*."
+   ]
+  },
+  "08": {
+   "secoes": "8.1 a 8.10",
+   "pergunta": "Escolaridade e experiência, **juntas**, explicam o salário? Uma firma opera com retornos constantes de escala? A relação mudou entre dois períodos?",
+   "roteiro": [
+    "Testes individuais ($t$)",
+    "Significância geral ($F$) e contribuição incremental",
+    "Igualdade de coeficientes",
+    "Mínimos quadrados restritos",
+    "Teste de Chow",
+    "Previsão, RV-Wald-ML e forma funcional (MWD)",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Testar** coeficientes individuais com $t$ e construir ICs com $n-k$ gl.",
+    "**Testar** a significância conjunta com $F$ e a contribuição incremental de regressores.",
+    "**Testar** a igualdade de dois coeficientes usando a covariância estimada.",
+    "**Aplicar** mínimos quadrados restritos (ex.: retornos constantes de escala).",
+    "**Conduzir** o teste de Chow de estabilidade estrutural.",
+    "**Escolher** entre modelos linear e log-linear (teste MWD)."
+   ],
+   "prereq": "Cap. 5 (testes $t$, $F$ e $\\chi^2$) e Cap. 7 (regressão múltipla, $R^2$, Cobb-Douglas).",
+   "secoes_aula": [
+    "Normalidade e tipos de teste (8.1–8.2)",
+    "Coeficientes individuais (8.3)",
+    "Significância geral (8.4)",
+    "Igualdade de coeficientes (8.5)",
+    "Mínimos quadrados restritos (8.6)",
+    "Estabilidade estrutural: Chow (8.7)",
+    "Previsão, RV-W-ML e MWD (8.8–8.10)"
+   ],
+   "sintese": [
+    [
+     "Estatísticas",
+     [
+      "$$ t = \\frac{\\hat{\\beta}_j-\\beta_j^{*}}{\\operatorname{ep}(\\hat{\\beta}_j)}\\sim t_{n-k} $$ $$ F = \\frac{R^2/(k-1)}{(1-R^2)/(n-k)} $$ $$ F = \\frac{(\\text{SQR}_R-\\text{SQR}_{NR})/m}{\\text{SQR}_{NR}/(n-k)} $$"
+     ]
+    ],
+    [
+     "Ideias",
+     [
+      "Testes individuais $\\neq$ teste conjunto.",
+      "Para igualdade de coeficientes, use a covariância.",
+      "MQ restritos testam restrições da teoria.",
+      "Chow testa estabilidade, supondo variâncias iguais.",
+      "RV, Wald e ML: equivalentes em amostras grandes.",
+      "MWD: linear $\\times$ log-linear."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 8.4: teste $F$, relação com $R^2$ e contribuição incremental.",
+      "Seção 8.6: mínimos quadrados restritos.",
+      "Seção 8.7: teste de Chow e suas hipóteses.",
+      "Seção 8.10: teste MWD."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com a série de consumo e renda do Brasil (IBGE), aplique o teste de Chow com quebra em 2015 (recessão). Discuta se a hipótese de variâncias iguais é plausível."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 9: variáveis binárias (dummies), ANOVA, ANCOVA, interação e sazonalidade."
+     ]
+    ]
+   ],
+   "id": "ECO-CH08",
+   "slug": "cap08-multipla-inferencia",
+   "titulo": "Análise de regressão múltipla: o problema da inferência",
+   "curto": "Regressão múltipla: inferência",
+   "parte": 1,
+   "hipoteses": [
+    "MCRLN com $k$ regressores; testes $t$ individuais e $F$ conjuntos.",
+    "Restrições lineares testadas por MQR (mínimos quadrados restritos)."
+   ]
+  },
+  "09": {
+   "secoes": "9.1 a 9.12",
+   "pergunta": "Mulheres recebem menos que homens com a **mesma** escolaridade? As vendas têm padrão sazonal? A relação poupança-renda mudou após uma recessão?",
+   "roteiro": [
+    "Natureza das dummies e modelos ANOVA",
+    "Modelos ANCOVA",
+    "Dummies como alternativa ao Chow",
+    "Efeitos de interação",
+    "Sazonalidade",
+    "Regressão segmentada e painel",
+    "Aspectos técnicos (semilog) e síntese"
+   ],
+   "objetivos": [
+    "**Codificar** variáveis qualitativas como dummies, evitando a armadilha da dummy.",
+    "**Interpretar** interceptos diferenciais e coeficientes angulares diferenciais.",
+    "**Testar** diferenças entre grupos e mudanças estruturais com dummies.",
+    "**Modelar** sazonalidade e regressões segmentadas.",
+    "**Calcular** o efeito percentual de uma dummy em modelos semilog."
+   ],
+   "prereq": "Cap. 7 (regressão múltipla) e Cap. 8 (testes $t$ e $F$, teste de Chow); modelo log-lin (Cap. 6).",
+   "secoes_aula": [
+    "Dummies e modelos ANOVA (9.1–9.3)",
+    "Modelos ANCOVA (9.4)",
+    "Alternativa ao teste de Chow (9.5)",
+    "Efeitos de interação (9.6)",
+    "Análise sazonal (9.7)",
+    "Regressão segmentada e painel (9.8–9.9)",
+    "Aspectos técnicos (9.10–9.12)"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Dummy: 0/1; $m$ categorias $\\Rightarrow$ $m-1$ dummies (com intercepto).",
+      "Coeficiente da dummy: diferença em relação à referência.",
+      "ANOVA: só dummies; ANCOVA: dummies + quantitativas.",
+      "$D\\times X$: inclinações diferentes por grupo."
+     ]
+    ],
+    [
+     "Aplicações",
+     [
+      "Alternativa ao Chow: identifica o que mudou.",
+      "Sazonalidade e dessazonalização.",
+      "Regressão segmentada com limiar.",
+      "Painel: um intercepto por unidade.",
+      "Semilog: efeito $=100(e^{\\beta}-1)%$."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 9.2 e Exemplo 9.1: ANOVA e salário de professores.",
+      "Seções 9.4 a 9.6: ANCOVA, Exemplo 9.4 e interações.",
+      "Seção 9.7: dummies sazonais.",
+      "Seção 9.10: interpretação em modelos semilog."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com a PNAD Contínua, estime $\\ln(\\text{rendimento})$ em anos de estudo, sexo, cor/raça e região. Inclua a interação sexo $\\times$ estudo e interprete os efeitos percentuais."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 10: multicolinearidade, quando os regressores estão correlacionados."
+     ]
+    ]
+   ],
+   "id": "ECO-CH09",
+   "slug": "cap09-variaveis-binarias",
+   "titulo": "Modelos de regressão com variáveis binárias (dummies)",
+   "curto": "Variáveis binárias (dummies)",
+   "parte": 1,
+   "hipoteses": [
+    "Dummies 0/1 para atributos qualitativos; com $m$ categorias e intercepto, usar $m-1$ dummies (evitar a armadilha das dummies)."
+   ]
+  },
+  "10": {
+   "secoes": "10.1 a 10.10",
+   "pergunta": "Renda e riqueza explicam juntas 96% do consumo, mas nenhuma é \"significativa\". Como isso é possível? O que fazer?",
+   "roteiro": [
+    "Natureza da multicolinearidade",
+    "Colinearidade perfeita e imperfeita",
+    "Consequências teóricas e práticas",
+    "Exemplo ilustrativo (consumo-renda-riqueza)",
+    "Detecção: $R^2$, correlações, FIV, IC",
+    "Medidas corretivas e previsão",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Definir** multicolinearidade perfeita e imperfeita.",
+    "**Explicar** por que o MQO continua MELNT, mas impreciso.",
+    "**Identificar** os sintomas práticos (ep altos, $t$ baixos com $F$ alto, instabilidade).",
+    "**Calcular** correlações, regressões auxiliares, FIV e índice de condição.",
+    "**Avaliar** medidas corretivas e seus custos (viés de especificação)."
+   ],
+   "prereq": "Cap. 7 ($\\operatorname{var}(\\hat{\\beta}_2)=\\sigma^2/[\\sum x_{2i}^2(1-r_{23}^2)]$) e Cap. 8 (testes $t$ e $F$).",
+   "secoes_aula": [
+    "Natureza da multicolinearidade (10.1–10.3)",
+    "Consequências (10.4–10.5)",
+    "Exemplo ilustrativo (10.6)",
+    "Detecção (10.7)",
+    "Medidas corretivas (10.8–10.9)"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Perfeita: coeficientes indeterminados.",
+      "Imperfeita: MQO MELNT, mas com variâncias grandes.",
+      "É problema de **amostra**, de grau.",
+      "Sintomas: $F$ alto e $t$ baixos, sinais trocados, instabilidade."
+     ]
+    ],
+    [
+     "Ferramentas e remédios",
+     [
+      "$\\text{FIV}_j=1/(1-R_j^2)$; FIV $>10$ preocupa.",
+      "$IC=\\sqrt{\\lambda_{\\max}/\\lambda_{\\min}}$; $>30$ severo.",
+      "Informação *a priori*, mais dados, transformações.",
+      "Excluir variável relevante gera viés.",
+      "Para prever, pode não ser grave."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seções 10.4 e 10.5: consequências teóricas e práticas.",
+      "Seção 10.6: Exemplo 10.1 e Figura 10.3.",
+      "Seção 10.7: as sete regras de detecção.",
+      "Seção 10.8: medidas corretivas e seus custos."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Carregue `statsmodels.datasets.longley`, estime o modelo completo, calcule todos os FIV e o índice de condição, e proponha uma especificação mais parcimoniosa justificada pela teoria."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 11: heterocedasticidade, quando a variância do erro não é constante."
+     ]
+    ]
+   ],
+   "id": "ECO-CH10",
+   "slug": "cap10-multicolinearidade",
+   "titulo": "Multicolinearidade: o que acontece se os regressores estiverem correlacionados?",
+   "curto": "Multicolinearidade",
+   "parte": 2,
+   "hipoteses": [
+    "Relaxa-se a ausência de multicolinearidade: colinearidade alta (não exata) mantém MQO como MELNT, mas infla variâncias."
+   ]
+  },
+  "11": {
+   "secoes": "11.1 a 11.8",
+   "pergunta": "Empresas grandes variam muito mais seus gastos com P&D do que as pequenas. Isso compromete a regressão? Como detectar e corrigir?",
+   "roteiro": [
+    "Natureza da heterocedasticidade",
+    "MQO sob heterocedasticidade",
+    "Mínimos quadrados generalizados",
+    "Consequências",
+    "Detecção: métodos informais e testes",
+    "Medidas corretivas",
+    "Advertência e síntese"
+   ],
+   "objetivos": [
+    "**Explicar** as causas e consequências da heterocedasticidade.",
+    "**Derivar** o estimador de MQG/MQP e explicar por que é MELNT.",
+    "**Aplicar** os testes de Park, Glejser, Spearman, Goldfeld-Quandt, Breusch-Pagan-Godfrey e White.",
+    "**Corrigir** a inferência com erros padrão robustos de White.",
+    "**Escolher** transformações adequadas quando a forma da variância é conhecida."
+   ],
+   "prereq": "Caps. 3 a 8 (hipóteses do MCRL, Gauss-Markov, testes $t$ e $F$); distribuição $\\chi^2$.",
+   "secoes_aula": [
+    "Natureza do problema (11.1)",
+    "MQO e MQG (11.2–11.3)",
+    "Detecção (11.5)",
+    "Medidas corretivas (11.6)",
+    "Exemplos e advertência (11.7–11.8)"
+   ],
+   "sintese": [
+    [
+     "Diagnóstico",
+     [
+      "$\\operatorname{var}(u_i)=\\sigma_i^2$: comum em corte transversal.",
+      "MQO: não viesado, mas ineficiente e com ep errados.",
+      "Gráficos dos resíduos; Park, Glejser, Spearman, GQ, BPG, White."
+     ]
+    ],
+    [
+     "Correção",
+     [
+      "$\\sigma_i$ conhecida: MQG/MQP com $w_i=1/\\sigma_i^2$.",
+      "Desconhecida: ep de White (amostras grandes).",
+      "Transformações (log, divisão por $X$).",
+      "Não exagere: verifique se a inferência muda e se há erro de especificação."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 11.3: MQG e MQP.",
+      "Seção 11.5: todos os testes, em especial GQ, BPG e White.",
+      "Seção 11.6: erros padrão de White e transformações.",
+      "Seção 11.8: advertência sobre reações exageradas."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com dados municipais do Ceará (PIB e receita de ICMS, IPECE), estime a regressão, aplique BP e White e compare os ep usuais com os robustos. A heterocedasticidade muda alguma conclusão?"
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 12: autocorrelação dos erros em séries temporais."
+     ]
+    ]
+   ],
+   "id": "ECO-CH11",
+   "slug": "cap11-heterocedasticidade",
+   "titulo": "Heterocedasticidade: o que acontece se a variância do erro não é constante?",
+   "curto": "Heterocedasticidade",
+   "parte": 2,
+   "hipoteses": [
+    "Relaxa-se a homocedasticidade: $\\operatorname{var}(u_i)=\\sigma_i^2$.",
+    "MQO continua não viesado, mas deixa de ser eficiente e os ep usuais ficam incorretos."
+   ]
+  },
+  "12": {
+   "secoes": "12.1 a 12.13",
+   "pergunta": "Em séries temporais, um choque de hoje persiste amanhã. O que isso faz com os erros padrão do MQO? Como detectar e corrigir?",
+   "roteiro": [
+    "Natureza e causas",
+    "MQO e o estimador MELNT sob AR(1)",
+    "Consequências",
+    "Detecção: gráficos, carreiras, Durbin-Watson, Breusch-Godfrey",
+    "Especificação errada $\\times$ autocorrelação pura",
+    "Correção: MQG, MQGF e Newey-West",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Definir** autocorrelação e o esquema AR(1).",
+    "**Explicar** por que o MQO deixa de ser eficiente e por que os ep usuais enganam.",
+    "**Aplicar** o teste das carreiras, o $d$ de Durbin-Watson e o teste de Breusch-Godfrey.",
+    "**Distinguir** autocorrelação pura de erro de especificação.",
+    "**Corrigir** com diferença generalizada (MQG/MQGF) ou com ep de Newey-West."
+   ],
+   "prereq": "Caps. 3 a 11 (hipótese 5 do MCRL, MQG do Cap. 11); noções de séries temporais e defasagens.",
+   "secoes_aula": [
+    "Natureza do problema (12.1)",
+    "MQO e consequências (12.2–12.5)",
+    "Detecção (12.6)",
+    "Especificação errada $\\times$ AC pura (12.7–12.8)",
+    "Correção (12.9–12.11)"
+   ],
+   "sintese": [
+    [
+     "Diagnóstico",
+     [
+      "AR(1): $u_t=\\rho u_{t-1}+\\varepsilon_t$.",
+      "MQO: não viesado, ineficiente; ep subestimados se $\\rho>0$.",
+      "Gráficos, carreiras, $d\\approx2(1-\\hat{\\rho})$, BG ($(n-p)R^2\\sim\\chi^2_p$).",
+      "Verifique especificação antes de \"corrigir\"."
+     ]
+    ],
+    [
+     "Correção",
+     [
+      "Diferença generalizada (MQG) com $\\rho$ conhecido.",
+      "MQGF: $\\hat{\\rho}$ do $d$, dos resíduos ou Cochrane-Orcutt.",
+      "Primeiras diferenças se $\\rho\\approx1$.",
+      "Newey-West (CHA) em amostras grandes."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 12.4: consequências.",
+      "Seção 12.6: carreiras, Durbin-Watson e Breusch-Godfrey.",
+      "Seção 12.8: especificação errada $\\times$ autocorrelação pura.",
+      "Seções 12.9 a 12.11: MQG, Newey-West e comparação."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com séries mensais do SGS/BCB (ex.: concessões de crédito e Selic), estime uma regressão em níveis, calcule $d$ e BG, e compare MQO, Newey-West e GLSAR. Os resultados mudam?"
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 13: especificação de modelos e testes de diagnóstico."
+     ]
+    ]
+   ],
+   "id": "ECO-CH12",
+   "slug": "cap12-autocorrelacao",
+   "titulo": "Autocorrelação: o que acontece se os termos de erro são correlacionados?",
+   "curto": "Autocorrelação",
+   "parte": 2,
+   "hipoteses": [
+    "Relaxa-se a ausência de autocorrelação: $\\operatorname{cov}(u_t,u_s)\\neq 0$, tipicamente AR(1) $u_t=\\rho u_{t-1}+\\varepsilon_t$."
+   ]
+  },
+  "13": {
+   "secoes": "13.1 a 13.13",
+   "pergunta": "Como saber se o modelo está \"certo\"? O que acontece quando omitimos uma variável, incluímos uma inútil ou medimos $X$ com erro?",
+   "roteiro": [
+    "Atributos de um bom modelo",
+    "Tipos e consequências dos erros de especificação",
+    "Testes: variáveis supérfluas, omitidas, RESET, ML",
+    "Erros de medida",
+    "Modelos não aninhados e teste $J$",
+    "Critérios de seleção",
+    "*Outliers*, influência e síntese"
+   ],
+   "objetivos": [
+    "**Listar** os atributos de um bom modelo (Hendry e Richard).",
+    "**Explicar** as consequências de omitir variáveis relevantes e incluir irrelevantes.",
+    "**Aplicar** os testes RESET de Ramsey e do multiplicador de Lagrange.",
+    "**Analisar** o viés de atenuação causado por erros de medida em $X$.",
+    "**Comparar** modelos não aninhados (teste $J$) e usar critérios de informação.",
+    "**Identificar** observações atípicas e influentes."
+   ],
+   "prereq": "Caps. 7 e 8 (viés de omissão, testes $F$, RV/Wald/ML) e Caps. 11 e 12 (diagnóstico de resíduos).",
+   "secoes_aula": [
+    "Critérios e tipos de erro (13.1–13.2)",
+    "Consequências (13.3)",
+    "Testes de especificação (13.4)",
+    "Erros de medida (13.5–13.6)",
+    "Modelos não aninhados (13.7–13.8)",
+    "Critérios de seleção (13.9)",
+    "*Outliers* e tópicos adicionais (13.10–13.13)"
+   ],
+   "sintese": [
+    [
+     "Erros e consequências",
+     [
+      "Omitir relevante: viés e inconsistência.",
+      "Incluir irrelevante: ineficiência.",
+      "Erro em $Y$: imprecisão; em $X$: atenuação.",
+      "Forma do erro importa (aditivo $\\times$ multiplicativo)."
+     ]
+    ],
+    [
+     "Ferramentas",
+     [
+      "Resíduos, $d$, RESET, ML ($nR^2$).",
+      "Não aninhados: teste $J$, $F$ abrangente.",
+      "Seleção: $\\bar{R}^2$, CIA, CIS, $C_p$.",
+      "Alavancagem, Cook, resíduos studentizados."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 13.1: atributos de Hendry e Richard.",
+      "Seção 13.3: consequências de omitir e incluir.",
+      "Seção 13.4: RESET e ML.",
+      "Seção 13.5: erros de medida.",
+      "Seções 13.8 e 13.9: teste $J$ e critérios."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com microdados (PNAD), compare três especificações para $\\ln$ rendimento (linear em idade, quadrática, com dummies de faixas). Use RESET, AIC e BIC e identifique as observações mais influentes."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 14: modelos de regressão não linear."
+     ]
+    ]
+   ],
+   "id": "ECO-CH13",
+   "slug": "cap13-especificacao-diagnostico",
+   "titulo": "Modelagem econométrica: especificação de modelo e testes de diagnóstico",
+   "curto": "Especificação e diagnóstico",
+   "parte": 2,
+   "hipoteses": [
+    "Relaxa-se a hipótese de modelo corretamente especificado: variáveis omitidas, irrelevantes, forma funcional e erros de medida."
+   ]
+  },
+  "14": {
+   "secoes": "14.1 a 14.5 e Apêndice 14A",
+   "pergunta": "Os usuários de um aplicativo crescem exponencialmente. Se o erro é aditivo, não dá para \"tirar o log\". Como estimar a taxa de crescimento?",
+   "roteiro": [
+    "Modelos intrinsecamente lineares e não lineares",
+    "Mínimos quadrados não lineares (MQNL)",
+    "Tentativa e erro",
+    "Otimização direta, Gauss-Newton e Newton-Raphson",
+    "Exemplos e inferência",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Distinguir** modelos intrinsecamente lineares de intrinsecamente não lineares.",
+    "**Explicar** por que as equações normais do MQNL não têm solução fechada.",
+    "**Executar** iterações de Gauss-Newton à mão e em Python.",
+    "**Interpretar** estimativas de MQNL e seus erros padrão assintóticos.",
+    "**Comparar** MQNL com a estimação após linearização (log)."
+   ],
+   "prereq": "Cap. 2 (linearidade nos parâmetros), Cap. 6 (formas funcionais e erro multiplicativo), série de Taylor de 1ª ordem, derivadas parciais.",
+   "secoes_aula": [
+    "Intrinsecamente linear $\\times$ não linear (14.1)",
+    "Estimação por MQNL (14.2–14.3)",
+    "Abordagens de estimação (14.4)",
+    "Resultados e inferência (14.4–14.5)"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Intrinsecamente linear: linearizável; não linear: não.",
+      "MQNL: minimiza SQR; equações normais não lineares.",
+      "Solução iterativa: grade, gradiente, Gauss-Newton, Newton-Raphson."
+     ]
+    ],
+    [
+     "Cuidados",
+     [
+      "Valores iniciais e mínimos locais.",
+      "Inferência assintótica.",
+      "$R^2$ apenas descritivo.",
+      "A forma do erro decide entre MQNL e log."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 14.1: modelos intrinsecamente lineares e não lineares.",
+      "Seções 14.3 e 14.4: tentativa e erro e algoritmos.",
+      "Seção 14.5: exemplos ilustrativos.",
+      "Apêndice 14A: derivação de Gauss-Newton."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com a série de casos acumulados de uma epidemia ou de clientes de uma fintech, ajuste um modelo logístico por `curve\\_fit`. Teste diferentes valores iniciais e compare a saturação estimada."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 15: variável dependente binária: MPL, logit e probit."
+     ]
+    ]
+   ],
+   "id": "ECO-CH14",
+   "slug": "cap14-regressao-nao-linear",
+   "titulo": "Modelos de regressão não linear",
+   "curto": "Regressão não linear",
+   "parte": 3,
+   "hipoteses": [
+    "Modelos intrinsecamente não lineares nos parâmetros; estimação por MQNL iterativa (Gauss-Newton)."
+   ]
+  },
+  "15": {
+   "secoes": "15.1 a 15.13",
+   "pergunta": "Qual a probabilidade de um candidato ser aprovado num processo seletivo, dada sua nota? Por que não usar simplesmente MQO com $Y\\in\\{0,1\\}$?",
+   "roteiro": [
+    "Natureza dos modelos de resposta qualitativa",
+    "Modelo de probabilidade linear (MPL)",
+    "Logit: chances, estimação, interpretação",
+    "Probit e comparação logit $\\times$ probit",
+    "Tobit e Poisson",
+    "Outros modelos e síntese"
+   ],
+   "objetivos": [
+    "**Identificar** situações com variável dependente binária, censurada ou de contagem.",
+    "**Explicar** as limitações do MPL.",
+    "**Estimar** e **interpretar** logit e probit: coeficientes, razão de chances e efeitos marginais.",
+    "**Avaliar** o ajuste: razão de verossimilhança, pseudo-$R^2$, taxa de acertos.",
+    "**Reconhecer** quando usar tobit e regressão de Poisson."
+   ],
+   "prereq": "Cap. 4 (máxima verossimilhança), Cap. 9 (dummies como regressores), Cap. 11 (MQP) e Cap. 14 (estimação iterativa).",
+   "secoes_aula": [
+    "Natureza e MPL (15.1–15.3)",
+    "O modelo logit (15.5–15.8)",
+    "O modelo probit (15.9–15.10)",
+    "Tobit e Poisson (15.11–15.12)"
+   ],
+   "sintese": [
+    [
+     "Modelos binários",
+     [
+      "MPL: simples, mas $\\hat{P}\\notin[0,1]$, heterocedástico.",
+      "Logit: $\\ln[P/(1-P)]=\\beta_1+\\beta_2X$; $e^{\\beta_2}$ = razão de chances.",
+      "Probit: $P=\\Phi(\\beta_1+\\beta_2X)$.",
+      "Efeito marginal: $\\beta_2P(1-P)$ (logit), $\\beta_2\\phi(\\cdot)$ (probit).",
+      "Estimação por MV; RV, pseudo-$R^2$, acertos."
+     ]
+    ],
+    [
+     "Outros",
+     [
+      "Agrupados: glogit por MQP.",
+      "Censura: tobit.",
+      "Contagens: Poisson ($e^{\\beta}$ = efeito proporcional).",
+      "Ordenados e multinomiais."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 15.2: os problemas do MPL.",
+      "Seções 15.5 a 15.8: logit (agrupado e individual).",
+      "Seções 15.9 e 15.10: probit e comparação.",
+      "Seções 15.11 e 15.12: tobit e Poisson."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com a PNAD Contínua, estime um logit para a probabilidade de ter emprego formal em função de escolaridade, idade, sexo e região. Reporte razões de chances e efeitos marginais médios."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 16: modelos com dados em painel."
+     ]
+    ]
+   ],
+   "id": "ECO-CH15",
+   "slug": "cap15-resposta-qualitativa",
+   "titulo": "Modelos de regressão de resposta qualitativa",
+   "curto": "Resposta qualitativa (logit e probit)",
+   "parte": 3,
+   "hipoteses": [
+    "Variável dependente binária; MPL, logit e probit com probabilidades limitadas a $[0,1]$ nos dois últimos."
+   ]
+  },
+  "16": {
+   "secoes": "16.1 a 16.10",
+   "pergunta": "Empresas que investem mais lucram mais? Se cada empresa tem características próprias e não observadas, como separar o efeito do investimento dessas diferenças?",
+   "roteiro": [
+    "Por que dados em painel?",
+    "MQO empilhado",
+    "Efeitos fixos: MQVD e dentro do grupo",
+    "Efeitos aleatórios",
+    "EF $\\times$ EA: teste de Hausman",
+    "Exemplos e síntese"
+   ],
+   "objetivos": [
+    "**Descrever** as vantagens dos dados em painel e sua notação.",
+    "**Explicar** o viés do MQO empilhado com heterogeneidade não observada.",
+    "**Estimar** efeitos fixos por MQVD e pelo estimador dentro do grupo.",
+    "**Estimar** e **interpretar** o modelo de efeitos aleatórios.",
+    "**Escolher** entre EF e EA com o teste de Hausman."
+   ],
+   "prereq": "Cap. 9 (dummies), Cap. 7 (viés de variável omitida), Caps. 11 e 12 (MQG).",
+   "secoes_aula": [
+    "Por que dados em painel? (16.1–16.2)",
+    "MQO empilhado (16.3)",
+    "Efeitos fixos (16.4–16.5)",
+    "Efeitos aleatórios (16.6–16.7)",
+    "EF $\\times$ EA (16.8–16.9)"
+   ],
+   "sintese": [
+    [
+     "Modelos",
+     [
+      "Empilhado: ignora a heterogeneidade; viesado se ela se correlaciona com $X$.",
+      "EF (MQVD $\\equiv$ dentro do grupo): elimina $\\alpha_i$; robusto.",
+      "EA: $w_{it}=\\varepsilon_i+u_{it}$; MQG; eficiente se $\\operatorname{cov}(\\varepsilon_i,X)=0$."
+     ]
+    ],
+    [
+     "Escolha",
+     [
+      "Teste $F$: empilhado $\\times$ EF.",
+      "Hausman/Mundlak: EF $\\times$ EA.",
+      "EF não estima variáveis fixas no tempo.",
+      "Use ep agrupados por unidade."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 16.1: vantagens dos dados em painel.",
+      "Seções 16.3 a 16.5: empilhado, MQVD e DG (companhias aéreas).",
+      "Seção 16.6: efeitos aleatórios.",
+      "Seções 16.7 e 16.8: propriedades e escolha (Hausman)."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com dados do IPECE (municípios do Ceará), monte um painel de PIB e receita tributária, estime empilhado, EF e EA e aplique Hausman. Interprete as diferenças."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 17: modelos dinâmicos (defasagens distribuídas e autorregressivos)."
+     ]
+    ]
+   ],
+   "id": "ECO-CH16",
+   "slug": "cap16-dados-painel",
+   "titulo": "Modelos de regressão com dados em painel",
+   "curto": "Dados em painel",
+   "parte": 3,
+   "hipoteses": [
+    "Efeito individual $\\alpha_i$: fixo (correlacionado com $X$) ou aleatório (não correlacionado); teste de Hausman."
+   ]
+  },
+  "17": {
+   "secoes": "17.1 a 17.14",
+   "pergunta": "Uma campanha de publicidade afeta as vendas só no mês em que é veiculada, ou o efeito se espalha pelos meses seguintes? Qual o efeito total?",
+   "roteiro": [
+    "O papel do tempo e das defasagens",
+    "Estimação *ad hoc* e Koyck",
+    "Expectativas adaptativas e ajustamento parcial",
+    "Estimação: variáveis instrumentais",
+    "Teste $h$ de Durbin",
+    "Almon e causalidade de Granger",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Distinguir** modelos de defasagens distribuídas e autorregressivos.",
+    "**Calcular** multiplicadores de curto e longo prazo, defasagem média e mediana.",
+    "**Derivar** o modelo de Koyck e suas justificativas econômicas.",
+    "**Explicar** por que MQO é inconsistente e como usar variáveis instrumentais.",
+    "**Aplicar** o teste $h$ de Durbin e o teste de causalidade de Granger."
+   ],
+   "prereq": "Cap. 12 (autocorrelação, $d$), Cap. 13 (regressor correlacionado com o erro), séries geométricas: $\\sum_{k=0}^{\\infty}\\lambda^k=1/(1-\\lambda)$.",
+   "secoes_aula": [
+    "O papel do tempo (17.1–17.2)",
+    "Estimação e Koyck (17.3–17.4)",
+    "Expectativas e ajustamento (17.5–17.7)",
+    "Estimação e teste $h$ (17.8–17.10)",
+    "Exemplos, Almon e Granger (17.11–17.14)"
+   ],
+   "sintese": [
+    [
+     "Modelos",
+     [
+      "Defasagens distribuídas: curto prazo $\\beta_0$, longo prazo $\\sum\\beta_i$.",
+      "Koyck: $\\beta_k=\\beta_0\\lambda^k$ $\\Rightarrow$ $Y_t=\\alpha(1-\\lambda)+\\beta_0X_t+\\lambda Y_{t-1}+v_t$.",
+      "Longo prazo $\\beta_0/(1-\\lambda)$; defasagem média $\\lambda/(1-\\lambda)$.",
+      "Expectativas adaptativas e ajustamento parcial dão a mesma forma."
+     ]
+    ],
+    [
+     "Estimação e testes",
+     [
+      "$Y_{t-1}$ correlacionado com $v_t$: MQO inconsistente (exceto ajustamento parcial).",
+      "VI: $X_{t-1}$ como instrumento.",
+      "$h$ de Durbin no lugar do $d$.",
+      "Almon: pesos polinomiais.",
+      "Granger: precedência temporal."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 17.4: transformação de Koyck e medidas de defasagem.",
+      "Seções 17.5 a 17.7: racionalizações.",
+      "Seções 17.8 a 17.10: VI e teste $h$.",
+      "Seção 17.11: demanda por moeda no Canadá.",
+      "Seção 17.14: Granger."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com dados mensais do BCB, estime um modelo de ajustamento parcial para o saldo de crédito em função da Selic. Calcule a elasticidade de curto e de longo prazo e teste Granger entre Selic e inflação (IPCA)."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 18: modelos de equações simultâneas."
+     ]
+    ]
+   ],
+   "id": "ECO-CH17",
+   "slug": "cap17-modelos-dinamicos",
+   "titulo": "Modelos econométricos dinâmicos: modelos autorregressivos e com defasagens distribuídas",
+   "curto": "Modelos dinâmicos",
+   "parte": 3,
+   "hipoteses": [
+    "Defasagens distribuídas e modelos autorregressivos; em modelos com $Y_{t-1}$ e erro autocorrelacionado, MQO é inconsistente."
+   ]
+  },
+  "18": {
+   "secoes": "18.1 a 18.4",
+   "pergunta": "Na função consumo, a renda afeta o consumo, mas o consumo também compõe a renda. Regredir $C$ em $Y$ por MQO dá a propensão marginal a consumir correta?",
+   "roteiro": [
+    "Natureza dos modelos simultâneos",
+    "Variáveis endógenas e predeterminadas",
+    "Forma estrutural e forma reduzida",
+    "Exemplos clássicos",
+    "O viés de simultaneidade",
+    "Exemplo numérico e simulação",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Reconhecer** relações de causalidade em duas vias.",
+    "**Classificar** variáveis em endógenas, exógenas e predeterminadas.",
+    "**Derivar** a forma reduzida a partir da forma estrutural.",
+    "**Demonstrar** por que MQO é viesado e inconsistente em equações simultâneas.",
+    "**Calcular** o limite em probabilidade do estimador de MQO."
+   ],
+   "prereq": "Cap. 3 (hipótese de $X$ não correlacionado com $u$), Cap. 13 (regressores estocásticos), noção de limite em probabilidade e consistência.",
+   "secoes_aula": [
+    "Natureza dos modelos (18.1)",
+    "Exemplos (18.2)",
+    "O viés de simultaneidade (18.3)",
+    "Exemplo numérico (18.4)"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Causalidade em duas vias: endógenas determinadas juntas.",
+      "Endógenas $\\times$ predeterminadas (exógenas e endógenas defasadas).",
+      "Forma estrutural (teoria) $\\times$ forma reduzida (multiplicadores)."
+     ]
+    ],
+    [
+     "Viés de simultaneidade",
+     [
+      "$\\operatorname{cov}(Y_t,u_t)=\\sigma^2/(1-\\beta_1)\\neq0$.",
+      "$\\operatorname{plim}\\hat{\\beta}_1=\\beta_1+\\frac{1}{1-\\beta_1}\\frac{\\sigma^2}{\\sigma_Y^2}$.",
+      "Viés e inconsistência: mais dados não ajudam.",
+      "Forma reduzida por MQO é consistente."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 18.1: definições.",
+      "Seção 18.2: Exemplos 18.1 a 18.6 (inclui o modelo de Klein I).",
+      "Seção 18.3: derivação de (18.3.5) e (18.3.10).",
+      "Seção 18.4: exemplo numérico."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com consumo das famílias e PIB do Brasil (IBGE), estime a função consumo por MQO e a forma reduzida usando investimento + gastos do governo + exportações líquidas como exógenas. Compare as PMgC."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 19: o problema da identificação."
+     ]
+    ]
+   ],
+   "id": "ECO-CH18",
+   "slug": "cap18-equacoes-simultaneas",
+   "titulo": "Modelos de equações simultâneas",
+   "curto": "Equações simultâneas",
+   "parte": 4,
+   "hipoteses": [
+    "Regressores endógenos correlacionados com o erro: MQO viesado e inconsistente."
+   ]
+  },
+  "19": {
+   "secoes": "19.1 a 19.5",
+   "pergunta": "Observamos apenas preços e quantidades de equilíbrio. Com esses pontos, conseguimos estimar a curva de **demanda**, a de **oferta**, ambas ou nenhuma?",
+   "roteiro": [
+    "Notação e definições",
+    "Subidentificação",
+    "Identificação exata e superidentificação",
+    "Condições de ordem e de posto",
+    "Teste de simultaneidade (Hausman)",
+    "Teste de exogeneidade e síntese"
+   ],
+   "objetivos": [
+    "**Explicar** o problema da identificação a partir da forma reduzida.",
+    "**Classificar** equações em subidentificadas, exatamente identificadas e superidentificadas.",
+    "**Aplicar** as condições de ordem e de posto.",
+    "**Conduzir** o teste de Hausman para simultaneidade.",
+    "**Testar** a exogeneidade de um regressor."
+   ],
+   "prereq": "Cap. 18 (forma estrutural e reduzida, viés de simultaneidade); determinantes e posto de matrizes $2\\times2$.",
+   "secoes_aula": [
+    "Notação e definições (19.1)",
+    "Subidentificação (19.2)",
+    "Identificação exata e superidentificação (19.2)",
+    "Regras de identificação (19.3)",
+    "Testes de simultaneidade e exogeneidade (19.4–19.5)"
+   ],
+   "sintese": [
+    [
+     "Identificação",
+     [
+      "Recuperar parâmetros estruturais a partir da forma reduzida.",
+      "Subidentificada, exata, superidentificada.",
+      "Deslocador de uma curva identifica a **outra**."
+     ]
+    ],
+    [
+     "Regras e testes",
+     [
+      "Ordem: $K-k\\ge m-1$ (necessária).",
+      "Posto: determinante $(M-1)$ não nulo (necessária e suficiente).",
+      "Hausman: resíduo da forma reduzida na equação estrutural.",
+      "Exogeneidade testada da mesma forma."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 19.2: os exemplos de subidentificação, identificação exata e superidentificação.",
+      "Seção 19.3: condições de ordem e de posto e os princípios gerais.",
+      "Seções 19.4 e 19.5: testes de Hausman e de exogeneidade."
+     ]
+    ],
+    [
+     "Atividade",
+     [
+      "Escreva um modelo de oferta e demanda de um produto agrícola do Ceará (ex.: caju). Proponha deslocadores para cada curva, verifique ordem e posto e discuta se eles são realmente exógenos."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 20: métodos de equações simultâneas (MQI e MQ2E)."
+     ]
+    ]
+   ],
+   "id": "ECO-CH19",
+   "slug": "cap19-identificacao",
+   "titulo": "O problema da identificação",
+   "curto": "O problema da identificação",
+   "parte": 4,
+   "hipoteses": [
+    "Condições de ordem e de posto para a identificação de cada equação estrutural."
+   ]
+  },
+  "20": {
+   "secoes": "20.1 a 20.6",
+   "pergunta": "Sabemos que MQO é inconsistente na oferta e na demanda, e que as equações estão identificadas. Como, então, **estimar** seus parâmetros?",
+   "roteiro": [
+    "Abordagens de estimação",
+    "Modelos recursivos e MQO",
+    "Mínimos quadrados indiretos (MQI)",
+    "Mínimos quadrados em dois estágios (MQ2E)",
+    "Exemplos numéricos e Python",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Distinguir** métodos de equação única e de sistema.",
+    "**Reconhecer** modelos recursivos em que MQO é adequado.",
+    "**Aplicar** MQI a equações exatamente identificadas.",
+    "**Aplicar** MQ2E a equações exatas e superidentificadas, com erros padrão corretos.",
+    "**Avaliar** a qualidade dos instrumentos e testar restrições de sobreidentificação."
+   ],
+   "prereq": "Caps. 18 e 19 (viés de simultaneidade, forma reduzida, identificação); Cap. 17 (variáveis instrumentais).",
+   "secoes_aula": [
+    "Abordagens e modelos recursivos (20.1–20.2)",
+    "Mínimos quadrados indiretos (20.3)",
+    "Mínimos quadrados em dois estágios (20.4–20.5)",
+    "Exemplos do livro (20.5–20.6)"
+   ],
+   "sintese": [
+    [
+     "Métodos",
+     [
+      "Recursivo com erros independentes: MQO.",
+      "MQI: forma reduzida $\\to$ estrutura; só identificação exata.",
+      "MQ2E: 1º estágio com todas as predeterminadas; 2º com $\\hat{Y}$.",
+      "MQ2E $=$ MQI na identificação exata."
+     ]
+    ],
+    [
+     "Cuidados",
+     [
+      "Ep do 2º estágio \"à mão\" estão errados.",
+      "Instrumentos devem ser relevantes ($F>10$) e exógenos.",
+      "Sargan testa a sobreidentificação.",
+      "Propriedades válidas em amostras grandes."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seção 20.2: modelos recursivos.",
+      "Seção 20.3: MQI.",
+      "Seções 20.4 e 20.5: MQ2E e exemplo numérico.",
+      "Seção 20.6: exemplos ilustrativos."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Estime a demanda por gasolina no Brasil usando o preço do petróleo (Brent) como instrumento para o preço da gasolina. Compare MQO e MQ2E e verifique o $F$ do 1º estágio."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 21: séries temporais: estacionariedade, raiz unitária e cointegração."
+     ]
+    ]
+   ],
+   "id": "ECO-CH20",
+   "slug": "cap20-metodos-eq-simultaneas",
+   "titulo": "Métodos de equações simultâneas",
+   "curto": "Métodos de equações simultâneas",
+   "parte": 4,
+   "hipoteses": [
+    "Equações exatamente identificadas: MQI; sobreidentificadas: MQ2E (variáveis instrumentais)."
+   ]
+  },
+  "21": {
+   "secoes": "21.1 a 21.12",
+   "pergunta": "Duas séries que crescem com o tempo dão regressões com $R^2$ altíssimo. Quando essa relação é real e quando é **espúria**?",
+   "roteiro": [
+    "Séries econômicas e conceitos-chave",
+    "Processos estacionários e passeio aleatório",
+    "TE $\\times$ DE; séries integradas",
+    "Regressão espúria",
+    "Correlograma e teste de raiz unitária",
+    "Transformações e cointegração",
+    "Mecanismo de correção de erro e síntese"
+   ],
+   "objetivos": [
+    "**Definir** estacionariedade fraca e ruído branco.",
+    "**Distinguir** passeio aleatório, tendência estacionária e diferença estacionária.",
+    "**Reconhecer** regressões espúrias.",
+    "**Aplicar** correlograma, $Q$ de Ljung-Box e testes Dickey-Fuller (DF/DFA).",
+    "**Testar** cointegração (Engle-Granger) e **estimar** um MCE."
+   ],
+   "prereq": "Cap. 12 (AR(1), $d$ de Durbin-Watson), Cap. 6 (modelos log-lin de tendência), Cap. 17 (defasagens).",
+   "secoes_aula": [
+    "Séries e conceitos-chave (21.1–21.3)",
+    "Passeio aleatório e raiz unitária (21.3–21.6)",
+    "Regressão espúria (21.7)",
+    "Testes de estacionariedade (21.8–21.9)",
+    "Transformação e cointegração (21.10–21.12)"
+   ],
+   "sintese": [
+    [
+     "Conceitos",
+     [
+      "Estacionariedade: média, variância e covariâncias estáveis.",
+      "Passeio aleatório: raiz unitária, $\\operatorname{var}=t\\sigma^2$, choques permanentes.",
+      "TE (remover tendência) $\\times$ DE (diferenciar).",
+      "$I(d)$: número de diferenças até a estacionariedade.",
+      "Regressão espúria: $R^2>d$."
+     ]
+    ],
+    [
+     "Ferramentas",
+     [
+      "Correlograma e Ljung-Box.",
+      "DF/DFA com estatística $\\tau$ e críticos próprios.",
+      "Engle-Granger nos resíduos.",
+      "MCE: curto prazo e velocidade de ajuste."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seções 21.3 a 21.6: processos estocásticos e integração.",
+      "Seção 21.7: regressão espúria.",
+      "Seções 21.8 e 21.9: correlograma, DF e DFA.",
+      "Seção 21.11: cointegração e MCE."
+     ]
+    ],
+    [
+     "Atividade com dados",
+     [
+      "Com o SGS/BCB, teste raiz unitária na Selic e no IPCA acumulado em 12 meses. Teste a cointegração entre consumo das famílias e PIB (IBGE) e estime o MCE."
+     ]
+    ],
+    [
+     "Próxima aula",
+     [
+      "Cap. 22: previsão com ARIMA (Box-Jenkins), VAR e ARCH/GARCH."
+     ]
+    ]
+   ],
+   "id": "ECO-CH21",
+   "slug": "cap21-series-temporais-conceitos",
+   "titulo": "Econometria de séries temporais: alguns conceitos básicos",
+   "curto": "Séries temporais: conceitos",
+   "parte": 4,
+   "hipoteses": [
+    "Estacionariedade fraca; raiz unitária, regressão espúria e cointegração."
+   ]
+  },
+  "22": {
+   "secoes": "22.1 a 22.11",
+   "pergunta": "Como prever a inflação, as vendas ou a demanda de energia dos próximos meses usando apenas o passado da própria série (e de séries relacionadas)?",
+   "roteiro": [
+    "Abordagens de previsão",
+    "Processos AR, MA, ARMA e ARIMA",
+    "Metodologia Box-Jenkins: identificação, estimação, diagnóstico, previsão",
+    "Vetores autorregressivos (VAR)",
+    "Volatilidade: ARCH e GARCH",
+    "Síntese"
+   ],
+   "objetivos": [
+    "**Comparar** as abordagens de previsão econômica.",
+    "**Identificar** modelos AR, MA e ARMA pela FAC e pela FACP.",
+    "**Aplicar** as quatro etapas de Box-Jenkins e produzir previsões com intervalos.",
+    "**Estimar** e **interpretar** um VAR (causalidade de Granger, resposta a impulso).",
+    "**Testar** e **interpretar** efeitos ARCH em séries financeiras."
+   ],
+   "prereq": "Cap. 21 (estacionariedade, raiz unitária, correlograma, Ljung-Box), Cap. 12 (AR(1)), Cap. 17 (Granger), Cap. 13 (critérios de informação).",
+   "secoes_aula": [
+    "Abordagens de previsão (22.1)",
+    "Processos AR, MA, ARMA e ARIMA (22.2)",
+    "Metodologia Box-Jenkins (22.3–22.8)",
+    "Vetores autorregressivos (22.9)",
+    "Volatilidade: ARCH e GARCH (22.10–22.11)"
+   ],
+   "sintese": [
+    [
+     "ARIMA e Box-Jenkins",
+     [
+      "AR($p$), MA($q$), ARMA($p,q$), ARIMA($p,d,q$).",
+      "Identificação: FAC e FACP (Tabela 22.1).",
+      "Estimação, diagnóstico (Ljung-Box) e previsão.",
+      "Previsões de séries estacionárias voltam à média; intervalos alargam."
+     ]
+    ],
+    [
+     "VAR e volatilidade",
+     [
+      "VAR: todas endógenas; MQO por equação; Granger e resposta a impulso.",
+      "ARCH/GARCH: variância condicional variável no tempo.",
+      "Teste ARCH: $nR^2$ da regressão de $\\hat{u}_t^2$ em suas defasagens."
+     ]
+    ]
+   ],
+   "estudo": [
+    [
+     "Revisão no livro",
+     [
+      "Seções 22.2 e 22.3: processos e metodologia BJ.",
+      "Seções 22.4 a 22.7: identificação, estimação, diagnóstico e previsão.",
+      "Seção 22.9: VAR.",
+      "Seção 22.10: ARCH e GARCH."
+     ]
+    ],
+    [
+     "Atividade final",
+     [
+      "Com o IPCA mensal (SGS/BCB), aplique Box-Jenkins, reserve os últimos 12 meses e compare a previsão do ARIMA com a de um VAR (IPCA e Selic) pelo EQM. Teste efeito ARCH nos retornos diários do Ibovespa."
+     ]
+    ],
+    [
+     "Fechamento do curso",
+     [
+      "Do modelo de duas variáveis à previsão: a econometria como ferramenta para quantificar, testar e prever."
+     ]
+    ]
+   ],
+   "id": "ECO-CH22",
+   "slug": "cap22-series-temporais-previsao",
+   "titulo": "Econometria de séries temporais: previsão",
+   "curto": "Séries temporais: previsão",
+   "parte": 4,
+   "hipoteses": [
+    "Previsão com modelos ARIMA (Box-Jenkins), VAR e volatilidade ARCH/GARCH; séries estacionárias ou diferenciadas."
+   ]
+  }
+ }
+}

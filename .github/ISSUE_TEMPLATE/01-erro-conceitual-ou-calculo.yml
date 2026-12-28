@@ -1,0 +1,40 @@
+name: Erro conceitual ou de cálculo
+description: Fórmula, número, interpretação ou referência ao livro incorreta em slide, nota, código ou gabarito.
+title: "[Erro] ECO-CHNN: "
+labels: ["erro", "conteúdo"]
+body:
+  - type: dropdown
+    id: capitulo
+    attributes:
+      label: Capítulo
+      options: [ECO-CH01, ECO-CH02, ECO-CH03, ECO-CH04, ECO-CH05, ECO-CH06, ECO-CH07, ECO-CH08, ECO-CH09, ECO-CH10, ECO-CH11, ECO-CH12, ECO-CH13, ECO-CH14, ECO-CH15, ECO-CH16, ECO-CH17, ECO-CH18, ECO-CH19, ECO-CH20, ECO-CH21, ECO-CH22, Geral]
+    validations: { required: true }
+  - type: dropdown
+    id: local
+    attributes:
+      label: Onde está o erro
+      multiple: true
+      options: [Slides, Notas de aula, Código Python, Notebook, Exercício ou gabarito, Laboratório, Portal, Documentação]
+    validations: { required: true }
+  - type: input
+    id: posicao
+    attributes:
+      label: Posição exata
+      placeholder: "slide 14 do PDF; linha 32 de exemplo.py; equação (3.1.6)"
+    validations: { required: true }
+  - type: textarea
+    id: atual
+    attributes:
+      label: O que está escrito
+    validations: { required: true }
+  - type: textarea
+    id: correto
+    attributes:
+      label: O que deveria estar
+    validations: { required: true }
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidência
+      description: Seção ou equação do livro, derivação, ou saída do código (cole o trecho e informe as versões com `pip freeze`).
+    validations: { required: true }

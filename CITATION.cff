@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Se você usar este material, cite-o conforme abaixo."
+title: "Econometria Básica: material didático da disciplina Econometria (UNIFOR)"
+abstract: "Material didático, slides, códigos em Python, bases de dados e laboratórios interativos da disciplina Econometria, baseada em Gujarati e Porter, Econometria Básica (5ª ed.)."
+type: software
+authors:
+  - family-names: "Peixoto"
+    given-names: "Júlio"
+    email: "julio.peixoto@unifor.br"
+    affiliation: "Universidade de Fortaleza (UNIFOR)"
+version: "0.1.0"
+date-released: "2026-12-28"
+license: MIT
+keywords:
+  - econometria
+  - regressão
+  - Python
+  - ensino
+references:
+  - type: book
+    title: "Econometria básica"
+    edition: "5"
+    authors:
+      - family-names: "Gujarati"
+        given-names: "Damodar N."
+      - family-names: "Porter"
+        given-names: "Dawn C."
+    publisher:
+      name: "AMGH"
+    year: 2011
+    location:
+      name: "Porto Alegre"

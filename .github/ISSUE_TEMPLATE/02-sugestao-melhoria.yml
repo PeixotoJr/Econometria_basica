@@ -1,0 +1,27 @@
+name: Sugestão de melhoria
+description: Ideia para melhorar explicação, organização, código, acessibilidade ou portal.
+title: "[Melhoria] "
+labels: ["melhoria"]
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Área ou capítulo afetado
+      placeholder: "ECO-CH11, portal, pacote econometria..."
+    validations: { required: true }
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual dificuldade a melhoria resolve?
+    validations: { required: true }
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+    validations: { required: true }
+  - type: checkboxes
+    id: contribuir
+    attributes:
+      label: Participação
+      options:
+        - label: Posso abrir um pull request com essa melhoria.

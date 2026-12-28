@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# LaTeX (auxiliares; os PDFs finais são versionados em aulas/*/slides/)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Dados do livro obtidos pelo aluno (não redistribuir)
+dados/livro/*.csv
+dados/livro/*.xlsx
+dados/livro/*.xls
+!dados/livro/README.md
+
+# Sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

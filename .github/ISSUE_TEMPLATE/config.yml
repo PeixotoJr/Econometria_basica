@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvida sobre o conteúdo da aula
+    url: mailto:julio.peixoto@unifor.br
+    about: Dúvidas de estudo vão por e-mail ou no horário de atendimento; as issues são para melhorar o material.

@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "econometria"
+version = "0.1.0"
+description = "Funções auxiliares da disciplina Econometria (UNIFOR), baseada em Gujarati e Porter, Econometria Básica (5ª ed.)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Júlio Peixoto", email = "julio.peixoto@unifor.br" }]
+keywords = ["econometria", "regressão", "MQO", "statsmodels", "ensino"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+painel = ["linearmodels>=6.0"]
+dev = ["pytest>=8", "nbmake>=1.5", "ruff>=0.6"]
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["econometria"]
+
+[tool.setuptools.package-data]
+econometria = ["py.typed"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 99
+target-version = "py311"
+extend-exclude = ["site/", "laboratorios/", "slides/"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "D"]
+ignore = [
+    "D203", "D213",   # estilo de docstring: uma linha em branco antes não; resumo na 1ª linha
+    "D105", "D107",   # métodos mágicos e __init__ sem docstring
+    "D401",           # "modo imperativo" é regra do inglês
+    "N803", "N806",   # permite X, Y maiúsculos, como na notação do livro
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"scripts/**" = ["D103"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "reprodutibilidade: compara números dos slides com a saída do código",
+    "lento: testes demorados (notebooks completos)",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["econometria", "validar_estrutura", "gerar_readmes"]
