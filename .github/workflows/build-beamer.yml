@@ -1,0 +1,57 @@
+# Workflow 2 — Compilação LaTeX: compila as 22 aulas e os 2 decks (pdflatex + biber),
+# acusa erros e conteúdo que excede o slide (Overfull \vbox) e publica os PDFs como artefato.
+name: Compilação Beamer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "aulas/**/*.tex"
+      - "slides/**"
+      - "scripts/compilar_beamer.py"
+      - ".github/workflows/build-beamer.yml"
+  pull_request:
+    paths:
+      - "aulas/**/*.tex"
+      - "slides/**"
+      - "scripts/compilar_beamer.py"
+      - ".github/workflows/build-beamer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  beamer:
+    name: pdflatex + biber
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      # Mesmos pacotes (TeX Live 2023 do Ubuntu 24.04) usados para gerar os PDFs do repositório.
+      - name: Instalar TeX Live e biber
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-pictures texlive-fonts-recommended texlive-lang-portuguese \
+            texlive-bibtex-extra texlive-science biber
+          pdflatex --version | head -n 1
+          biber --version
+
+      - name: Compilar aulas e decks
+        run: python3 scripts/compilar_beamer.py --sem-copiar --artefatos build/pdf
+
+      - name: Publicar os PDFs como artefato
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: slides-pdf
+          path: build/pdf/
+          retention-days: 30
+          if-no-files-found: error

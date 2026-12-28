@@ -12,6 +12,8 @@ referências.
 Uso:
     python scripts/gerar_site.py            # gera _site/
     python scripts/gerar_site.py --saida X  # outro diretório
+    python scripts/gerar_site.py --repositorio usuario/econometria-basica
+        # links para Colab e Binder (o workflow de publicação usa o repositório real)
 """
 
 from __future__ import annotations
@@ -310,9 +312,11 @@ def pg_capitulo(k: str) -> str:
     lab = LAB_DO_CAP.get(int(k))
     repo = CONFIG.get("repositorio_github")
     nb = f"python/capitulos/cap{k}/exemplo.ipynb"
+    ramo = CONFIG.get("branch", "main")
     colab = (
-        f' · <a href="https://colab.research.google.com/github/{repo}/blob/'
-        f'{CONFIG.get("branch", "main")}/{nb}">Abrir no Colab</a>'
+        f' · <a href="https://colab.research.google.com/github/{repo}/blob/{ramo}/{nb}">'
+        f'Abrir no Colab</a> · <a href="https://mybinder.org/v2/gh/{repo}/{ramo}?labpath={nb}">'
+        "Abrir no Binder</a>"
         if repo
         else ""
     )
@@ -510,7 +514,17 @@ def gerar(saida: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--saida", default=str(RAIZ / "_site"))
+    ap.add_argument(
+        "--repositorio",
+        default="",
+        help="usuario/repositorio no GitHub (habilita Colab e Binder); padrão: config.json",
+    )
+    ap.add_argument("--branch", default="", help="branch publicada; padrão: config.json")
     args = ap.parse_args()
+    if args.repositorio:
+        CONFIG["repositorio_github"] = args.repositorio
+    if args.branch:
+        CONFIG["branch"] = args.branch
     n = gerar(Path(args.saida))
     print(f"{n} páginas geradas em {args.saida}")
     return 0

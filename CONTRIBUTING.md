@@ -63,6 +63,8 @@ python scripts/compilar_beamer.py capNN   # se você alterou slides
 
 Se você alterou slides, compile o capítulo e confira que não há `Overfull \vbox` (conteúdo que excede o slide).
 
+Os mesmos testes rodam no GitHub Actions em cada *pull request* (ver [docs/automacao.md](docs/automacao.md)); o *merge* só deve ser feito com todos os workflows aprovados.
+
 ## 7. Adicionando conteúdo
 
 | Para adicionar | Onde | Passos |

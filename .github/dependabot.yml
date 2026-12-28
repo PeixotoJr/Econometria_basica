@@ -1,0 +1,11 @@
+# Atualizações automáticas das versões das ações do GitHub Actions (pull request mensal).
+# As dependências Python e npm ficam fixas de propósito (reprodutibilidade) e são
+# atualizadas manualmente, com os testes de reprodutibilidade.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"

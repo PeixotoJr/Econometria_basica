@@ -8,5 +8,6 @@
 | [Notação](notacao.md) | Convenções do Gujarati usadas em todo o material |
 | [Referências](referencias.md) | Bibliografia básica, complementar e de software |
 | [FAQ](faq.md) | Dúvidas frequentes sobre ambiente, dados e avaliação |
+| [Automação](automacao.md) | Workflows do GitHub Actions, configuração do Pages e verificações locais |
 
 Para a navegação por capítulo, volte ao [README principal](../README.md#navegação-por-capítulo).

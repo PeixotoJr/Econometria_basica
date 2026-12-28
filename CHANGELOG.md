@@ -6,8 +6,21 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ### Planejado
 
-- Fase 4: GitHub Actions (estilo, testes, notebooks, compilação dos slides, portal).
-- Fase 5: publicação no GitHub e no GitHub Pages.
+- Fase 5: publicação no GitHub e no GitHub Pages, validação final e documentação de entrega.
+
+## [2027.1.0-fase4] — 2026-12-28
+
+### Adicionado
+
+- GitHub Actions: `test-python.yml` (ruff, geradores, estrutura, 22 scripts, pytest e 22 notebooks), `build-beamer.yml` (22 aulas e 2 decks; PDFs como artefato), `test-laboratorios.yml` (arquivos essenciais, ESLint, cálculos contra referências, interface no Chrome) e `deploy-pages.yml` (gera, valida e publica o portal).
+- Dependabot para as versões das ações; `docs/automacao.md` com a configuração e o registro dos testes dos workflows (actionlint e `act`).
+- `compilar_beamer.py`: opção `--artefatos`, anotações `::error`/`::warning` e tabela-resumo no GitHub Actions; `Overfull \hbox` abaixo de 1 pt deixa de ser relatado.
+- `gerar_site.py`: opções `--repositorio` e `--branch` (links para Colab e Binder gerados no próprio workflow); selos dos workflows no README quando `scripts/config.json` estiver preenchido.
+- `ui.mjs`: opção `--raiz` para testar os laboratórios dentro do portal gerado.
+
+### Corrigido
+
+- Linhas largas demais (Overfull \hbox de 3,5–3,8 pt) no Cap. 15 (modelo de Poisson) e no deck completo (ANOVA, Cap. 5).
 
 ## [2027.1.0-fase3] — 2026-12-28
 

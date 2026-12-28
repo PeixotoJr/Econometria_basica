@@ -1,0 +1,78 @@
+# Workflow 4 — Portal: gera o site a partir do repositório, valida estrutura e links e
+# publica no GitHub Pages a cada atualização da branch main.
+# Requer, uma vez: Settings → Pages → Source: "GitHub Actions".
+name: Publicação do portal
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    name: Gerar e validar o portal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          npm ci
+
+      - name: Estrutura do repositório
+        run: python scripts/validar_estrutura.py
+
+      - name: Gerar o portal
+        run: |
+          python scripts/gerar_site.py --saida _site \
+            --repositorio "${{ github.repository }}" --branch "${{ github.ref_name }}"
+
+      - name: Validar links, âncoras e acessibilidade básica
+        run: python scripts/validar_site.py _site
+
+      - name: Laboratórios dentro do portal (Chrome sem interface)
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          export CHROME
+          node tests/laboratorios/ui.mjs --raiz _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          include-hidden-files: true
+
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: construir
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5

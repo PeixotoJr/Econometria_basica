@@ -1,0 +1,76 @@
+# Workflow 3 — Validação dos laboratórios: arquivos essenciais, ESLint, cálculos contra
+# valores de referência (statsmodels/SciPy/linearmodels) e testes de interface no Chrome.
+name: Validação dos laboratórios
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  laboratorios:
+    name: JavaScript e interface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          pip install --no-deps -e .
+          npm ci
+
+      - name: Arquivos essenciais e páginas geradas
+        run: |
+          python scripts/gerar_laboratorios.py --check
+          for f in js/econ.js js/grafico.js js/ui.js js/dados.js css/lab.css index.html \
+                   assets/katex/katex.min.js assets/katex/katex.min.css \
+                   assets/katex/contrib/auto-render.min.js; do
+            test -s "laboratorios/$f" || { echo "::error file=laboratorios/$f::arquivo ausente"; exit 1; }
+          done
+          cmp laboratorios/assets/katex/katex.min.js node_modules/katex/dist/katex.min.js
+
+      - name: Valores de referência atualizados (statsmodels, SciPy, linearmodels)
+        run: python tests/laboratorios/gerar_referencias.py --check
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Cálculos contra os valores de referência
+        run: npm test
+
+      - name: Testes de interface (Chrome sem interface)
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          export CHROME
+          echo "Navegador: $CHROME ($("$CHROME" --version))"
+          npm run test:ui -- --capturas
+
+      - name: Guardar capturas de tela
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-laboratorios
+          path: build/ui/
+          retention-days: 14
+          if-no-files-found: ignore

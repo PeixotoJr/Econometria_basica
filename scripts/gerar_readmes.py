@@ -46,6 +46,13 @@ LABS = {
 }
 EM_DESENV = "em desenvolvimento"
 INI, FIM = "<!-- TABELA-CAPITULOS:INICIO -->", "<!-- TABELA-CAPITULOS:FIM -->"
+SELOS_INI, SELOS_FIM = "<!-- SELOS:INICIO -->", "<!-- SELOS:FIM -->"
+WORKFLOWS = [
+    ("test-python.yml", "Validação Python"),
+    ("build-beamer.yml", "Compilação Beamer"),
+    ("test-laboratorios.yml", "Validação dos laboratórios"),
+    ("deploy-pages.yml", "Publicação do portal"),
+]
 
 
 def dir_capitulo(n: int) -> Path:
@@ -225,6 +232,21 @@ def indice_exemplos() -> str:
     return "\n".join(L)
 
 
+def selos() -> str:
+    """Selos dos workflows e do portal, só depois que o repositório for configurado."""
+    repo = CONFIG.get("repositorio_github", "")
+    if not repo:
+        return ""
+    base = f"https://github.com/{repo}/actions/workflows"
+    linhas = [f"[![{nome}]({base}/{arq}/badge.svg)]({base}/{arq})" for arq, nome in WORKFLOWS]
+    url = CONFIG.get("url_portal", "")
+    if url:
+        linhas.append(
+            f"[![Portal](https://img.shields.io/badge/portal-GitHub%20Pages-132190)]({url})"
+        )
+    return "\n".join(linhas) + "\n"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="apenas verifica")
@@ -238,7 +260,9 @@ def main() -> int:
     leia = RAIZ / "README.md"
     txt = leia.read_text(encoding="utf-8")
     i, f = txt.index(INI) + len(INI), txt.index(FIM)
-    alvos[leia] = txt[:i] + "\n" + tabela_principal() + "\n" + txt[f:]
+    txt = txt[:i] + "\n" + tabela_principal() + "\n" + txt[f:]
+    i, f = txt.index(SELOS_INI) + len(SELOS_INI), txt.index(SELOS_FIM)
+    alvos[leia] = txt[:i] + "\n" + selos() + txt[f:]
 
     desatualizados = [
         p for p, s in alvos.items() if not p.exists() or p.read_text(encoding="utf-8") != s

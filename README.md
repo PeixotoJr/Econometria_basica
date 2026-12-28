@@ -1,5 +1,8 @@
 # Econometria Básica
 
+<!-- SELOS:INICIO -->
+<!-- SELOS:FIM -->
+
 **Da teoria aos dados: aprendendo a formular, estimar e interpretar modelos econométricos.**
 
 Disciplina **Econometria** — Universidade de Fortaleza (UNIFOR), CCG — Centro de Gestão e Comunicação.
@@ -7,7 +10,7 @@ Professor: Me. Júlio Peixoto · <julio.peixoto@unifor.br>
 
 Material didático, slides, códigos em Python, bases de dados e laboratórios interativos da disciplina Econometria, baseada em Gujarati e Porter, *Econometria Básica* (5ª ed.).
 
-> **Situação do repositório:** em construção, por fases. Concluídas: **Fase 1 (estruturação)**, **Fase 2 (migração)** — 22 aulas, 22 exemplos em Python com notebooks, 33 bases de dados e testes de reprodutibilidade — e **Fase 3 (portal e laboratórios)** — 17 laboratórios interativos e o gerador do portal. A automação (GitHub Actions) e a publicação vêm nas Fases 4 e 5. Veja o [CHANGELOG](CHANGELOG.md).
+> **Situação do repositório:** em construção, por fases. Concluídas: **Fase 1 (estruturação)**, **Fase 2 (migração)** — 22 aulas, 22 exemplos em Python com notebooks, 33 bases de dados e testes de reprodutibilidade — e **Fase 3 (portal e laboratórios)** — 17 laboratórios interativos e o gerador do portal. **Fase 4 (automação)** — quatro workflows do GitHub Actions ([docs/automacao.md](docs/automacao.md)). A publicação no GitHub e no GitHub Pages vem na Fase 5. Veja o [CHANGELOG](CHANGELOG.md).
 
 ## Sumário
 
@@ -20,6 +23,8 @@ Material didático, slides, códigos em Python, bases de dados e laboratórios i
 - [Ambiente Python](#ambiente-python)
 - [Compilação dos slides](#compilação-dos-slides)
 - [Laboratórios interativos](#laboratórios-interativos)
+- [Portal da disciplina](#portal-da-disciplina)
+- [Integração contínua](#integração-contínua)
 - [Como contribuir](#como-contribuir)
 - [Referências](#referências)
 - [Licença e direitos](#licença-e-direitos)
@@ -190,6 +195,10 @@ python scripts/validar_site.py   # links, âncoras e acessibilidade básica
 ```
 
 Abra `_site/index.html` para navegar localmente. A publicação no GitHub Pages está prevista para a Fase 5; o endereço será informado aqui só depois de publicado. Veja [site/README.md](site/README.md).
+
+## Integração contínua
+
+Quatro workflows do GitHub Actions verificam cada alteração: **Validação Python** (estilo, scripts, notebooks e reprodutibilidade), **Compilação Beamer** (PDFs como artefato), **Validação dos laboratórios** (ESLint, cálculos e interface) e **Publicação do portal** (GitHub Pages). Detalhes, configuração e execução local em [docs/automacao.md](docs/automacao.md).
 
 ## Como contribuir
 
