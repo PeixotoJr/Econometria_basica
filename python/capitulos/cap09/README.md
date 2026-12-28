@@ -40,7 +40,7 @@ educ = 0,1028; fem = -0,0681 (t = -2,81); efeito % = -6,6%
 interação educ:fem = 0,0163 (p = 0,095)
 
 == Sazonalidade trimestral ==
-V = 50,49 + 1,04 t + 5,46 D2 + 7,67 D3 + 21,14 D4; R² = 0,997
+V = 50,49 + 1,04 t + 5,46 D2 + 7,68 D3 + 21,14 D4; R² = 0,997
 F das dummies = 829,9 (crítico 3,59); previsões t=17: 68,1, t=20: 92,4
 
 == Regressão segmentada (meta = 10) ==

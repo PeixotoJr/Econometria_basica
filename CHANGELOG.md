@@ -17,6 +17,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 - Workflow Python: instala `poppler-utils` (`pdftotext`), ausente no *runner*.
 - `gerar_referencias.py --check`: comparação numérica com tolerância relativa de 10⁻⁸ (o BLAS do *runner* muda os últimos dígitos).
+- `relatorio.num`: arredondamento "metade para cima" sem ruído de ponto flutuante, igual em qualquer processador. Muda dois números da saída esperada: Cap. 9, coeficiente de D3 de 7,67 para 7,68 (agora igual ao slide); Cap. 4, taxa de rejeição de 0,0559 para 0,0560.
+- Cap. 3: a saída não imprime mais a diferença de ordem 10⁻¹⁶ entre as fórmulas do livro e o statsmodels.
 
 ## [2027.1.0-fase4] — 2026-12-28
 

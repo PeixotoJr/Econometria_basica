@@ -51,7 +51,7 @@ quantis 2,5% e 97,5%: 3,816 e 21,92
 == Simulações (semente 4) ==
 TCL: soma de 12 uniformes tem variância 1,003 e curtose 2,910; 95,0% em |u| < 1,96
 erros normais: dp(b2) = 0,0745, rejeição a 5% = 0,0510
-erros assimétricos: dp(b2) = 0,0743, assimetria = 0,034, rejeição = 0,0559
+erros assimétricos: dp(b2) = 0,0743, assimetria = 0,034, rejeição = 0,0560
 
 == Interpretação ==
 Se beta2 fosse 0,60, uma estimativa >= 0,7241 ocorreria em 4,7% das amostras.

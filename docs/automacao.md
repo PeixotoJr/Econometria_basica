@@ -45,6 +45,7 @@ Antes de existir o repositório no GitHub, os quatro workflows foram verificados
 A publicação mostrou duas diferenças entre a máquina de teste e o *runner*, que o `act` em modo *self-hosted* não podia revelar:
 
 - o *runner* não tem `pdftotext`, usado por `gerar_exercicios.py --check`: o workflow Python passou a instalar `poppler-utils`;
-- o BLAS do *runner* altera os últimos dígitos de alguns valores de referência: `gerar_referencias.py --check` passou a comparar os números com tolerância relativa de 10⁻⁸ em vez de comparar o texto.
+- o BLAS do *runner* altera os últimos dígitos de alguns valores de referência: `gerar_referencias.py --check` passou a comparar os números com tolerância relativa de 10⁻⁸ em vez de comparar o texto;
+- a saída esperada dos exemplos mudava conforme o processador do *runner* em valores exatamente no meio do arredondamento (por exemplo, 7,675 calculado como 7,674999… ou 7,675000…) e numa diferença da ordem do epsilon da máquina (Cap. 3). `econometria.relatorio.num` passou a descartar esse ruído (12 algarismos significativos) e a arredondar "metade para cima", a convenção dos slides; o Cap. 3 informa só se as fórmulas coincidem. `gerar_exemplos.py --check` agora mostra a diferença encontrada.
 
 A Compilação Beamer (24/24) e a Publicação do portal foram aprovadas já na primeira execução. O resultado atual de cada workflow está nos selos do [README](../README.md) e em [Actions](https://github.com/PeixotoJr/Econometria_basica/actions).
